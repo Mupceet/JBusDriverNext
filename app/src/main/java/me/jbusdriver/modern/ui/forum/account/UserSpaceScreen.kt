@@ -2,7 +2,6 @@ package me.jbusdriver.modern.ui.forum.account
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
@@ -29,14 +28,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -805,12 +805,13 @@ private fun MileageBlock(mileage: Int, toNextLevel: Int?) {
 }
 
 /**
- * 主题/回覆页签内容：占位（加载/失败/空），或行布局与回帖摘要行。
+ * 主题/回覆页签内容：占位（加载/失败/空），或与帖子列表同款的卡片条目。
  *
- * 行布局与帖子列表卡对齐：标题（整行，至多 2 行）→ 版块（primary 小字）→
+ * 卡片布局与 ForumThreadListScreen 的 ThreadCard 对齐（圆角卡 + 10dp 内距 + 加粗标题）：
+ * 标题（至多 2 行）→ 回帖摘要（回覆视图）→ 版块（primary 小字）→
  * 最后回复人 + 时间（左）与 瀏覽·回覆 计数（右）。回覆视图（[ForumUserThread.replies]
  * 非空）在标题正下方以缩进小列表展示该用户的回帖摘要（每条单行省略，至多
- * [REPLY_EXCERPT_MAX] 条，超出提示余量）；整行仍点击进帖。
+ * [REPLY_EXCERPT_MAX] 条，超出提示余量）；整卡点击进帖。
  */
 private fun LazyListScope.threadItems(
     list: UserListState<ForumUserThread>,
@@ -822,12 +823,11 @@ private fun LazyListScope.threadItems(
         placeholder(list, emptyRes, onRetry)
         return
     }
-    itemsIndexed(list.items, key = { _, item -> item.tid }) { index, item ->
-        if (index > 0) RowDivider()
-        ListRow(onClick = { onThreadClick(item.tid) }) {
+    items(list.items, key = { it.tid }) { item ->
+        SpaceCard(onClick = { onThreadClick(item.tid) }) {
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -868,7 +868,7 @@ private fun LazyListScope.threadItems(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            // 第三行：同帖子列表卡——左=最后回复人+时间（人名收缩省略、时间完整），右=瀏覽·回覆
+            // 底行：同帖子列表卡——左=最后回复人+时间（人名收缩省略、时间完整），右=瀏覽·回覆
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val author = item.lastReplyAuthor.orEmpty()
                 if (author.isNotEmpty()) {
@@ -918,7 +918,7 @@ private fun LazyListScope.threadItems(
     footer(list, onRetry)
 }
 
-/** 收藏页签内容：行结构同主题，但站点收藏页不提供版块与回/看计数。 */
+/** 收藏页签内容：卡片结构同主题，但站点收藏页不提供版块与回/看计数。 */
 private fun LazyListScope.favoriteItems(
     list: UserListState<ForumFavoriteThread>,
     onThreadClick: (Int) -> Unit,
@@ -928,12 +928,11 @@ private fun LazyListScope.favoriteItems(
         placeholder(list, R.string.forum_user_favorites_empty, onRetry)
         return
     }
-    itemsIndexed(list.items, key = { _, item -> item.favId }) { index, item ->
-        if (index > 0) RowDivider()
-        ListRow(onClick = { onThreadClick(item.tid) }) {
+    items(list.items, key = { it.favId }) { item ->
+        SpaceCard(onClick = { onThreadClick(item.tid) }) {
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1023,35 +1022,46 @@ private fun LazyListScope.footer(list: UserListState<*>, onRetry: () -> Unit) {
     }
 }
 
+/**
+ * 用户空间列表条目卡：容器与帖子列表的 ThreadCard 同构（12dp 圆角、surfaceContainerLow、
+ * 1dp 阴影、10dp 内距），水平外距 12dp、上下各 4dp（相邻卡间距 8dp），同为帖子列表节奏。
+ * [onClick] 为 null 时不带点击（資料页签的分组卡）。
+ */
 @Composable
-private fun ListRow(onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = PAGE_HORIZONTAL_PADDING)
-            .padding(vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        content = content
-    )
-}
-
-@Composable
-private fun RowDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = PAGE_HORIZONTAL_PADDING),
-        color = MaterialTheme.colorScheme.outlineVariant
-    )
+private fun SpaceCard(onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 12.dp, vertical = 4.dp)
+    val shape = RoundedCornerShape(12.dp)
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    val elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    if (onClick != null) {
+        Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, elevation = elevation) {
+            Column(
+                modifier = Modifier.padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                content = content
+            )
+        }
+    } else {
+        Card(modifier = modifier, shape = shape, colors = colors, elevation = elevation) {
+            Column(
+                modifier = Modifier.padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                content = content
+            )
+        }
+    }
 }
 
 /** 資料页签：分组字段全量展示；退出登录是低频操作，放在页尾且仅本人可见。 */
 private fun LazyListScope.aboutItems(profile: ForumUserProfile, isSelf: Boolean, onLogout: () -> Unit) {
     // 同一字段（如「里程」）会在站点的多个分组重复渲染，按标签去重
     profileSection(
-        R.string.forum_profile_section_basic, profile.basics.distinctBy { it.label }, first = true
+        R.string.forum_profile_section_basic, profile.basics.distinctBy { it.label }
     )
     profileSection(
-        R.string.forum_profile_section_activity, profile.activity.distinctBy { it.label }, first = false
+        R.string.forum_profile_section_activity, profile.activity.distinctBy { it.label }
     )
     if (profile.basics.isEmpty() && profile.activity.isEmpty() && !isSelf) {
         item(key = "about_empty") {
@@ -1082,21 +1092,18 @@ private fun LazyListScope.aboutItems(profile: ForumUserProfile, isSelf: Boolean,
     }
 }
 
-private fun LazyListScope.profileSection(titleRes: Int, fields: List<ForumProfileField>, first: Boolean) {
+/** 資料分组卡：整组字段收进一张大卡（标题 + 字段行，无分割线，靠行距分组），容器与列表卡同构。 */
+private fun LazyListScope.profileSection(titleRes: Int, fields: List<ForumProfileField>) {
     if (fields.isEmpty()) return
     item(key = "section_$titleRes") {
-        Text(
-            text = stringResource(titleRes),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
-                .padding(horizontal = PAGE_HORIZONTAL_PADDING)
-                .padding(top = if (first) 12.dp else 20.dp, bottom = 4.dp)
-        )
-    }
-    itemsIndexed(fields, key = { index, _ -> "field_${titleRes}_$index" }) { index, field ->
-        if (index > 0) RowDivider()
-        FieldRow(field)
+        SpaceCard {
+            Text(
+                text = stringResource(titleRes),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            fields.forEach { FieldRow(it) }
+        }
     }
 }
 
@@ -1105,7 +1112,6 @@ private fun FieldRow(field: ForumProfileField) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = PAGE_HORIZONTAL_PADDING)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
