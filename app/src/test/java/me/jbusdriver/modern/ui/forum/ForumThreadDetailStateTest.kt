@@ -7,6 +7,7 @@ import me.jbusdriver.modern.core.cache.CachedLoadEvent
 import me.jbusdriver.modern.core.cache.FreshRevalidateOutcome
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.domain.model.Comment
+import me.jbusdriver.modern.domain.model.ContentBlock
 import me.jbusdriver.modern.domain.model.ForumReply
 import me.jbusdriver.modern.domain.model.ForumThreadDetail
 import me.jbusdriver.modern.domain.model.PageInfo
@@ -261,7 +262,168 @@ class ForumThreadDetailStateTest {
     }
 
     @Test
-    fun `real comment content change away from top still prompts to refresh`() {
+    fun `reply display time drift alone is silent and refreshed in place`() {
+        // 楼层显示时间为相对文案（"3 天前"→"4 天前"），随时间自然漂移：静默采纳新文案，
+        // 不得误报"有新数据"（回归自真机误报：正文/回帖数未变仍提示）。
+        val current = detail("T", replies = listOf(reply(1).copy(postTime = "3 天前")))
+        val fresh = detail("T", replies = listOf(reply(1).copy(postTime = "4 天前")))
+        val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
+
+        val reduction = state.applyDetailRevalidateFresh(
+            entry = cacheEntry(fresh),
+            isAtTop = false
+        )
+
+        assertEquals(FreshRevalidateOutcome.ApplyInPlace, reduction.outcome)
+        assertNull(reduction.state.pendingFreshDetail)
+        assertNull(reduction.changeReason)
+        assertEquals("4 天前", reduction.state.detail?.replies?.first()?.postTime)
+    }
+
+    @Test
+    fun `floor avatar and group drift is silent and refreshed in place`() {
+        // 头像 URL 与等级组是纯显示元数据：静默就地自愈，不打断阅读（核心内容未变不提示）。
+        val current = detail(
+            "T",
+            replies = listOf(reply(1).copy(authorAvatar = "old.jpg", authorGroup = "初級會員"))
+        )
+        val fresh = detail(
+            "T",
+            replies = listOf(reply(1).copy(authorAvatar = "new.jpg", authorGroup = "中級會員"))
+        )
+        val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
+
+        val reduction = state.applyDetailRevalidateFresh(
+            entry = cacheEntry(fresh),
+            isAtTop = false
+        )
+
+        assertEquals(FreshRevalidateOutcome.ApplyInPlace, reduction.outcome)
+        assertNull(reduction.state.pendingFreshDetail)
+        assertNull(reduction.changeReason)
+        val merged = reduction.state.detail?.replies?.first()
+        assertEquals("new.jpg", merged?.authorAvatar)
+        assertEquals("中級會員", merged?.authorGroup)
+    }
+
+    @Test
+    fun `thread author change away from top prompts to refresh`() {
+        // 楼主变更（换人/删号）是用户可感知的核心归属变化：仍须提示（与楼层级作者同口径）。
+        val current = detail("T", replies = listOf(reply(1), reply(2))).copy(author = "原楼主")
+        val fresh = detail("T", replies = listOf(reply(1), reply(2))).copy(author = "新楼主")
+        val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
+
+        val reduction = state.applyDetailRevalidateFresh(
+            entry = cacheEntry(fresh),
+            isAtTop = false
+        )
+
+        assertEquals(FreshRevalidateOutcome.StorePending, reduction.outcome)
+        assertEquals("作者", reduction.changeReason)
+    }
+
+    @Test
+    fun `silent merge self-heals first post comments and favorite count`() {
+        // 首帖点评/点评分页、收藏计数/提交链接此前在静默路径下永不更新（显示陈旧缺口）：
+        // 静默合并整体采纳 fresh，就地自愈。
+        val current = detail("T", replies = listOf(reply(1)))
+            .copy(
+                comments = listOf(comment("旧点评")),
+                favoriteCount = 3,
+                favoriteActionUrl = "home.php?mod=spacecp&ac=favorite&type=thread&formhash=old"
+            )
+        val fresh = detail("T", replies = listOf(reply(1)))
+            .copy(
+                comments = listOf(comment("新点评1"), comment("新点评2")),
+                favoriteCount = 5,
+                favoriteActionUrl = "home.php?mod=spacecp&ac=favorite&type=thread&formhash=new"
+            )
+        val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
+
+        val reduction = state.applyDetailRevalidateFresh(
+            entry = cacheEntry(fresh),
+            isAtTop = false
+        )
+
+        assertEquals(FreshRevalidateOutcome.ApplyInPlace, reduction.outcome)
+        assertNull(reduction.state.pendingFreshDetail)
+        assertEquals(listOf(comment("新点评1"), comment("新点评2")), reduction.state.detail?.comments)
+        assertEquals(5, reduction.state.detail?.favoriteCount)
+        assertEquals(
+            "home.php?mod=spacecp&ac=favorite&type=thread&formhash=new",
+            reduction.state.detail?.favoriteActionUrl
+        )
+    }
+
+    @Test
+    fun `comment count increase away from top merges silently and refreshes comments in place`() {
+        // 点评域增删（如楼层下新点评）是高频低风险变化：静默采纳并就地刷新，不提示、不回顶。
+        val current = detail("T", replies = listOf(reply(1), reply(2)))
+        val fresh = detail(
+            "T",
+            replies = listOf(
+                reply(1).copy(comments = listOf(comment("new1"), comment("new2"))),
+                reply(2)
+            )
+        )
+        val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
+
+        val reduction = state.applyDetailRevalidateFresh(
+            entry = cacheEntry(fresh),
+            isAtTop = false
+        )
+
+        assertEquals(FreshRevalidateOutcome.ApplyInPlace, reduction.outcome)
+        assertNull(reduction.state.pendingFreshDetail)
+        assertEquals(
+            listOf(comment("new1"), comment("new2")),
+            reduction.state.detail?.replies?.first()?.comments
+        )
+    }
+
+    @Test
+    fun `comment removal and page shift away from top merge silently`() {
+        // 点评减少/分页窗口移位（作者删点评）同样静默采纳，避免误报打扰。
+        val current = detail(
+            "T",
+            replies = listOf(
+                reply(1).copy(
+                    comments = listOf(comment("a"), comment("b")),
+                    commentPageInfo = PageInfo(activePage = 1, nextPage = 2)
+                )
+            )
+        )
+        val fresh = detail(
+            "T",
+            replies = listOf(
+                reply(1).copy(
+                    comments = listOf(comment("b")),
+                    commentPageInfo = PageInfo(activePage = 1, nextPage = 1)
+                )
+            )
+        )
+        val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
+
+        val reduction = state.applyDetailRevalidateFresh(
+            entry = cacheEntry(fresh),
+            isAtTop = false
+        )
+
+        assertEquals(FreshRevalidateOutcome.ApplyInPlace, reduction.outcome)
+        assertNull(reduction.state.pendingFreshDetail)
+        assertEquals(
+            listOf(comment("b")),
+            reduction.state.detail?.replies?.first()?.comments
+        )
+        assertEquals(
+            PageInfo(activePage = 1, nextPage = 1),
+            reduction.state.detail?.replies?.first()?.commentPageInfo
+        )
+    }
+
+    @Test
+    fun `comment content change away from top merges silently without prompting`() {
+        // 点评内容被替换（含相对时间刷新）属点评域：静默就地采纳，不再归入"内容/属性"提示。
         val current = detail("T", replies = listOf(reply(1).copy(comments = listOf(comment("old")))))
         val fresh = detail("T", replies = listOf(reply(1).copy(comments = listOf(comment("new")))))
         val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
@@ -271,8 +433,35 @@ class ForumThreadDetailStateTest {
             isAtTop = false
         )
 
+        assertEquals(FreshRevalidateOutcome.ApplyInPlace, reduction.outcome)
+        assertNull(reduction.state.pendingFreshDetail)
+        assertNull(reduction.changeReason)
+        assertEquals(
+            listOf(comment("new")),
+            reduction.state.detail?.replies?.first()?.comments
+        )
+    }
+
+    @Test
+    fun `floor content edit away from top still prompts to refresh`() {
+        // 楼层正文编辑仍须提示（用户可能正在读该楼层），且不受点评域剥离影响。
+        val current = detail(
+            "T",
+            replies = listOf(reply(1).copy(contentBlocks = listOf(textBlock("v1"))))
+        )
+        val fresh = detail(
+            "T",
+            replies = listOf(reply(1).copy(contentBlocks = listOf(textBlock("v2"))))
+        )
+        val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
+
+        val reduction = state.applyDetailRevalidateFresh(
+            entry = cacheEntry(fresh),
+            isAtTop = false
+        )
+
         assertEquals(FreshRevalidateOutcome.StorePending, reduction.outcome)
-        assertEquals("楼层1#点评", reduction.changeReason)
+        assertEquals("楼层1#内容/属性", reduction.changeReason)
     }
 
     @Test
@@ -445,4 +634,7 @@ class ForumThreadDetailStateTest {
         content = content,
         time = time
     )
+
+    /** 仅用于相等性比对的楼层正文占位块（测试只关心两个值可区分，不关心块语义）。 */
+    private fun textBlock(text: String) = ContentBlock.Image(url = text)
 }

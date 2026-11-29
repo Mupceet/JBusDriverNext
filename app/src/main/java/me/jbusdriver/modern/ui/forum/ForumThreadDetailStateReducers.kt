@@ -7,6 +7,7 @@ import me.jbusdriver.modern.core.cache.FreshRevalidateOutcome
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.domain.model.ForumReply
 import me.jbusdriver.modern.domain.model.ForumThreadDetail
+import me.jbusdriver.modern.domain.model.PageInfo
 
 internal data class ForumThreadDetailFreshReduction(
     val state: ForumThreadDetailUiState,
@@ -117,8 +118,9 @@ private inline fun ForumThreadDetailUiState.applyFreshDetail(
         )
 
         FreshRevalidateOutcome.ApplyInPlace -> ForumThreadDetailFreshReduction(
-            // 已加载楼层无内容变化（仅计数器变动，或 fresh 带来纯新增楼层）：静默拼入新增楼层、
-            // 刷新计数器与时间戳，不弹"有新数据"打扰用户，也不替换已加载的多页楼层（避免丢页/回到顶部）。
+            // 已加载楼层无核心内容变化（仅计数器/点评域/显示元数据漂移，或 fresh 带来纯新增
+            // 楼层）：整体就地自愈为 fresh、仅保序拼入新增楼层并保留窗口外已加载楼层，不弹
+            // "有新数据"打扰用户、不替换已加载楼层的正文/作者（避免丢页/回到顶部）。
             state = loadingCopy(
                 copy(
                     detail = mergeFreshInPlace(fresh, hasLoadedBeyondFirstPage),
@@ -139,30 +141,36 @@ private inline fun ForumThreadDetailUiState.applyFreshDetail(
 }
 
 /**
- * 静默合并：新增楼层经 [mergeFreshRepliesPreservingOrder] 按 floor 去重后保序拼入
- * （正在看的楼层由列表 key 锚定不跳动，置顶楼层保持顶部特殊位置不被重排），
- * 浏览数/回复数取 fresh。未翻页（仍为第 1 页线性链）时一并采纳 fresh 的翻页信息——
- * 短帖首页楼层增长跨页后 hasNext 才能更新；已翻页则保留旧翻页链（fresh 只覆盖第 1 页窗口）。
+ * 静默合并：能走到这里说明 detail 级核心字段（标题/类型/正文/作者）与楼层级核心字段
+ * （作者/正文/置顶/pid）全部与当前一致（有差异会走提示路径），故整体采纳 fresh，
+ * 仅两处以当前为准：
+ * - 楼层列表经 [mergeFreshRepliesPreservingOrder] 按 floor 去重后保序拼入（正在看的楼层由
+ *   列表 key 锚定不跳动，置顶楼层保持顶部特殊位置不被重排），窗口外已加载楼层从宽保留；
+ * - 翻页信息：已翻页则保留旧翻页链（fresh 只覆盖第 1 页窗口），未翻页（仍为第 1 页线性链）
+ *   一并采纳 fresh 的——短帖首页楼层增长跨页后 hasNext 才能更新。
+ * 其余全部字段（首帖点评/点评分页、收藏计数与提交链接、楼主元数据、计数器等）随 fresh
+ * 就地自愈，不再冻结（此前首帖点评与收藏计数在静默路径下永不更新，是显示陈旧缺口）。
  */
 private fun ForumThreadDetailUiState.mergeFreshInPlace(
     fresh: ForumThreadDetail,
     hasLoadedBeyondFirstPage: Boolean
 ): ForumThreadDetail {
     val current = detail ?: return fresh
-    return current.copy(
-        viewCount = fresh.viewCount,
-        replyCount = fresh.replyCount,
+    return fresh.copy(
         replies = mergeFreshRepliesPreservingOrder(current.replies, fresh.replies, floorOrder),
         pageInfo = if (hasLoadedBeyondFirstPage) current.pageInfo else fresh.pageInfo
     )
 }
 
 /**
- * 静默合并专用拼接：已加载楼层保持原顺序原版本（含置顶/广播楼层的顶部特殊位置——
- * [mergeReplyPages] 的全局排序会把它们拉回楼层号顺序位置），新增楼层按楼层序
- * 插入到正确索引；插入点仅在非置顶楼层里找（置顶楼破坏楼层号有序性，
- * 正序下会把新楼层误插到置顶楼前面）。置顶楼层与相邻楼层的断档同首次加载一致，
- * 由 [floorGaps] 现有行为兜底。
+ * 静默合并专用拼接：已加载楼层保持原顺序（含置顶/广播楼层的顶部特殊位置——
+ * [mergeReplyPages] 的全局排序会把它们拉回楼层号顺序位置），共有楼层整体采纳 fresh 版本——
+ * 静默路径保证其核心字段（作者/正文/置顶/pid）与当前一致，其余显示字段（点评/相对时间/
+ * 头像/等级）自动就地刷新；fresh 只覆盖第 1 页窗口，窗口外已加载楼层不在 fresh 中，保留
+ * 当前版本。新增楼层按楼层序插入到正确索引；插入点仅在非置顶楼层里找（置顶楼破坏楼层号
+ * 有序性，正序下会把新楼层误插到置顶楼前面）。置顶楼层与相邻楼层的断档同首次加载一致，
+ * 由 [floorGaps] 现有行为兜底。楼层内点评的「加载更多」只存活在弹层快照（commentSheet），
+ * 不回写 detail，整体采纳不会丢用户已展开的分页。
  */
 private fun mergeFreshRepliesPreservingOrder(
     existing: List<ForumReply>,
@@ -171,8 +179,14 @@ private fun mergeFreshRepliesPreservingOrder(
 ): List<ForumReply> {
     val existingFloors = existing.mapTo(HashSet()) { it.floor }
     val additions = incoming.filter { it.floor !in existingFloors }.sortedBy { it.floor }
-    if (additions.isEmpty()) return existing
-    val merged = existing.toMutableList()
+    val incomingByFloor = incoming.associateBy { it.floor }
+    var displayRefreshed = false
+    val merged = existing.map { reply ->
+        val freshReply = incomingByFloor[reply.floor] ?: return@map reply
+        if (freshReply != reply) displayRefreshed = true
+        freshReply
+    }.toMutableList()
+    if (additions.isEmpty() && !displayRefreshed) return existing
     for (reply in additions) {
         val insertAt = merged.indexOfFirst { current ->
             !current.isPinned && (
@@ -189,7 +203,7 @@ private fun mergeFreshRepliesPreservingOrder(
  * 判定 fresh 相对已加载内容是否存在"需提示用户刷新"的变化；无变化返回 null（纯新增走静默合并）。
  *
  * 楼层比对按楼层号对齐（而非索引对齐——倒序下纯新增楼层会把索引整体错位误判为变化）：
- * - 两个列表共有的楼层内容不一致（编辑/新点评/属性变化）→ 视为有新数据（提示刷新）；
+ * - 两个列表共有的楼层内容不一致（编辑/作者变化/置顶翻转等）→ 视为有新数据（提示刷新）；
  * - fresh 多出的楼层为纯新增 → 不视为变化，由 ApplyInPlace 分支静默拼入；
  * - 已加载但 fresh 未含的楼层（窗口外翻页楼层/被删楼层）→ 忽略并保留已加载内容，
  *   手动刷新可校正；无法按楼层范围区分"窗口外"与"被删"（置顶楼会撑大窗口、
@@ -197,30 +211,44 @@ private fun mergeFreshRepliesPreservingOrder(
  *
  * 不参与判定的噪声字段：
  * - 浏览数（[ForumThreadDetail.viewCount]）/回复数（[ForumThreadDetail.replyCount]）：高频计数器；
- * - 点评时间字符串（[me.jbusdriver.modern.domain.model.Comment.time]，如"半小时前"）：
- *   为相对时间、会持续刷新而非固定时间戳，故比对前先归一化。
+ * - 点评域（[ForumReply.comments] 增删/内容/顺序、[ForumReply.commentPageInfo] 分页移位）：
+ *   高频低风险变化，静默采纳并就地合并（见 [mergeFreshInPlace]），提示只会误打扰；
+ *   点评相对时间（Comment.time，如"半小时前"）随 comments 整体采纳，自然不触发比对；
+ * - 楼层显示时间（[ForumReply.postTime]）：解析器故意取可见相对文案（"3 天前"/"昨天 22:41"），
+ *   会随时间自然漂移，与是否产生新数据无关；
+ * - 楼层头像（[ForumReply.authorAvatar]）与等级组（[ForumReply.authorGroup]）：纯显示元数据，
+ *   变化由静默合并就地自愈，不值得打断阅读。
  */
 private fun ForumThreadDetailUiState.detailChangeReason(fresh: ForumThreadDetail): String? {
     val old = detail ?: return "首次加载"
     if (old.title != fresh.title) return "标题"
     if (old.typeName != fresh.typeName) return "类型"
     if (old.contentBlocks != fresh.contentBlocks) return "正文"
+    if (old.author != fresh.author || old.authorUid != fresh.authorUid) return "作者"
 
-    val freshByFloor = fresh.replies.withStableCommentTimes().associateBy { it.floor }
-    for (oldReply in old.replies.withStableCommentTimes()) {
+    val freshByFloor = fresh.replies.withDisplayNoiseStripped().associateBy { it.floor }
+    for (oldReply in old.replies.withDisplayNoiseStripped()) {
         val freshReply = freshByFloor[oldReply.floor] ?: continue
-        if (oldReply != freshReply) {
-            val onlyCommentsChanged =
-                oldReply.copy(comments = emptyList()) == freshReply.copy(comments = emptyList())
-            return "楼层${oldReply.floor}#${if (onlyCommentsChanged) "点评" else "内容/属性"}"
-        }
+        if (oldReply != freshReply) return "楼层${oldReply.floor}#内容/属性"
     }
     return null
 }
 
-/** 忽略点评相对时间（[me.jbusdriver.modern.domain.model.Comment.time]）后的楼层列表，用于"是否有新数据"比对。 */
-private fun List<ForumReply>.withStableCommentTimes(): List<ForumReply> =
-    map { it.copy(comments = it.comments.map { c -> c.copy(time = "") }) }
+/**
+ * 剥离楼层显示噪声（点评域 [ForumReply.comments]/[ForumReply.commentPageInfo]、
+ * 相对文案显示时间 [ForumReply.postTime]、头像 [ForumReply.authorAvatar] 与等级组
+ * [ForumReply.authorGroup]）后的楼层列表，用于"是否有新数据"比对。
+ */
+private fun List<ForumReply>.withDisplayNoiseStripped(): List<ForumReply> =
+    map {
+        it.copy(
+            comments = emptyList(),
+            commentPageInfo = PageInfo(),
+            postTime = "",
+            authorAvatar = "",
+            authorGroup = ""
+        )
+    }
 
 /**
  * 楼层断层：跳转合并/翻页后列表中相邻楼层号断档的区间。
