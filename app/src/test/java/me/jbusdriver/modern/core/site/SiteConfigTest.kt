@@ -69,7 +69,8 @@ class SiteConfigTest {
     fun awaitReadyFallsBackToDefaultWhenPreferenceReadFails() = runTest {
         val config = DefaultSiteConfig(
             preferenceSource = object : SitePreferenceSource {
-                override suspend fun currentSelectedBaseUrl(): String = error("DataStore unavailable")
+                override suspend fun currentSelectedBaseUrl(): String =
+                    error("DataStore unavailable")
             },
             scope = backgroundScope
         )

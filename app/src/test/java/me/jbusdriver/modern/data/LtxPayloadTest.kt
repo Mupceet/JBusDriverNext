@@ -88,7 +88,8 @@ class LtxPayloadTest {
     @Test
     fun `duplicate uris across links and pending_links are deduped at parse`() {
         val confirmed = "ed2k://|file|DUP_restored.mp4|2048|00000000000000000000000000000000|/"
-        val pendingOnly = "ed2k://|file|DUP_pending_only.mp4|1024|00000000000000000000000000000001|/"
+        val pendingOnly =
+            "ed2k://|file|DUP_pending_only.mp4|1024|00000000000000000000000000000001|/"
         val json = """
             {
               "items": [
@@ -395,7 +396,10 @@ class LtxPayloadTest {
         assertEquals(DEFAULT_LTX_BASE_URL, normalizeLtxBaseUrl("  "))
         assertEquals(DEFAULT_LTX_BASE_URL, normalizeLtxBaseUrl(DEFAULT_LTX_BASE_URL))
         // 自定义地址保留，仅去空白与尾斜杠
-        assertEquals("https://mirror.example.test", normalizeLtxBaseUrl(" https://mirror.example.test/ "))
+        assertEquals(
+            "https://mirror.example.test",
+            normalizeLtxBaseUrl(" https://mirror.example.test/ ")
+        )
     }
 
     @Test

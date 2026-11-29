@@ -45,7 +45,11 @@ class SiteManagerViewModelTest {
     fun `derive entries dedups with preset and custom priority over scanned`() {
         val entries = deriveSiteEntries(
             presetUrl = DEFAULT_SITE_URL,
-            scannedUrls = listOf(DEFAULT_SITE_URL, "https://dup.example.com", "https://scan.example.com"),
+            scannedUrls = listOf(
+                DEFAULT_SITE_URL,
+                "https://dup.example.com",
+                "https://scan.example.com"
+            ),
             customUrls = listOf("https://dup.example.com", "https://custom.example.com"),
             measurements = emptyMap()
         )
@@ -132,7 +136,8 @@ class SiteManagerViewModelTest {
         )
         val vm = viewModel(fake)
         val received = mutableListOf<UserMessage>()
-        val job = launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { received.add(it) } }
+        val job =
+            launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { received.add(it) } }
 
         vm.deleteEntry(SiteEntry("https://a.test", SiteGroup.SCANNED))
 
@@ -157,7 +162,8 @@ class SiteManagerViewModelTest {
         var probed: String? = null
         vm.reachabilityProbe = { probed = it; -1L }
         val received = mutableListOf<UserMessage>()
-        val job = launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { received.add(it) } }
+        val job =
+            launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { received.add(it) } }
 
         vm.addCustomUrl("not a url")
 
@@ -172,7 +178,8 @@ class SiteManagerViewModelTest {
         val vm = viewModel(fake)
         vm.reachabilityProbe = { 123L }
         val received = mutableListOf<UserMessage>()
-        val job = launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { received.add(it) } }
+        val job =
+            launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { received.add(it) } }
 
         vm.addCustomUrl("https://proxy.example.com")
 
@@ -277,20 +284,26 @@ private class FakeSiteSettingsSource(
     var scanImpl: suspend (MutableStateFlow<ScanState>) -> Unit = { }
 
     override suspend fun currentSelectedBaseUrl(): String = selectedBaseUrl.value
-    override suspend fun selectUrl(url: String) { selectedBaseUrl.value = url }
+    override suspend fun selectUrl(url: String) {
+        selectedBaseUrl.value = url
+    }
+
     override suspend fun addCustomUrl(url: String): Boolean {
         if (!addResult) return false
         customBaseUrls.value = customBaseUrls.value + url
         return true
     }
+
     override suspend fun removeCustomUrl(url: String) {
         removedCustom = url
         customBaseUrls.value = customBaseUrls.value - url
     }
+
     override suspend fun removeScannedUrl(url: String) {
         removedScanned = url
         cachedMirrorUrls.value = cachedMirrorUrls.value - url
     }
+
     override suspend fun scanMirrorUrls(state: MutableStateFlow<ScanState>) = scanImpl(state)
     override suspend fun verifyMirrorUrls(state: MutableStateFlow<ScanState>) = scanImpl(state)
 }
@@ -299,6 +312,9 @@ private class FakeSiteConfig : SiteConfig {
     var current = DEFAULT_SITE_URL
     override var baseUrl: String
         get() = current
-        set(value) { current = value }
+        set(value) {
+            current = value
+        }
+
     override fun resolve(pathOrUrl: String): String = pathOrUrl
 }

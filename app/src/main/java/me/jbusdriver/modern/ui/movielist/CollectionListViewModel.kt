@@ -18,19 +18,19 @@ import me.jbusdriver.R
 import me.jbusdriver.modern.KLog
 import me.jbusdriver.modern.core.coroutine.IoDispatcher
 import me.jbusdriver.modern.core.site.SiteConfig
-import me.jbusdriver.modern.data.repository.CollectRepository
-import me.jbusdriver.modern.data.repository.LocalVideoRepository
-import me.jbusdriver.modern.data.settings.CollectionUiPrefs
 import me.jbusdriver.modern.data.db.ActressDBType
 import me.jbusdriver.modern.data.db.MovieDBType
 import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.data.db.toILink
+import me.jbusdriver.modern.data.parser.stripToPath
+import me.jbusdriver.modern.data.parser.wrapImage
+import me.jbusdriver.modern.data.repository.CollectRepository
+import me.jbusdriver.modern.data.repository.LocalVideoRepository
+import me.jbusdriver.modern.data.settings.CollectionUiPrefs
 import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.LocalVideoGroup
 import me.jbusdriver.modern.domain.model.Movie
 import me.jbusdriver.modern.domain.model.urlPath
-import me.jbusdriver.modern.data.parser.stripToPath
-import me.jbusdriver.modern.data.parser.wrapImage
 import me.jbusdriver.modern.ui.ActressUiModel
 import me.jbusdriver.modern.ui.MovieUiModel
 import me.jbusdriver.modern.ui.toActressUiModel
@@ -93,6 +93,7 @@ class CollectionListViewModel @Inject constructor(
 
     /** 当前"显示未收藏本地视频"设置（来自 localVideoRepository 持久化设置）。 */
     private var currentShowUncollected: Boolean = false
+
     /** 当前被用户排除（不展示）的本地视频 URI 集合。 */
     private var currentExcludedUris: Set<String> = emptySet()
 
@@ -307,7 +308,12 @@ class CollectionListViewModel @Inject constructor(
     /** 长按未收藏本地视频卡片 → 排除（加入排除集合，从收藏页未收藏分区隐藏）。 */
     fun excludeLocalVideo(uris: List<String>) {
         if (uris.isEmpty()) return
-        viewModelScope.launch { localVideoRepository.setExcludedUris(uris.toSet(), excluded = true) }
+        viewModelScope.launch {
+            localVideoRepository.setExcludedUris(
+                uris.toSet(),
+                excluded = true
+            )
+        }
     }
 
     /** 对原始数据应用当前筛选和排序，更新 UI 状态（计算在 IO 调度器执行，避免主线程卡顿） */
@@ -441,7 +447,8 @@ class CollectionListViewModel @Inject constructor(
                         title = g.title ?: g.files.firstOrNull()?.name ?: g.code,
                         // 与已收藏条目的封面保持一致：按当前站点 baseUrl 重新解析，
                         // 避免清缓存/切换镜像后存库时的旧绝对 URL 无法加载。
-                        imageUrl = g.imageUrl.orEmpty().takeIf { it.isNotBlank() }?.stripToPath()?.wrapImage(baseUrl).orEmpty(),
+                        imageUrl = g.imageUrl.orEmpty().takeIf { it.isNotBlank() }?.stripToPath()
+                            ?.wrapImage(baseUrl).orEmpty(),
                         code = g.code,
                         localVideos = g.files,
                         date = g.date.orEmpty(),

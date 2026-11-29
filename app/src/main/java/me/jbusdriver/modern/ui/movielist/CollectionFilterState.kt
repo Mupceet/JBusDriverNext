@@ -2,6 +2,8 @@ package me.jbusdriver.modern.ui.movielist
 
 import androidx.annotation.StringRes
 import me.jbusdriver.R
+import me.jbusdriver.modern.ui.movielist.SortOption.Companion.actressOptions
+import me.jbusdriver.modern.ui.movielist.SortOption.Companion.movieOptions
 
 
 /**
@@ -69,6 +71,7 @@ enum class SortOption {
                 SortField.PUBLISH -> PUBLISH_ASC
                 SortField.CODE -> CODE_ASC
             }
+
             SortDirection.DESC -> when (field) {
                 SortField.COLLECT -> COLLECT_DESC
                 SortField.PUBLISH -> PUBLISH_DESC

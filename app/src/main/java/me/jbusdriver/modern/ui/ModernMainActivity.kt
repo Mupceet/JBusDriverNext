@@ -17,10 +17,10 @@ import kotlinx.coroutines.launch
 import me.jbusdriver.modern.KLog
 import me.jbusdriver.modern.core.http.BrowserSessionClient
 import me.jbusdriver.modern.core.site.SiteConfig
-import me.jbusdriver.modern.domain.model.movieCodeFromUrl
 import me.jbusdriver.modern.data.localvideo.LocalVideoForegroundScanner
-import me.jbusdriver.modern.data.parser.LIST_PAGE_PATH_TYPES
 import me.jbusdriver.modern.data.localvideo.LocalVideoMetadataEnricher
+import me.jbusdriver.modern.data.parser.LIST_PAGE_PATH_TYPES
+import me.jbusdriver.modern.domain.model.movieCodeFromUrl
 import me.jbusdriver.modern.ui.theme.JBusTheme
 import javax.inject.Inject
 
@@ -57,7 +57,7 @@ class ModernMainActivity : ComponentActivity() {
         // 从 Recent/进程重建时系统会重投原始启动 Intent；此时 savedInstanceState 已恢复了
         // 返回栈，不能再按新深链分发——RouteMain 类深链会清空恢复的栈，其他深链会重复压栈。
         val fromHistory = savedInstanceState != null ||
-            (intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+                (intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
         handleIntent(intent, fromHistory)
         ProcessLifecycleOwner.get().lifecycle.addObserver(localVideoForegroundScanner)
         ProcessLifecycleOwner.get().lifecycle.addObserver(appUpdateAutoChecker)

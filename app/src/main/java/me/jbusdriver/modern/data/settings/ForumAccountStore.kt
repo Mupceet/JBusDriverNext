@@ -55,8 +55,12 @@ class ForumAccountStore @Inject constructor(
         dataStore.edit {
             it[KEY_UID] = account.uid
             it[KEY_USERNAME] = account.username
-            if (account.avatarUrl != null) it[KEY_AVATAR] = account.avatarUrl else it.remove(KEY_AVATAR)
-            if (account.groupName != null) it[KEY_GROUP] = account.groupName else it.remove(KEY_GROUP)
+            if (account.avatarUrl != null) it[KEY_AVATAR] = account.avatarUrl else it.remove(
+                KEY_AVATAR
+            )
+            if (account.groupName != null) it[KEY_GROUP] = account.groupName else it.remove(
+                KEY_GROUP
+            )
         }
     }
 

@@ -1,8 +1,8 @@
 package me.jbusdriver.modern.ui.search
 
 import androidx.lifecycle.SavedStateHandle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -10,12 +10,11 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import me.jbusdriver.R
 import me.jbusdriver.modern.core.site.SiteConfig
-import me.jbusdriver.modern.data.db.MovieDBType
 import me.jbusdriver.modern.data.db.convertDBItem
 import me.jbusdriver.modern.data.repository.CollectRepository
 import me.jbusdriver.modern.data.repository.LocalVideoRepository
@@ -61,7 +60,14 @@ class SearchViewModelTest {
         override fun observeShowUncollectedLocal() = flowOf(false)
         override suspend fun setShowUncollectedLocal(value: Boolean) {}
         override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-        override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+        override suspend fun snapshotMetadata(
+            code: String,
+            title: String,
+            imageUrl: String,
+            date: String,
+            censorType: String?
+        ) {
+        }
     }
 
     private fun fakeHistoryStore() = object : SearchHistoryStore {
@@ -231,7 +237,13 @@ class SearchViewModelTest {
                 page: Int,
                 forceRefresh: Boolean
             ): MoviePageResult {
-                val movie = Movie("Page $page", "http://img$page.jpg", "ABC-00$page", "2024-01-0$page", "http://link$page")
+                val movie = Movie(
+                    "Page $page",
+                    "http://img$page.jpg",
+                    "ABC-00$page",
+                    "2024-01-0$page",
+                    "http://link$page"
+                )
                 return MoviePageResult(PageInfo(page, if (page == 1) 2 else 2), listOf(movie))
             }
 
@@ -285,7 +297,8 @@ class SearchViewModelTest {
         val oldRefresh = CompletableDeferred<MoviePageResult>()
         val oldMovie = Movie("Old", "http://img-old.jpg", "OLD-001", "2024-01-01", "http://old")
         val newMovie = Movie("New", "http://img-new.jpg", "NEW-001", "2024-01-02", "http://new")
-        val staleMovie = Movie("Stale", "http://img-stale.jpg", "OLD-002", "2024-01-03", "http://stale")
+        val staleMovie =
+            Movie("Stale", "http://img-stale.jpg", "OLD-002", "2024-01-03", "http://stale")
         val repository = object : SearchRepository {
             override suspend fun searchMovies(
                 type: SearchType,

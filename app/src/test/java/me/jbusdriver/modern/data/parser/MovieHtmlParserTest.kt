@@ -104,7 +104,9 @@ class MovieHtmlParserTest {
         assertEquals("https://example.test/cover/full.jpg", detail.cover)
         assertEquals("12345", detail.gid)
         assertEquals("67890", detail.uc)
-        assertEquals(listOf("發行日期" to "2026-06-19", "製作商" to "Studio One"), detail.headers.map { it.name to it.value })
+        assertEquals(
+            listOf("發行日期" to "2026-06-19", "製作商" to "Studio One"),
+            detail.headers.map { it.name to it.value })
         assertEquals(listOf("/genre/hd", "/genre/sub"), detail.genres.map { it.link })
         assertEquals("https://cdn.example/alice.jpg", detail.actress.single().avatar)
         assertEquals("https://example.test/samples/full1.jpg", detail.imageSamples.first().image)
@@ -146,7 +148,8 @@ class MovieHtmlParserTest {
 
     @Test
     fun `movie filter info returns null when required count is absent`() {
-        val doc = Jsoup.parse("""<div class="alert-success"><span id="resultshowmag">磁力 12</span></div>""")
+        val doc =
+            Jsoup.parse("""<div class="alert-success"><span id="resultshowmag">磁力 12</span></div>""")
 
         assertNull(parseMovieFilterInfo(doc))
     }

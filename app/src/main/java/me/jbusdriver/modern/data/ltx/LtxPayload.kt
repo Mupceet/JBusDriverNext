@@ -183,7 +183,10 @@ internal fun parseLtxLink(uri: String): LtxLink? {
  * 仅要求文件名/字节数/哈希三段有效，可选的 h= 段与结尾斜杠兼容。
  */
 private val ED2K_PATTERN =
-    Regex("""^ed2k://\|file\|([^|]+)\|(\d+)\|[0-9A-Fa-f]{32}(\|h=[^|]*)?\|/?$""", RegexOption.IGNORE_CASE)
+    Regex(
+        """^ed2k://\|file\|([^|]+)\|(\d+)\|[0-9A-Fa-f]{32}(\|h=[^|]*)?\|/?$""",
+        RegexOption.IGNORE_CASE
+    )
 
 private fun parseEd2kLink(uri: String): LtxLink? {
     val match = ED2K_PATTERN.matchEntire(uri) ?: return null

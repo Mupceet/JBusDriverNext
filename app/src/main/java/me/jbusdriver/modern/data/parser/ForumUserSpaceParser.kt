@@ -8,7 +8,6 @@ import me.jbusdriver.modern.domain.model.ForumProfileField
 import me.jbusdriver.modern.domain.model.ForumUserProfile
 import me.jbusdriver.modern.domain.model.ForumUserThread
 import me.jbusdriver.modern.domain.model.ForumUserThreadPageResult
-import me.jbusdriver.modern.domain.model.PageInfo
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 
@@ -19,6 +18,7 @@ private val DISCUZ_UID_REGEX = Regex("""discuz_uid\s*[:=]\s*["']?(\d+)["']?""")
 private val UID_TEXT_REGEX = Regex("""UID[:：]\s*(\d+)""")
 private val UPDATE_SECCODE_REGEX = Regex("""updateseccode\('([^']+)'""")
 private val TID_REGEX = Regex("""tid=(\d+)""")
+
 /** 用户组升级进度 tip："里程 533, 距離下一級還需 167 里程" */
 private val MILEAGE_TIP_REGEX = Regex("""里程\s*(\d+)\D*?距離下一級還需\s*(\d+)""")
 
@@ -56,21 +56,29 @@ fun parseLoginForm(doc: Document): ForumLoginForm? {
             it.selectFirst("input[name=username]") != null && it.selectFirst("input[name=password]") != null
         }
         ?: return null
-    val action = form.attr("action").ifBlank { "member.php?mod=logging&action=login&loginsubmit=yes" }
+    val action =
+        form.attr("action").ifBlank { "member.php?mod=logging&action=login&loginsubmit=yes" }
     val formhash = form.selectFirst("input[name=formhash]")?.attr("value").orEmpty()
     if (formhash.isBlank()) return null
     val referer = form.selectFirst("input[name=referer]")?.attr("value").orEmpty()
     val seccodeHash = UPDATE_SECCODE_REGEX.find(doc.outerHtml())?.groupValues?.get(1).orEmpty()
-    return ForumLoginForm(action = action, formhash = formhash, referer = referer, seccodeHash = seccodeHash)
+    return ForumLoginForm(
+        action = action,
+        formhash = formhash,
+        referer = referer,
+        seccodeHash = seccodeHash
+    )
 }
 
 /** 用户资料页（home.php?mod=space[&uid=]）。 */
 fun parseForumUserProfile(doc: Document, baseUrl: String): ForumUserProfile {
     val header = doc.selectFirst("#uhd h2.mt, .u_profile .mbn h2")
     // UID 标记在 h2 内的 span.xw0（"(UID: 662631)"）；游客视角 discuz_uid=0，须优先取该标记
-    val uid = UID_TEXT_REGEX.find(doc.selectFirst("span.xw0")?.text().orEmpty())?.groupValues?.get(1)?.toIntOrNull()
-        ?: parseForumLoginUid(doc.outerHtml()).takeIf { it > 0 }
-        ?: 0
+    val uid =
+        UID_TEXT_REGEX.find(doc.selectFirst("span.xw0")?.text().orEmpty())?.groupValues?.get(1)
+            ?.toIntOrNull()
+            ?: parseForumLoginUid(doc.outerHtml()).takeIf { it > 0 }
+            ?: 0
     val username = doc.selectFirst("#uhd h2.mt")?.ownText()?.trim()
         ?: header?.ownText()?.trim().orEmpty()
     val stats = statsRowText(doc)
@@ -98,7 +106,7 @@ fun parseForumUserProfile(doc: Document, baseUrl: String): ForumUserProfile {
 /** 活跃状态字段标签（#pbbs，繁简均兼容），用于从全页 pf_l 字段中剔除。 */
 private val ACTIVITY_LABEL_REGEX = Regex(
     "在線時間|在线时间|註冊時間|注册时间|最後訪問|最后访问|註冊\\s*IP|注册\\s*IP|" +
-        "上次訪問|上次访问|上次活動時間|上次活动时间|上次發表時間|上次发表时间|所在時區|所在时区"
+            "上次訪問|上次访问|上次活動時間|上次活动时间|上次發表時間|上次发表时间|所在時區|所在时区"
 )
 
 private val FRIEND_COUNT_LABELS = listOf("好友數", "好友数")
@@ -118,12 +126,15 @@ private fun parseStatsCount(text: String, labels: List<String>): Int? {
 }
 
 private fun parseUserGroup(doc: Document): String {
-    return doc.selectFirst("""li:has(em:matchesOwn((?i)(用戶組|用户组))) span.xi2 a""")?.text()?.trim().orEmpty()
+    return doc.selectFirst("""li:has(em:matchesOwn((?i)(用戶組|用户组))) span.xi2 a""")?.text()
+        ?.trim().orEmpty()
 }
 
 /** 用户组 tip 里的升级进度："里程 533, 距離下一級還需 167 里程" → (533, 167)。 */
 private fun parseMileageTip(doc: Document): Pair<Int, Int>? {
-    val tip = doc.selectFirst("""li:has(em:matchesOwn((?i)(用戶組|用户组))) span[tip]""")?.attr("tip").orEmpty()
+    val tip =
+        doc.selectFirst("""li:has(em:matchesOwn((?i)(用戶組|用户组))) span[tip]""")?.attr("tip")
+            .orEmpty()
     val match = MILEAGE_TIP_REGEX.find(tip) ?: return null
     val mileage = match.groupValues[1].toIntOrNull() ?: return null
     val toNext = match.groupValues[2].toIntOrNull() ?: return null
@@ -143,8 +154,9 @@ private fun parseProfileFields(doc: Document, selector: String): List<ForumProfi
 /** 用户主题/回复列表（home.php?mod=space&do=thread&view=me&type=thread|reply）。 */
 fun parseUserThreadList(doc: Document): ForumUserThreadPageResult {
     val threads = doc.select(".tl table tr, table tr").mapNotNull { tr ->
-        val link = tr.selectFirst("th a[href*=viewthread]:not(.xi2), th a[href*='goto=findpost'][href*=ptid=]")
-            ?: return@mapNotNull null
+        val link =
+            tr.selectFirst("th a[href*=viewthread]:not(.xi2), th a[href*='goto=findpost'][href*=ptid=]")
+                ?: return@mapNotNull null
         val href = link.attr("href")
         val tid = TID_REGEX.find(href)?.groupValues?.get(1)?.toIntOrNull() ?: return@mapNotNull null
         val title = link.text().trim()
@@ -188,7 +200,8 @@ fun parseUserFavorites(doc: Document): ForumFavoritePageResult {
     val favorites = doc.select("#favorite_ul li[id^=fav_]").mapNotNull { li ->
         val favId = li.id().removePrefix("fav_").toLongOrNull() ?: return@mapNotNull null
         val link = li.selectFirst("a[href*=viewthread]") ?: return@mapNotNull null
-        val tid = TID_REGEX.find(link.attr("href"))?.groupValues?.get(1)?.toIntOrNull() ?: return@mapNotNull null
+        val tid = TID_REGEX.find(link.attr("href"))?.groupValues?.get(1)?.toIntOrNull()
+            ?: return@mapNotNull null
         ForumFavoriteThread(
             favId = favId,
             tid = tid,
@@ -202,5 +215,6 @@ fun parseUserFavorites(doc: Document): ForumFavoritePageResult {
 /** Discuz showmessage 提示页文案（登录失败等原因）。 */
 fun parseDiscuzMessage(html: String): String? {
     val doc = org.jsoup.Jsoup.parse(html)
-    return doc.selectFirst("#messagetext p, .alert_error p, .alert_info p")?.text()?.trim()?.takeIf { it.isNotEmpty() }
+    return doc.selectFirst("#messagetext p, .alert_error p, .alert_info p")?.text()?.trim()
+        ?.takeIf { it.isNotEmpty() }
 }

@@ -91,8 +91,10 @@ class ForumThreadListViewModel @AssistedInject constructor(
 ) : ViewModel() {
     private val fid: Int = navKey.fid
     private val initialTypeId: Int? = navKey.typeId
+
     /** 分页/顶部开关/请求代际的状态机 */
     private val swr = PagedSwrStateHolder<ThreadListIdentity>()
+
     /** 被隐藏分类的 typeId，用于选中的 chip 被隐藏时回退「全部」。 */
     private var sensitiveTypeIds: Set<Int> = emptySet()
 
@@ -193,7 +195,13 @@ class ForumThreadListViewModel @AssistedInject constructor(
                 )
             }
             var hasContent = false
-            repository.observeThreads(identity.fid, 1, identity.typeId, identity.threadOrder, revalidate = false)
+            repository.observeThreads(
+                identity.fid,
+                1,
+                identity.typeId,
+                identity.threadOrder,
+                revalidate = false
+            )
                 .collect { event ->
                     if (!swr.isCurrent(generation, identity)) return@collect
                     when (event) {
@@ -232,7 +240,13 @@ class ForumThreadListViewModel @AssistedInject constructor(
         if (state.threads.isEmpty() || state.isLoading || state.isRevalidating || state.isRefreshing) return
         viewModelScope.launch {
             _uiState.update { it.copy(isRevalidating = true) }
-            repository.observeThreads(fid, 1, state.currentTypeId, state.currentThreadOrder, revalidate = false)
+            repository.observeThreads(
+                fid,
+                1,
+                state.currentTypeId,
+                state.currentThreadOrder,
+                revalidate = false
+            )
                 .collect { event ->
                     when (event) {
                         is CachedLoadEvent.Cached -> {
@@ -280,7 +294,12 @@ class ForumThreadListViewModel @AssistedInject constructor(
         viewModelScope.launch {
             try {
                 val result = sanitizeResult(
-                    repository.loadThreads(fid, nextPage, state.currentTypeId, state.currentThreadOrder)
+                    repository.loadThreads(
+                        fid,
+                        nextPage,
+                        state.currentTypeId,
+                        state.currentThreadOrder
+                    )
                 )
                 _uiState.update {
                     it.copy(

@@ -57,8 +57,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -232,7 +232,10 @@ fun UserSpaceScreen(
             val statusTop = with(density) { WindowInsets.statusBars.getTop(density).toDp() }
             val titleBarHeight = statusTop + TITLE_BAR_HEIGHT
             val backdropHeight =
-                (maxHeight * BACKDROP_HEIGHT_FRACTION).coerceIn(BACKDROP_MIN_HEIGHT, BACKDROP_MAX_HEIGHT)
+                (maxHeight * BACKDROP_HEIGHT_FRACTION).coerceIn(
+                    BACKDROP_MIN_HEIGHT,
+                    BACKDROP_MAX_HEIGHT
+                )
             val titleBarHeightPx = with(density) { titleBarHeight.roundToPx() }
             // 圆头像在标题栏以下的可见背景区内垂直居中
             val avatarSize = avatarDiameter(backdropHeight, titleBarHeight)
@@ -270,7 +273,8 @@ fun UserSpaceScreen(
                 }
             }
             // 页签栏独立于列表：把竖向拖动转交给列表，手势表现与页签属于列表时一致
-            val tabDragBridge = rememberScrollableState { delta -> listState.dispatchRawDelta(delta) }
+            val tabDragBridge =
+                rememberScrollableState { delta -> listState.dispatchRawDelta(delta) }
 
             // 内容层：从标题栏与页签栏两层玻璃下穿过
             AppPullToRefreshBox(
@@ -375,7 +379,9 @@ fun UserSpaceScreen(
                             profile?.let {
                                 CompactIdentity(
                                     profile = it,
-                                    modifier = Modifier.graphicsLayer { alpha = identityProgress.value }
+                                    modifier = Modifier.graphicsLayer {
+                                        alpha = identityProgress.value
+                                    }
                                 )
                             }
                         }
@@ -538,12 +544,16 @@ private fun ProfileList(
         }
         item(key = "tab_spacer") {
             // 页签栏静止时压在这里（见页签栏的纵坐标计算）
-            Spacer(modifier = Modifier.fillMaxWidth().height(tabBarHeight))
+            Spacer(modifier = Modifier
+                .fillMaxWidth()
+                .height(tabBarHeight))
         }
         if (profile == null) {
             item(key = "profile_state") {
                 Box(
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     if (state.profileLoading) {
@@ -630,7 +640,9 @@ private fun ProfileBackdrop(
     titleBarHeight: Dp,
     avatarSize: Dp
 ) {
-    Box(modifier = Modifier.fillMaxWidth().height(height)) {
+    Box(modifier = Modifier
+        .fillMaxWidth()
+        .height(height)) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -738,7 +750,13 @@ private fun Avatar(url: String?, size: Dp, ring: Boolean = false) {
             .size(size)
             .clip(shape)
             .background(placeholderColor)
-            .let { if (ring) it.border(2.dp, MaterialTheme.colorScheme.surface.copy(alpha = 0.6f), shape) else it },
+            .let {
+                if (ring) it.border(
+                    2.dp,
+                    MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+                    shape
+                ) else it
+            },
         contentAlignment = Alignment.Center
     ) {
         if (!url.isNullOrBlank()) {
@@ -781,7 +799,7 @@ private fun MileageBlock(mileage: Int, toNextLevel: Int?) {
         stringResource(R.string.forum_mileage_value, mileage)
     } else {
         stringResource(R.string.forum_mileage_value, mileage) +
-            " · " + stringResource(R.string.forum_mileage_to_next_short, toNext)
+                " · " + stringResource(R.string.forum_mileage_to_next_short, toNext)
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -850,7 +868,11 @@ private fun LazyListScope.threadItems(
                     val rest = replies.size - REPLY_EXCERPT_MAX
                     if (rest > 0) {
                         Text(
-                            text = pluralStringResource(R.plurals.forum_user_reply_more, rest, rest),
+                            text = pluralStringResource(
+                                R.plurals.forum_user_reply_more,
+                                rest,
+                                rest
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -985,7 +1007,9 @@ private fun LazyListScope.footer(list: UserListState<*>, onRetry: () -> Unit) {
     when {
         list.isLoadingMore -> item(key = "footer_loading") {
             Box(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
@@ -997,7 +1021,9 @@ private fun LazyListScope.footer(list: UserListState<*>, onRetry: () -> Unit) {
 
         list.error -> item(key = "footer_error") {
             Box(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
@@ -1033,10 +1059,17 @@ private fun SpaceCard(onClick: (() -> Unit)? = null, content: @Composable Column
         .fillMaxWidth()
         .padding(horizontal = 12.dp, vertical = 4.dp)
     val shape = RoundedCornerShape(12.dp)
-    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    val colors =
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     val elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     if (onClick != null) {
-        Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, elevation = elevation) {
+        Card(
+            onClick = onClick,
+            modifier = modifier,
+            shape = shape,
+            colors = colors,
+            elevation = elevation
+        ) {
             Column(
                 modifier = Modifier.padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1055,7 +1088,11 @@ private fun SpaceCard(onClick: (() -> Unit)? = null, content: @Composable Column
 }
 
 /** 資料页签：分组字段全量展示；退出登录是低频操作，放在页尾且仅本人可见。 */
-private fun LazyListScope.aboutItems(profile: ForumUserProfile, isSelf: Boolean, onLogout: () -> Unit) {
+private fun LazyListScope.aboutItems(
+    profile: ForumUserProfile,
+    isSelf: Boolean,
+    onLogout: () -> Unit
+) {
     // 同一字段（如「里程」）会在站点的多个分组重复渲染，按标签去重
     profileSection(
         R.string.forum_profile_section_basic, profile.basics.distinctBy { it.label }
@@ -1078,7 +1115,9 @@ private fun LazyListScope.aboutItems(profile: ForumUserProfile, isSelf: Boolean,
     if (isSelf) {
         item(key = "logout") {
             Box(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, bottom = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 TextButton(onClick = onLogout) {

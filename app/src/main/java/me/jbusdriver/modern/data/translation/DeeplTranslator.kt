@@ -8,7 +8,11 @@ import me.jbusdriver.modern.KLog
 
 /** DeepL 官方 API;authKey 以 :fx 结尾走免费版域名。 */
 class DeeplTranslator(private val authKey: String) : TranslatorEngine {
-    override suspend fun translate(text: String, sourceLang: String, targetLang: String): Result<String> =
+    override suspend fun translate(
+        text: String,
+        sourceLang: String,
+        targetLang: String
+    ): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
                 if (authKey.isBlank()) throw TranslationConfigException("deepl auth key not configured")

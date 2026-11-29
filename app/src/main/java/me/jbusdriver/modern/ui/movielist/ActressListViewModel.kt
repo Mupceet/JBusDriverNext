@@ -87,6 +87,7 @@ class ActressListViewModel @Inject constructor(
 
     /** 当前的数据源类型（默认为女优分类） */
     private var dataSourceType: DataSourceType = DataSourceType.ACTRESSES
+
     /** 分页/顶部开关/请求代际的状态机 */
     private val swr = PagedSwrStateHolder<DataSourceType>()
     private var firstPageJob: Job? = null
@@ -201,11 +202,11 @@ class ActressListViewModel @Inject constructor(
                             )
                             if (reduction.outcome == FreshRevalidateOutcome.ApplyImmediately) {
                                 swr.pages.startFirstPage()
-                        }
-                        _uiState.value = reduction.state
-                        if (reduction.outcome == FreshRevalidateOutcome.StorePending) {
-                            _messages.emit(UserMessage(R.string.new_data_available))
-                        }
+                            }
+                            _uiState.value = reduction.state
+                            if (reduction.outcome == FreshRevalidateOutcome.StorePending) {
+                                _messages.emit(UserMessage(R.string.new_data_available))
+                            }
                         }
 
                         is CachedLoadEvent.Failure -> {
@@ -243,28 +244,28 @@ class ActressListViewModel @Inject constructor(
                         is CachedLoadEvent.Cached -> Unit
                         is CachedLoadEvent.Fresh -> {
                             _uiState.update {
-                            it.copy(
-                                actresses = event.entry.value.first.map { a -> a.toActressUiModel() },
-                                pageInfo = event.entry.value.second,
-                                isLoading = false,
-                                isRefreshing = false,
-                            )
+                                it.copy(
+                                    actresses = event.entry.value.first.map { a -> a.toActressUiModel() },
+                                    pageInfo = event.entry.value.second,
+                                    isLoading = false,
+                                    isRefreshing = false,
+                                )
                             }
                         }
 
-                    is CachedLoadEvent.Failure -> {
-                        val hadContent = _uiState.value.actresses.isNotEmpty()
-                        _uiState.update {
-                            it.copy(
-                                isLoading = false,
-                                isRefreshing = false,
-                                error = if (it.actresses.isEmpty()) R.string.load_failed else it.error
-                            )
+                        is CachedLoadEvent.Failure -> {
+                            val hadContent = _uiState.value.actresses.isNotEmpty()
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    isRefreshing = false,
+                                    error = if (it.actresses.isEmpty()) R.string.load_failed else it.error
+                                )
+                            }
+                            if (hadContent) {
+                                _messages.emit(UserMessage(R.string.refresh_failed))
+                            }
                         }
-                        if (hadContent) {
-                            _messages.emit(UserMessage(R.string.refresh_failed))
-                        }
-                    }
                     }
                 }
         }

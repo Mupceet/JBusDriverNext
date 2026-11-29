@@ -130,7 +130,14 @@ class AppUpdateRepositoryTest {
         state: String = "uploaded",
         contentType: String = "application/vnd.android.package-archive",
         size: Long = 100L,
-    ) = GithubAssetDto(id = 1L, name = name, state = state, contentType = contentType, size = size, browserDownloadUrl = "https://example.test/$name")
+    ) = GithubAssetDto(
+        id = 1L,
+        name = name,
+        state = state,
+        contentType = contentType,
+        size = size,
+        browserDownloadUrl = "https://example.test/$name"
+    )
 
     @Test
     fun selectReleaseApkAsset_matchesReleaseApkNamingRule() {
@@ -153,7 +160,12 @@ class AppUpdateRepositoryTest {
         assertNull(selectReleaseApkAsset(null))
         assertNull(
             selectReleaseApkAsset(
-                listOf(asset(name = "jbus_release_v1.20261011.apk", contentType = "application/zip"))
+                listOf(
+                    asset(
+                        name = "jbus_release_v1.20261011.apk",
+                        contentType = "application/zip"
+                    )
+                )
             )
         )
     }

@@ -1,6 +1,5 @@
 package me.jbusdriver.modern.data.parser
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,7 +15,10 @@ class ForumHomeParserFixtureTest {
 
     @Test
     fun `logged-in forum index parses board groups and summary`() {
-        val data = parseForumHomeData(ForumFixtures.doc("forum_index_logged_in.html"), ForumFixtures.SITE_BASE)
+        val data = parseForumHomeData(
+            ForumFixtures.doc("forum_index_logged_in.html"),
+            ForumFixtures.SITE_BASE
+        )
 
         val fids = data.boardGroups.flatMap { it.boards }.map { it.id }
         assertTrue("board groups should not be empty", data.boardGroups.isNotEmpty())
@@ -36,7 +38,10 @@ class ForumHomeParserFixtureTest {
     @Test
     fun `forum index parses banner slideshow from raw server html`() {
         // 轮播 ul.slideshow 为服务端输出（标签跨行排版，按 class 选择器可稳定命中）。
-        val data = parseForumHomeData(ForumFixtures.doc("forum_index_logged_in.html"), ForumFixtures.SITE_BASE)
+        val data = parseForumHomeData(
+            ForumFixtures.doc("forum_index_logged_in.html"),
+            ForumFixtures.SITE_BASE
+        )
         assertTrue("banners should be parsed", data.banners.isNotEmpty())
         data.banners.forEach {
             assertTrue("banner tid invalid: $it", it.tid > 0)
@@ -56,8 +61,14 @@ class ForumHomeParserFixtureTest {
         val loggedInHtml = ForumFixtures.html("forum_index_logged_in.html")
         assertTrue(guestHtml.contains("mod=logging&amp;action=login") || guestHtml.contains("mod=logging&action=login"))
         assertFalse("guest page must not contain logout link", guestHtml.contains("action=logout"))
-        assertTrue("logged-in page must contain logout link", loggedInHtml.contains("action=logout"))
-        assertTrue("logged-in page must contain my-threads guide", loggedInHtml.contains("guide&view=my"))
+        assertTrue(
+            "logged-in page must contain logout link",
+            loggedInHtml.contains("action=logout")
+        )
+        assertTrue(
+            "logged-in page must contain my-threads guide",
+            loggedInHtml.contains("guide&view=my")
+        )
     }
 
     @Test

@@ -49,9 +49,11 @@ fun CategoryBottomSheet(
     var isMultiSelect by remember { mutableStateOf(false) }
     val expandedTitles = remember { mutableStateSetOf<String>() }
 
-    Column(modifier = modifier
-        .fillMaxWidth()
-        .fillMaxHeight(0.618f)) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .fillMaxHeight(0.618f)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

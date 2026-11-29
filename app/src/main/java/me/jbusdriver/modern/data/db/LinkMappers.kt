@@ -8,8 +8,8 @@ import me.jbusdriver.modern.data.db.entity.History
 import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.data.parser.stripToPath
 import me.jbusdriver.modern.data.parser.wrapImage
-import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.ActressCategory
+import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.AllFirstParentDBCategoryGroup
 import me.jbusdriver.modern.domain.model.Genre
 import me.jbusdriver.modern.domain.model.Header

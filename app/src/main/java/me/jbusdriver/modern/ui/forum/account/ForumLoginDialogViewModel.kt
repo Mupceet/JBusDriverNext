@@ -77,7 +77,10 @@ class ForumLoginDialogViewModel @Inject constructor(
                     }
                     .onFailure { e ->
                         _loginUiState.update {
-                            it?.copy(error = e.message ?: "驗證碼獲取失敗，請重試", isLoading = false)
+                            it?.copy(
+                                error = e.message ?: "驗證碼獲取失敗，請重試",
+                                isLoading = false
+                            )
                         }
                     }
             } else {
@@ -96,7 +99,8 @@ class ForumLoginDialogViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     KLog.e("[Forum] requestLoginChallenge failed: ${e.message}", TAG)
-                    _loginUiState.value = ForumLoginUiState(error = e.message ?: "驗證碼獲取失敗，請重試")
+                    _loginUiState.value =
+                        ForumLoginUiState(error = e.message ?: "驗證碼獲取失敗，請重試")
                 }
         }
     }
@@ -123,7 +127,12 @@ class ForumLoginDialogViewModel @Inject constructor(
                 }
                 runCatching { repository.requestLoginChallenge() }
                     .onSuccess { newChallenge ->
-                        _loginUiState.update { it?.copy(challenge = newChallenge, isLoading = false) }
+                        _loginUiState.update {
+                            it?.copy(
+                                challenge = newChallenge,
+                                isLoading = false
+                            )
+                        }
                     }
                     .onFailure {
                         _loginUiState.update { it?.copy(isLoading = false) }

@@ -3,8 +3,6 @@ package me.jbusdriver.modern.ui.settings
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import android.widget.Toast
@@ -25,6 +23,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,9 +39,7 @@ import me.jbusdriver.modern.data.repository.APK_MIME_TYPE
 import me.jbusdriver.modern.data.repository.AppUpdateInfo
 import javax.inject.Inject
 import javax.inject.Singleton
-import androidx.core.net.toUri
 import kotlin.time.Duration.Companion.milliseconds
-import androidx.core.content.edit
 
 /**
  * 更新提示弹框：版本对比 + 更新说明（[AppUpdateInfo.releaseNotes] 为空时隐藏说明区块）。
@@ -71,7 +69,10 @@ fun AppUpdateDialog(
                     Text(
                         stringResource(
                             R.string.update_apk_size,
-                            android.text.format.Formatter.formatFileSize(context, update.fileSizeBytes)
+                            android.text.format.Formatter.formatFileSize(
+                                context,
+                                update.fileSizeBytes
+                            )
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -180,11 +181,13 @@ class AppUpdateDownloader @Inject constructor(
                         clearPending()
                         return@launch
                     }
+
                     UpdateDownloadStatus.FAILED -> {
                         toast(R.string.update_download_failed)
                         clearPending()
                         return@launch
                     }
+
                     UpdateDownloadStatus.RUNNING -> Unit
                 }
             }

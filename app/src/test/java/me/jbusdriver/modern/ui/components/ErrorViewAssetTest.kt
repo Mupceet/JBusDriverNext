@@ -8,7 +8,8 @@ import java.io.File
 class ErrorViewAssetTest {
     @Test
     fun errorViewUsesEmptyLottieAssetWithoutStaleLayerBindings() {
-        val source = File("src/main/java/me/jbusdriver/modern/ui/components/ErrorView.kt").readText()
+        val source =
+            File("src/main/java/me/jbusdriver/modern/ui/components/ErrorView.kt").readText()
 
         assertTrue(source.contains("""LottieCompositionSpec.Asset("Empty.json")"""))
         assertFalse(source.contains("rememberLottieDynamicProperty"))

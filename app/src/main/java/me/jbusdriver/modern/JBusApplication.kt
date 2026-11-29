@@ -72,7 +72,8 @@ open class JBusApplication : Application(), ImageLoaderFactory {
             .components { add(GifDecoder.Factory()) }
             .respectCacheHeaders(false)
             .crossfade(true)
-            .eventListenerFactory(if (BuildConfig.DEBUG) {
+            .eventListenerFactory(
+                if (BuildConfig.DEBUG) {
                 // 用 onSuccess 而非 fetchEnd：内存缓存命中不经过 fetcher（fetchEnd 不触发），
                 // 而 onSuccess 三种来源（MEMORY_CACHE/DISK/NETWORK）都会回调，便于核对缓存键效果
                 EventListener.Factory { request ->

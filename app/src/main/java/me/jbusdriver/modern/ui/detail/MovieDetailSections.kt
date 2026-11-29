@@ -27,13 +27,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import me.jbusdriver.modern.ui.components.AppAsyncImage
 import me.jbusdriver.R
 import me.jbusdriver.modern.ui.ActressUiModel
 import me.jbusdriver.modern.ui.GenreUiModel
 import me.jbusdriver.modern.ui.ImageSampleUiModel
 import me.jbusdriver.modern.ui.MovieUiModel
 import me.jbusdriver.modern.ui.components.ActressAvatar
+import me.jbusdriver.modern.ui.components.AppAsyncImage
 
 /**
  * 影片类别标签区域。

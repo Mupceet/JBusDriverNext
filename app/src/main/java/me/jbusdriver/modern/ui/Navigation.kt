@@ -207,30 +207,30 @@ fun JBusNavigation(
                                 initialOffsetY = { it },
                                 animationSpec = tween(ANIM_DURATION_SEARCH)
                             ) + fadeIn(tween(ANIM_DURATION_SEARCH))) togetherWith
-                                (scaleOut(
-                                    targetScale = 0.9f,
-                                    animationSpec = tween(ANIM_DURATION)
-                                ) + fadeOut(tween(ANIM_DURATION)))
+                                    (scaleOut(
+                                        targetScale = 0.9f,
+                                        animationSpec = tween(ANIM_DURATION)
+                                    ) + fadeOut(tween(ANIM_DURATION)))
                         }
                         put(NavDisplay.PopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                         put(NavDisplay.PredictivePopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                     }
                 ) { key ->
@@ -370,30 +370,30 @@ fun JBusNavigation(
                                 initialOffsetY = { it },
                                 animationSpec = tween(ANIM_DURATION_SEARCH)
                             ) + fadeIn(tween(ANIM_DURATION_SEARCH))) togetherWith
-                                (scaleOut(
-                                    targetScale = 0.9f,
-                                    animationSpec = tween(ANIM_DURATION)
-                                ) + fadeOut(tween(ANIM_DURATION)))
+                                    (scaleOut(
+                                        targetScale = 0.9f,
+                                        animationSpec = tween(ANIM_DURATION)
+                                    ) + fadeOut(tween(ANIM_DURATION)))
                         }
                         put(NavDisplay.PopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                         put(NavDisplay.PredictivePopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                     }
                 ) {
@@ -409,30 +409,30 @@ fun JBusNavigation(
                                 initialOffsetY = { it },
                                 animationSpec = tween(ANIM_DURATION_SEARCH)
                             ) + fadeIn(tween(ANIM_DURATION_SEARCH))) togetherWith
-                                (scaleOut(
-                                    targetScale = 0.9f,
-                                    animationSpec = tween(ANIM_DURATION)
-                                ) + fadeOut(tween(ANIM_DURATION)))
+                                    (scaleOut(
+                                        targetScale = 0.9f,
+                                        animationSpec = tween(ANIM_DURATION)
+                                    ) + fadeOut(tween(ANIM_DURATION)))
                         }
                         put(NavDisplay.PopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                         put(NavDisplay.PredictivePopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                     }
                 ) {
@@ -445,30 +445,30 @@ fun JBusNavigation(
                                 initialOffsetY = { it },
                                 animationSpec = tween(ANIM_DURATION_SEARCH)
                             ) + fadeIn(tween(ANIM_DURATION_SEARCH))) togetherWith
-                                (scaleOut(
-                                    targetScale = 0.9f,
-                                    animationSpec = tween(ANIM_DURATION)
-                                ) + fadeOut(tween(ANIM_DURATION)))
+                                    (scaleOut(
+                                        targetScale = 0.9f,
+                                        animationSpec = tween(ANIM_DURATION)
+                                    ) + fadeOut(tween(ANIM_DURATION)))
                         }
                         put(NavDisplay.PopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                         put(NavDisplay.PredictivePopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                     }
                 ) { key ->
@@ -495,30 +495,30 @@ fun JBusNavigation(
                                 initialOffsetY = { it },
                                 animationSpec = tween(ANIM_DURATION_SEARCH)
                             ) + fadeIn(tween(ANIM_DURATION_SEARCH))) togetherWith
-                                (scaleOut(
-                                    targetScale = 0.9f,
-                                    animationSpec = tween(ANIM_DURATION)
-                                ) + fadeOut(tween(ANIM_DURATION)))
+                                    (scaleOut(
+                                        targetScale = 0.9f,
+                                        animationSpec = tween(ANIM_DURATION)
+                                    ) + fadeOut(tween(ANIM_DURATION)))
                         }
                         put(NavDisplay.PopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                         put(NavDisplay.PredictivePopTransitionKey) {
                             (scaleIn(
                                 initialScale = 0.9f,
                                 animationSpec = tween(ANIM_DURATION)
                             ) + fadeIn(tween(ANIM_DURATION))) togetherWith
-                                (slideOutVertically(
-                                    targetOffsetY = { it },
-                                    animationSpec = tween(ANIM_DURATION_SEARCH)
-                                ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
+                                    (slideOutVertically(
+                                        targetOffsetY = { it },
+                                        animationSpec = tween(ANIM_DURATION_SEARCH)
+                                    ) + fadeOut(tween(ANIM_DURATION_SEARCH)))
                         }
                     }
                 ) { key ->
@@ -545,7 +545,8 @@ fun JBusNavigation(
                                         200 -> true
                                         // 新协议：页内握手完成才算完全验证
                                         else -> {
-                                            val full = LtxPageHandshake.establish(webView, itemsProbeUrl)
+                                            val full =
+                                                LtxPageHandshake.establish(webView, itemsProbeUrl)
                                             if (full != null) verifyVm.onCryptoSession(full)
                                             full != null
                                         }

@@ -114,8 +114,15 @@ class VideoCodeMatcherTest {
             assertTrue("$fileName 样本应至少 500 个，实际 ${codes.size}", codes.size >= 500)
             for (code in codes) {
                 // 提取结果归一化为大写（如 054k -> 054K），与番号大写比较
-                assertEquals("$fileName 提取失败: $code", code.uppercase(), VideoCodeMatcher.extractCode("$code.mp4"))
-                assertTrue("$fileName 匹配失败: $code", VideoCodeMatcher.matchesCode("$code.mp4", code))
+                assertEquals(
+                    "$fileName 提取失败: $code",
+                    code.uppercase(),
+                    VideoCodeMatcher.extractCode("$code.mp4")
+                )
+                assertTrue(
+                    "$fileName 匹配失败: $code",
+                    VideoCodeMatcher.matchesCode("$code.mp4", code)
+                )
             }
         }
     }

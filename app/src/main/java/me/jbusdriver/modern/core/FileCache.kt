@@ -24,14 +24,16 @@ class FileCache(
 ) {
 
     /** 将 [value] 写入以 [key] 的 SHA-256 哈希命名的文件。 */
-    @Synchronized fun put(key: String, value: String) {
+    @Synchronized
+    fun put(key: String, value: String) {
         cacheDir.mkdirs()
         file(key).writeText(value)
         trim()
     }
 
     /** 读取 [key] 对应的文件内容，文件不存在时返回 null。 */
-    @Synchronized fun get(key: String): String? {
+    @Synchronized
+    fun get(key: String): String? {
         val f = file(key)
         if (f.exists()) return f.readText()
         val legacy = legacyFile(key)
@@ -39,7 +41,8 @@ class FileCache(
     }
 
     /** 删除 [key] 对应的缓存文件。 */
-    @Synchronized fun remove(key: String) {
+    @Synchronized
+    fun remove(key: String) {
         file(key).let { if (it.exists()) it.delete() }
         legacyFile(key).let { if (it.exists()) it.delete() }
     }
@@ -54,7 +57,8 @@ class FileCache(
     }
 
     /** 超过上限时按最后修改时间删除最旧的文件，回退到 75% 容量。 */
-    @Synchronized private fun trim() {
+    @Synchronized
+    private fun trim() {
         val files = cacheDir.listFiles()?.asList() ?: return
         val totalSize = files.sumOf { it.length() }
         if (totalSize <= maxSizeBytes) return

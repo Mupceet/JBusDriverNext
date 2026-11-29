@@ -1,15 +1,14 @@
 package me.jbusdriver.modern.data.localvideo
 
 import android.content.Context
-import android.net.Uri
 import android.provider.DocumentsContract
+import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.jbusdriver.modern.KLog
 import java.io.FileNotFoundException
 import javax.inject.Inject
-import androidx.core.net.toUri
 
 /** 单个本地视频文件的删除结果。 */
 enum class DeleteFileResult { SUCCESS, NOT_FOUND, FAILED }
@@ -34,6 +33,7 @@ class DocumentFileVideoFileDeleter @Inject constructor(
                     KLog.w("Local video delete returned false but file exists: $uri")
                     DeleteFileResult.FAILED
                 }
+
                 else -> DeleteFileResult.NOT_FOUND
             }
         } catch (_: FileNotFoundException) {

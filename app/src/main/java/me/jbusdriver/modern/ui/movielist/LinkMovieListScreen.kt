@@ -196,6 +196,7 @@ fun LinkMovieListScreen(
             "publisher" -> stringResource(R.string.publisher_type, rt.name)
             else -> stringResource(R.string.genre_type, rt.name)
         }
+
         null -> when {
             title.isNotBlank() && type == "actress" -> stringResource(R.string.actress_type, title)
             title.isNotBlank() && type == "genre" -> stringResource(R.string.genre_type, title)

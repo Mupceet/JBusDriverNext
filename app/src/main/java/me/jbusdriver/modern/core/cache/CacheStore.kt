@@ -56,7 +56,8 @@ class DefaultCacheStore @Inject constructor(
     }
 
     private fun initMemoryCache(): LruCache<String, String> {
-        val activityManager = appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val activityManager =
+            appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memoryInfo = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memoryInfo)
         KLog.t(TAG).d("max availMem = ${Formatter.formatFileSize(appContext, memoryInfo.availMem)}")

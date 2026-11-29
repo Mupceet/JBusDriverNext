@@ -9,6 +9,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
+import me.jbusdriver.modern.core.http.WebViewHelper.fetchPageTextAwait
 import org.json.JSONObject
 import java.io.IOException
 import java.net.URI

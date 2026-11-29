@@ -40,7 +40,7 @@ interface LocalVideoDao {
 
     @Query(
         "UPDATE t_local_video SET title = :title, imageUrl = :imageUrl, " +
-            "date = :date, censorType = :censorType WHERE code = :code"
+                "date = :date, censorType = :censorType WHERE code = :code"
     )
     suspend fun updateSnapshot(
         code: String,

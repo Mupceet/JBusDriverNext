@@ -46,9 +46,15 @@ class ForumUserSpaceParserTest {
     fun `login page parses dynamic form with loginhash and seccode hash`() {
         val form = parseLoginForm(ForumFixtures.doc("login_page_guest.html"))
         assertNotNull(form)
-        assertTrue("action should carry loginhash: ${form!!.action}", form.action.contains("loginhash="))
+        assertTrue(
+            "action should carry loginhash: ${form!!.action}",
+            form.action.contains("loginhash=")
+        )
         assertEquals("fixt4hash", form.formhash)
-        assertTrue("seccode hash should be scraped from updateseccode JS", form.seccodeHash.isNotBlank())
+        assertTrue(
+            "seccode hash should be scraped from updateseccode JS",
+            form.seccodeHash.isNotBlank()
+        )
     }
 
     @Test
@@ -60,13 +66,19 @@ class ForumUserSpaceParserTest {
         assertEquals(662631, profile.uid)
         assertEquals("甜你的苞", profile.username)
         assertTrue(profile.groupName.isNotBlank())
-        assertTrue("basics missing 性別: ${profile.basics}", profile.basics.any { it.label.contains("性別") })
-        assertTrue("basics missing 里程: ${profile.basics}", profile.basics.any { it.label.contains("里程") })
+        assertTrue(
+            "basics missing 性別: ${profile.basics}",
+            profile.basics.any { it.label.contains("性別") })
+        assertTrue(
+            "basics missing 里程: ${profile.basics}",
+            profile.basics.any { it.label.contains("里程") })
         assertTrue(
             "basics must not leak activity fields: ${profile.basics}",
             profile.basics.none { it.label.contains("註冊時間") },
         )
-        assertTrue("activity missing 註冊時間: ${profile.activity}", profile.activity.any { it.label.contains("註冊時間") })
+        assertTrue(
+            "activity missing 註冊時間: ${profile.activity}",
+            profile.activity.any { it.label.contains("註冊時間") })
         assertEquals("friend count", 0, profile.friendCount)
         assertEquals("reply count", 185, profile.replyCount)
         assertEquals("topic count", 4, profile.topicCount)
@@ -82,8 +94,12 @@ class ForumUserSpaceParserTest {
             ForumFixtures.SITE_BASE,
         )
         // 采集账号为当日新注册（oltime=0、无发帖），在线时间/上次发表时间按值条件渲染而缺席
-        assertTrue("activity missing 註冊 IP: ${profile.activity}", profile.activity.any { it.label.contains("註冊") && it.label.contains("IP") })
-        assertTrue("activity missing 上次訪問 IP: ${profile.activity}", profile.activity.any { it.label.contains("上次訪問") })
+        assertTrue(
+            "activity missing 註冊 IP: ${profile.activity}",
+            profile.activity.any { it.label.contains("註冊") && it.label.contains("IP") })
+        assertTrue(
+            "activity missing 上次訪問 IP: ${profile.activity}",
+            profile.activity.any { it.label.contains("上次訪問") })
         assertTrue(
             "IP fields must stay in activity: ${profile.basics}",
             profile.basics.none { it.label.contains("IP") },
@@ -102,7 +118,11 @@ class ForumUserSpaceParserTest {
             assertTrue("title blank: $it", it.title.isNotBlank())
             assertTrue("title leaked pager link: $it", it.title.toIntOrNull() == null)
         }
-        assertEquals("rows must be deduped by tid", result.threads.size, result.threads.distinctBy { it.tid }.size)
+        assertEquals(
+            "rows must be deduped by tid",
+            result.threads.size,
+            result.threads.distinctBy { it.tid }.size
+        )
         // td.num：<a>回復数</a> <em>查看数</em>
         val first = result.threads.first { it.tid == 179234 }
         assertEquals("reply count of 179234", 9, first.replyCount)
@@ -114,7 +134,10 @@ class ForumUserSpaceParserTest {
         assertEquals("view count of 168984", 37489, second.viewCount)
         assertEquals("last reply author of 168984", "karslb", second.lastReplyAuthor)
         // 主题视图标题行彼此紧邻，无回帖摘要行
-        assertTrue("thread view must have no reply excerpts: ${first.replies}", first.replies == null)
+        assertTrue(
+            "thread view must have no reply excerpts: ${first.replies}",
+            first.replies == null
+        )
     }
 
     @Test

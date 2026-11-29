@@ -15,12 +15,12 @@ import kotlinx.coroutines.test.setMain
 import me.jbusdriver.R
 import me.jbusdriver.modern.core.site.SiteConfig
 import me.jbusdriver.modern.core.toJsonString
-import me.jbusdriver.modern.data.repository.CollectRepository
-import me.jbusdriver.modern.data.repository.LocalVideoRepository
 import me.jbusdriver.modern.data.db.ActressDBType
 import me.jbusdriver.modern.data.db.MovieDBType
 import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.data.db.toILink
+import me.jbusdriver.modern.data.repository.CollectRepository
+import me.jbusdriver.modern.data.repository.LocalVideoRepository
 import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.DeleteResult
 import me.jbusdriver.modern.domain.model.LocalVideo
@@ -62,7 +62,14 @@ class CollectionListViewModelTest {
         override fun observeShowUncollectedLocal() = flowOf(false)
         override suspend fun setShowUncollectedLocal(value: Boolean) {}
         override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-        override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+        override suspend fun snapshotMetadata(
+            code: String,
+            title: String,
+            imageUrl: String,
+            date: String,
+            censorType: String?
+        ) {
+        }
     }
 
     private fun Movie.toLinkItem(createTime: Long = 1_000L) = LinkItem(
@@ -117,7 +124,13 @@ class CollectionListViewModelTest {
             override suspend fun exportCollectionsJson() = "{}"
             override suspend fun importCollectionsFromJson(json: String) = 0 to 0
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), stubLocalVideoRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            stubLocalVideoRepo,
+            testDispatcher
+        )
 
         assertTrue(testMovies.first().toLinkItem().toILink(FakeSiteConfig().baseUrl) is Movie)
         viewModel.loadCollection(1) // MovieDBType
@@ -152,9 +165,17 @@ class CollectionListViewModelTest {
             override suspend fun exportCollectionsJson() = "{}"
             override suspend fun importCollectionsFromJson(json: String) = 0 to 0
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), stubLocalVideoRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            stubLocalVideoRepo,
+            testDispatcher
+        )
 
-        assertTrue(testActresses.first().toLinkItem().toILink(FakeSiteConfig().baseUrl) is ActressInfo)
+        assertTrue(
+            testActresses.first().toLinkItem().toILink(FakeSiteConfig().baseUrl) is ActressInfo
+        )
         viewModel.loadCollection(2) // ActressDBType
         advanceUntilIdle()
         val state = viewModel.uiState.value
@@ -187,13 +208,20 @@ class CollectionListViewModelTest {
                     ActressDBType -> actresses.mapIndexed { i, a ->
                         a.toLinkItem(categoryId = if (i == 0) 2 else 4)
                     }
+
                     else -> emptyList()
                 }
 
             override suspend fun exportCollectionsJson() = "{}"
             override suspend fun importCollectionsFromJson(json: String) = 0 to 0
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), stubLocalVideoRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            stubLocalVideoRepo,
+            testDispatcher
+        )
 
         viewModel.loadCollection(2) // ActressDBType
         advanceUntilIdle()
@@ -236,7 +264,13 @@ class CollectionListViewModelTest {
             override suspend fun exportCollectionsJson() = "{}"
             override suspend fun importCollectionsFromJson(json: String) = 0 to 0
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), stubLocalVideoRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            stubLocalVideoRepo,
+            testDispatcher
+        )
 
         viewModel.loadCollection(MovieDBType)
         advanceUntilIdle()
@@ -286,10 +320,23 @@ class CollectionListViewModelTest {
             override fun observeShowUncollectedLocal() = flowOf(false)
             override suspend fun setShowUncollectedLocal(value: Boolean) {}
             override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-            override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+            override suspend fun snapshotMetadata(
+                code: String,
+                title: String,
+                imageUrl: String,
+                date: String,
+                censorType: String?
+            ) {
+            }
         }
         viewModel =
-            CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), downloadedRepo, testDispatcher)
+            CollectionListViewModel(
+                collectRepo,
+                FakeCollectionUiPrefs(),
+                FakeSiteConfig(),
+                downloadedRepo,
+                testDispatcher
+            )
 
         viewModel.loadCollection(MovieDBType)
         advanceUntilIdle()
@@ -339,10 +386,23 @@ class CollectionListViewModelTest {
             override fun observeShowUncollectedLocal() = flowOf(false)
             override suspend fun setShowUncollectedLocal(value: Boolean) {}
             override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-            override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+            override suspend fun snapshotMetadata(
+                code: String,
+                title: String,
+                imageUrl: String,
+                date: String,
+                censorType: String?
+            ) {
+            }
         }
         viewModel =
-            CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), downloadedRepo, testDispatcher)
+            CollectionListViewModel(
+                collectRepo,
+                FakeCollectionUiPrefs(),
+                FakeSiteConfig(),
+                downloadedRepo,
+                testDispatcher
+            )
 
         viewModel.loadCollection(MovieDBType)
         advanceUntilIdle()
@@ -368,10 +428,21 @@ class CollectionListViewModelTest {
             override suspend fun toggleMovieCollect(movie: Movie, categoryId: Int?) = true
             override suspend fun isActressCollected(actress: ActressInfo) = false
             override suspend fun toggleActressCollect(actress: ActressInfo, categoryId: Int?) = true
-            override suspend fun getCollectedMovies() = listOf(Movie("Collected", "i", "ABC-001", "2024-01-01", "link1"))
+            override suspend fun getCollectedMovies() =
+                listOf(Movie("Collected", "i", "ABC-001", "2024-01-01", "link1"))
+
             override suspend fun getCollectedActresses() = emptyList<ActressInfo>()
             override suspend fun getCollectedLinkItems(dbType: Int): List<LinkItem> =
-                if (dbType == MovieDBType) listOf(Movie("Collected", "i", "ABC-001", "2024-01-01", "link1").toLinkItem()) else emptyList()
+                if (dbType == MovieDBType) listOf(
+                    Movie(
+                        "Collected",
+                        "i",
+                        "ABC-001",
+                        "2024-01-01",
+                        "link1"
+                    ).toLinkItem()
+                ) else emptyList()
+
             override suspend fun exportCollectionsJson() = "{}"
             override suspend fun importCollectionsFromJson(json: String) = 0 to 0
         }
@@ -386,15 +457,36 @@ class CollectionListViewModelTest {
             override fun observeAllGroupedByCode() = flowOf(
                 listOf(
                     LocalVideoGroup("ABC-001", null, null, null, null, emptyList()), // 已收藏 → 不出现
-                    LocalVideoGroup("DEF-002", "DEF Title", "http://def", null, null, emptyList()), // 未收藏 → 出现
+                    LocalVideoGroup(
+                        "DEF-002",
+                        "DEF Title",
+                        "http://def",
+                        null,
+                        null,
+                        emptyList()
+                    ), // 未收藏 → 出现
                 )
             )
+
             override fun observeShowUncollectedLocal() = flowOf(true)
             override suspend fun setShowUncollectedLocal(value: Boolean) {}
             override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-            override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+            override suspend fun snapshotMetadata(
+                code: String,
+                title: String,
+                imageUrl: String,
+                date: String,
+                censorType: String?
+            ) {
+            }
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), localRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            localRepo,
+            testDispatcher
+        )
 
         viewModel.loadCollection(MovieDBType)
         advanceUntilIdle()
@@ -440,9 +532,22 @@ class CollectionListViewModelTest {
             override fun observeShowUncollectedLocal() = flowOf(true)
             override suspend fun setShowUncollectedLocal(value: Boolean) {}
             override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-            override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+            override suspend fun snapshotMetadata(
+                code: String,
+                title: String,
+                imageUrl: String,
+                date: String,
+                censorType: String?
+            ) {
+            }
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), localRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            localRepo,
+            testDispatcher
+        )
 
         viewModel.loadCollection(MovieDBType)
         advanceUntilIdle()
@@ -494,7 +599,13 @@ class CollectionListViewModelTest {
             override suspend fun exportCollectionsJson() = "{}"
             override suspend fun importCollectionsFromJson(json: String) = 0 to 0
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), stubLocalVideoRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            stubLocalVideoRepo,
+            testDispatcher
+        )
 
         viewModel.loadCollection(1)
         advanceUntilIdle()
@@ -545,13 +656,28 @@ class CollectionListViewModelTest {
             override fun observeShowUncollectedLocal() = flowOf(true)
             override suspend fun setShowUncollectedLocal(value: Boolean) {}
             override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-            override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+            override suspend fun snapshotMetadata(
+                code: String,
+                title: String,
+                imageUrl: String,
+                date: String,
+                censorType: String?
+            ) {
+            }
+
             override fun observeExcludedUris() = excludedUris
             override suspend fun setExcludedUris(uris: Set<String>, excluded: Boolean) {
-                excludedUris.value = if (excluded) excludedUris.value + uris else excludedUris.value - uris
+                excludedUris.value =
+                    if (excluded) excludedUris.value + uris else excludedUris.value - uris
             }
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), localRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            localRepo,
+            testDispatcher
+        )
         viewModel.loadCollection(MovieDBType)
         advanceUntilIdle()
 
@@ -601,9 +727,22 @@ class CollectionListViewModelTest {
             override fun observeShowUncollectedLocal() = flowOf(true)
             override suspend fun setShowUncollectedLocal(value: Boolean) {}
             override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-            override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+            override suspend fun snapshotMetadata(
+                code: String,
+                title: String,
+                imageUrl: String,
+                date: String,
+                censorType: String?
+            ) {
+            }
         }
-        viewModel = CollectionListViewModel(collectRepo, FakeCollectionUiPrefs(), FakeSiteConfig(), localRepo, testDispatcher)
+        viewModel = CollectionListViewModel(
+            collectRepo,
+            FakeCollectionUiPrefs(),
+            FakeSiteConfig(),
+            localRepo,
+            testDispatcher
+        )
         viewModel.loadCollection(MovieDBType)
         advanceUntilIdle()
 

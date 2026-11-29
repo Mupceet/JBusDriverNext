@@ -94,13 +94,13 @@ fun SearchScreen(
     val focusRequester = remember { FocusRequester() }
     var searchInput by rememberSaveable { mutableStateOf(uiState.query) }
     val isMovieChip = uiState.searchType == SearchType.CENSORED ||
-        uiState.searchType == SearchType.UNCENSORED
+            uiState.searchType == SearchType.UNCENSORED
     // 输入阶段：当前文本尚未作为联网搜索提交（searchInput 与已提交的 uiState.query 不同）。
     // 此阶段只显示本地即时搜索结果，不展示可能过期的联网结果；发起联网搜索后两者相等，进入联网阶段，
     // 由联网结果完整覆盖（不再显示本地结果与头部）。
     val localPhase = isMovieChip &&
-        searchInput.trim().isNotBlank() &&
-        searchInput.trim() != uiState.query
+            searchInput.trim().isNotBlank() &&
+            searchInput.trim() != uiState.query
     var isDeletingHistory by rememberSaveable { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -165,186 +165,195 @@ fun SearchScreen(
                 .fillMaxSize()
                 .hazeSourceContent(hazeState)
         ) {
-        // Results
-        val isActress = uiState.searchType == SearchType.ACTRESS
-        val hasResults =
-            if (isActress) uiState.actressResults.isNotEmpty() else uiState.results.isNotEmpty()
+            // Results
+            val isActress = uiState.searchType == SearchType.ACTRESS
+            val hasResults =
+                if (isActress) uiState.actressResults.isNotEmpty() else uiState.results.isNotEmpty()
 
-        when {
-            // 输入阶段（影片 chip 且当前文本尚未提交联网搜索）：只显示本地即时搜索结果，
-            // 联网结果（可能已过期）隐藏。发起联网搜索后进入下方联网阶段，联网结果完整覆盖。
-            localPhase -> {
-                if (localResults.isNotEmpty()) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        MovieList(
-                            movies = localResults,
-                            header = { LocalCollectHeader(localResults.size) },
-                            hasMore = false,
-                            onMovieClick = { movie, _ -> onMovieClick(movie, censorType) },
-                            isGrid = isGrid,
-                            isDownloaded = { it.code.uppercase() in downloadedCodes },
-                            modifier = Modifier
-                                .weight(1f)
-                                .then(dismissKeyboardModifier),
-                            contentPaddingTop = headerHeight
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
+            when {
+                // 输入阶段（影片 chip 且当前文本尚未提交联网搜索）：只显示本地即时搜索结果，
+                // 联网结果（可能已过期）隐藏。发起联网搜索后进入下方联网阶段，联网结果完整覆盖。
+                localPhase -> {
+                    if (localResults.isNotEmpty()) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            MovieList(
+                                movies = localResults,
+                                header = { LocalCollectHeader(localResults.size) },
+                                hasMore = false,
+                                onMovieClick = { movie, _ -> onMovieClick(movie, censorType) },
+                                isGrid = isGrid,
+                                isDownloaded = { it.code.uppercase() in downloadedCodes },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .then(dismissKeyboardModifier),
+                                contentPaddingTop = headerHeight
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    stringResource(R.string.search_press_enter_hint),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    } else {
+                        // 本地无匹配：提示按回车联网搜索（不展示过期的联网结果）
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
                                 stringResource(R.string.search_press_enter_hint),
-                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-                } else {
-                    // 本地无匹配：提示按回车联网搜索（不展示过期的联网结果）
+                }
+
+                uiState.isLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            stringResource(R.string.search_press_enter_hint),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        CircularProgressIndicator()
                     }
                 }
-            }
 
-            uiState.isLoading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            }
-
-            uiState.error != null && !hasResults -> {
-                ErrorView(
-                    message = stringResource(uiState.error ?: R.string.search_failed),
-                    onRetry = { doSearch() }
-                )
-            }
-
-            !hasResults && uiState.query.isBlank() -> {
-                if (searchHistory.isNotEmpty()) {
-                    Column(modifier = Modifier.padding(top = headerHeight, start = 14.dp, end = 14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                stringResource(R.string.search_history),
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            if (isDeletingHistory) {
-                                Row {
-                                    TextButton(onClick = {
-                                        viewModel.clearHistory()
-                                        isDeletingHistory = false
-                                    }) {
-                                        Text(stringResource(R.string.delete_all), fontSize = 12.sp)
-                                    }
-                                    TextButton(onClick = { isDeletingHistory = false }) {
-                                        Text(stringResource(R.string.done), fontSize = 12.sp)
-                                    }
-                                }
-                            } else {
-                                IconButton(onClick = { isDeletingHistory = true }) {
-                                    Icon(
-                                        painterResource(R.drawable.delete_24px),
-                                        contentDescription = stringResource(R.string.delete),
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(top = 8.dp)
-                        ) {
-                            searchHistory.forEach { query ->
-                                if (isDeletingHistory) {
-                                    SuggestionChip(
-                                        onClick = {},
-                                        label = {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(query, fontSize = 12.sp)
-                                                Icon(
-                                                    painterResource(R.drawable.close_24px),
-                                                    contentDescription = stringResource(R.string.delete),
-                                                    modifier = Modifier
-                                                        .size(14.dp)
-                                                        .clickable {
-                                                            viewModel.removeHistoryItem(
-                                                                query
-                                                            )
-                                                        },
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                        }
-                                    )
-                                } else {
-                                    SuggestionChip(
-                                        onClick = {
-                                            searchInput = query
-                                            focusManager.clearFocus()
-                                            viewModel.search(query, uiState.searchType)
-                                        },
-                                        label = { Text(query, fontSize = 12.sp) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            stringResource(R.string.search_hint),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            !hasResults -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.no_results),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                uiState.error != null && !hasResults -> {
+                    ErrorView(
+                        message = stringResource(uiState.error ?: R.string.search_failed),
+                        onRetry = { doSearch() }
                     )
                 }
+
+                !hasResults && uiState.query.isBlank() -> {
+                    if (searchHistory.isNotEmpty()) {
+                        Column(
+                            modifier = Modifier.padding(
+                                top = headerHeight,
+                                start = 14.dp,
+                                end = 14.dp
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    stringResource(R.string.search_history),
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (isDeletingHistory) {
+                                    Row {
+                                        TextButton(onClick = {
+                                            viewModel.clearHistory()
+                                            isDeletingHistory = false
+                                        }) {
+                                            Text(
+                                                stringResource(R.string.delete_all),
+                                                fontSize = 12.sp
+                                            )
+                                        }
+                                        TextButton(onClick = { isDeletingHistory = false }) {
+                                            Text(stringResource(R.string.done), fontSize = 12.sp)
+                                        }
+                                    }
+                                } else {
+                                    IconButton(onClick = { isDeletingHistory = true }) {
+                                        Icon(
+                                            painterResource(R.drawable.delete_24px),
+                                            contentDescription = stringResource(R.string.delete),
+                                            modifier = Modifier.size(20.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(top = 8.dp)
+                            ) {
+                                searchHistory.forEach { query ->
+                                    if (isDeletingHistory) {
+                                        SuggestionChip(
+                                            onClick = {},
+                                            label = {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(query, fontSize = 12.sp)
+                                                    Icon(
+                                                        painterResource(R.drawable.close_24px),
+                                                        contentDescription = stringResource(R.string.delete),
+                                                        modifier = Modifier
+                                                            .size(14.dp)
+                                                            .clickable {
+                                                                viewModel.removeHistoryItem(
+                                                                    query
+                                                                )
+                                                            },
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                        )
+                                    } else {
+                                        SuggestionChip(
+                                            onClick = {
+                                                searchInput = query
+                                                focusManager.clearFocus()
+                                                viewModel.search(query, uiState.searchType)
+                                            },
+                                            label = { Text(query, fontSize = 12.sp) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                stringResource(R.string.search_hint),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                !hasResults -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            stringResource(R.string.no_results),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                isActress -> ActressGrid(
+                    actresses = uiState.actressResults,
+                    hasMore = uiState.hasMore,
+                    isLoadingMore = uiState.isLoadingMore,
+                    onLoadMore = { viewModel.loadMore() },
+                    onActressClick = { actress, _ -> onActressClick(actress, censorType) },
+                    modifier = dismissKeyboardModifier,
+                    contentPaddingTop = headerHeight
+                )
+
+                // 联网影片结果（已提交搜索；不再混入本地结果/header）
+                else -> MovieList(
+                    movies = uiState.results,
+                    hasMore = uiState.hasMore,
+                    isLoadingMore = uiState.isLoadingMore,
+                    onLoadMore = { viewModel.loadMore() },
+                    onMovieClick = { movie, _ -> onMovieClick(movie, censorType) },
+                    isGrid = isGrid,
+                    isDownloaded = { it.code.uppercase() in downloadedCodes },
+                    modifier = dismissKeyboardModifier,
+                    contentPaddingTop = headerHeight
+                )
             }
-
-            isActress -> ActressGrid(
-                actresses = uiState.actressResults,
-                hasMore = uiState.hasMore,
-                isLoadingMore = uiState.isLoadingMore,
-                onLoadMore = { viewModel.loadMore() },
-                onActressClick = { actress, _ -> onActressClick(actress, censorType) },
-                modifier = dismissKeyboardModifier,
-                contentPaddingTop = headerHeight
-            )
-
-            // 联网影片结果（已提交搜索；不再混入本地结果/header）
-            else -> MovieList(
-                movies = uiState.results,
-                hasMore = uiState.hasMore,
-                isLoadingMore = uiState.isLoadingMore,
-                onLoadMore = { viewModel.loadMore() },
-                onMovieClick = { movie, _ -> onMovieClick(movie, censorType) },
-                isGrid = isGrid,
-                isDownloaded = { it.code.uppercase() in downloadedCodes },
-                modifier = dismissKeyboardModifier,
-                contentPaddingTop = headerHeight
-            )
-        }
         }
 
         // 悬浮搜索头：输入框 + 类型 chips，内容从其下方穿过（毛玻璃）。

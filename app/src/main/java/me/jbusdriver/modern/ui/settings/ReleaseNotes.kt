@@ -121,6 +121,7 @@ internal fun ReleaseNotesContent(markdown: String, modifier: Modifier = Modifier
                         else -> MaterialTheme.typography.labelLarge
                     },
                 )
+
                 is ReleaseNoteBlock.Bullet -> Row {
                     Text("•", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.width(8.dp))
@@ -130,6 +131,7 @@ internal fun ReleaseNotesContent(markdown: String, modifier: Modifier = Modifier
                         modifier = Modifier.weight(1f),
                     )
                 }
+
                 is ReleaseNoteBlock.Paragraph -> Text(
                     text = noteAnnotatedString(block.segments, linkColor),
                     style = MaterialTheme.typography.bodyMedium,

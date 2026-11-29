@@ -10,8 +10,8 @@ import kotlinx.coroutines.withContext
 import me.jbusdriver.modern.KLog
 import me.jbusdriver.modern.core.GSON
 import me.jbusdriver.modern.core.cache.CacheStore
-import me.jbusdriver.modern.core.fromJson
 import me.jbusdriver.modern.core.coroutine.IoDispatcher
+import me.jbusdriver.modern.core.fromJson
 import me.jbusdriver.modern.core.http.LtxWebSession
 import me.jbusdriver.modern.core.http.LtxWebViewGateway
 import me.jbusdriver.modern.core.http.LtxWebViewSession
@@ -23,12 +23,12 @@ import me.jbusdriver.modern.data.ltx.LTX_SESSION_PATH
 import me.jbusdriver.modern.data.ltx.LtxChallengeException
 import me.jbusdriver.modern.data.ltx.LtxCryptoSession
 import me.jbusdriver.modern.data.ltx.LtxEncryptedEnvelopeDto
+import me.jbusdriver.modern.data.ltx.LtxItemsPayloadDto
 import me.jbusdriver.modern.data.ltx.LtxListQuery
 import me.jbusdriver.modern.data.ltx.LtxMigratedException
 import me.jbusdriver.modern.data.ltx.LtxProtocolException
 import me.jbusdriver.modern.data.ltx.LtxSessionHandshakeDto
 import me.jbusdriver.modern.data.ltx.LtxSessionRequestBodyDto
-import me.jbusdriver.modern.data.ltx.LtxItemsPayloadDto
 import me.jbusdriver.modern.data.ltx.LtxSnapshotExpiredException
 import me.jbusdriver.modern.data.ltx.base64UrlDecode
 import me.jbusdriver.modern.data.ltx.buildLtxQueryBody
@@ -41,6 +41,7 @@ import me.jbusdriver.modern.data.ltx.newLtxClientKeyPair
 import me.jbusdriver.modern.data.ltx.newLtxRequestId
 import me.jbusdriver.modern.data.ltx.parseLtxItems
 import me.jbusdriver.modern.data.ltx.parseLtxMigratedBaseUrl
+import me.jbusdriver.modern.data.repository.DefaultLtxRepository.Companion.MAX_SESSION_ATTEMPTS
 import me.jbusdriver.modern.data.settings.LtxSettingsSource
 import me.jbusdriver.modern.domain.model.LtxEntry
 import me.jbusdriver.modern.domain.model.normalizeLtxCode
@@ -177,7 +178,11 @@ class DefaultLtxRepository @Inject constructor(
                     fetchViaCryptoSession(
                         method = "POST",
                         url = adopted + LTX_QUERY_PATH,
-                        bodyJson = buildLtxQueryBody(query = query, snapshot = snapshot, offset = offset),
+                        bodyJson = buildLtxQueryBody(
+                            query = query,
+                            snapshot = snapshot,
+                            offset = offset
+                        ),
                         // 首查/重查允许请求人工验证；翻页失败由首页入口统一处理，避免重复弹窗
                         allowManualVerification = offset == 0,
                     )
@@ -197,7 +202,7 @@ class DefaultLtxRepository @Inject constructor(
             val base = settings.currentLtxBaseUrl().trimEnd('/')
             val key = catalogCacheKey(base, query)
             val json = cacheStore.readMemory(key) ?: cacheStore.readDisk(key)
-                ?: return@withContext null
+            ?: return@withContext null
             val dto = GSON.fromJson<LtxCatalogCacheDto>(json) ?: return@withContext null
             if (dto.entries.isEmpty()) return@withContext null
             LtxCatalogCache(
@@ -349,7 +354,8 @@ class DefaultLtxRepository @Inject constructor(
                 cryptoSession = null
                 webSession = null
                 if (attempt >= MAX_SESSION_ATTEMPTS) throw LtxProtocolException(url)
-                KLog.t(TAG).w("LTX challenge during crypto request, re-establishing (attempt=$attempt)")
+                KLog.t(TAG)
+                    .w("LTX challenge during crypto request, re-establishing (attempt=$attempt)")
                 session = establishCryptoSession(url, allowManualVerification = false)
             }
         }
@@ -367,7 +373,8 @@ class DefaultLtxRepository @Inject constructor(
     ): LtxCryptoSession {
         val existing = webSession
         if (existing != null) {
-            val negotiated = runCatching { negotiateSessionViaOkHttp(itemsUrl, existing) }.getOrNull()
+            val negotiated =
+                runCatching { negotiateSessionViaOkHttp(itemsUrl, existing) }.getOrNull()
             if (negotiated != null) {
                 cryptoSession = negotiated
                 return negotiated
@@ -397,7 +404,8 @@ class DefaultLtxRepository @Inject constructor(
         val base = itemsUrl.removeSuffix(LTX_ITEMS_PATH)
         val url = base + LTX_SESSION_PATH
         val keyPair = newLtxClientKeyPair()
-        val bodyJson = GSON.toJson(LtxSessionRequestBodyDto(publicKey = ltxPublicKeyRawBase64Url(keyPair)))
+        val bodyJson =
+            GSON.toJson(LtxSessionRequestBodyDto(publicKey = ltxPublicKeyRawBase64Url(keyPair)))
         val request = Request.Builder()
             .url(url)
             .header("Accept", "*/*")
@@ -415,7 +423,8 @@ class DefaultLtxRepository @Inject constructor(
                         "challenge=$challenged head=${body.take(80)}"
             )
             if (challenged || !response.isSuccessful) return null
-            val dto = runCatching { GSON.fromJson<LtxSessionHandshakeDto>(body) }.getOrNull() ?: return null
+            val dto = runCatching { GSON.fromJson<LtxSessionHandshakeDto>(body) }.getOrNull()
+                ?: return null
             return runCatching { establishLtxSession(keyPair, dto) }.onFailure {
                 KLog.t(TAG).w("LTX session establish failed: ${it.message}")
             }.getOrNull()
@@ -494,7 +503,9 @@ class DefaultLtxRepository @Inject constructor(
                 body
             }
         }.getOrNull()
-            ?.let { json -> runCatching { GSON.fromJson<Map<String, String>>(json) }.getOrNull()?.get("reason") }
+            ?.let { json ->
+                runCatching { GSON.fromJson<Map<String, String>>(json) }.getOrNull()?.get("reason")
+            }
         KLog.t(TAG).w("LTX crypto error: http=$httpStatus reason=$reason body=${body.take(200)}")
         return when (reason) {
             "verify" -> LtxChallengeException(url)

@@ -7,7 +7,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -20,31 +19,27 @@ import kotlinx.coroutines.test.setMain
 import me.jbusdriver.R
 import me.jbusdriver.modern.core.http.LtxWebSession
 import me.jbusdriver.modern.core.http.LtxWebViewSession
+import me.jbusdriver.modern.core.site.SiteConfig
+import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.data.repository.CollectRepository
 import me.jbusdriver.modern.data.repository.LocalVideoRepository
 import me.jbusdriver.modern.data.repository.LtxRepository
 import me.jbusdriver.modern.data.repository.MagnetRepository
 import me.jbusdriver.modern.data.repository.MovieDetailRepository
-import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.data.settings.LtxSettingsSource
 import me.jbusdriver.modern.data.settings.TranslationSettingsReader
 import me.jbusdriver.modern.data.translation.TranslationProvider
 import me.jbusdriver.modern.data.translation.TranslationRepository
 import me.jbusdriver.modern.data.translation.TranslatorConfig
-import me.jbusdriver.modern.core.cache.CacheEntry
-import me.jbusdriver.modern.core.cache.CacheSource
-import me.jbusdriver.modern.core.cache.CachedLoadEvent
-import me.jbusdriver.modern.core.site.SiteConfig
 import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.DeleteResult
 import me.jbusdriver.modern.domain.model.Header
 import me.jbusdriver.modern.domain.model.LocalVideo
-import me.jbusdriver.modern.domain.model.LtxEntry
-import me.jbusdriver.modern.domain.model.LtxLibrary
-import me.jbusdriver.modern.domain.model.LtxLink
-import me.jbusdriver.modern.domain.model.LtxLinkType
 import me.jbusdriver.modern.domain.model.LocalVideoGroup
 import me.jbusdriver.modern.domain.model.LocalVideoSummary
+import me.jbusdriver.modern.domain.model.LtxEntry
+import me.jbusdriver.modern.domain.model.LtxLink
+import me.jbusdriver.modern.domain.model.LtxLinkType
 import me.jbusdriver.modern.domain.model.Magnet
 import me.jbusdriver.modern.domain.model.Movie
 import me.jbusdriver.modern.domain.model.MovieDetail
@@ -95,7 +90,18 @@ class MovieDetailViewModelTest {
 
     private val stubLocalVideoRepo = object : LocalVideoRepository {
         override fun observeForCode(code: String) =
-            flowOf(listOf(LocalVideo("ABC-001", "ABC-001.mp4", "content://x/ABC-001", "video/mp4", 1L)))
+            flowOf(
+                listOf(
+                    LocalVideo(
+                        "ABC-001",
+                        "ABC-001.mp4",
+                        "content://x/ABC-001",
+                        "video/mp4",
+                        1L
+                    )
+                )
+            )
+
         override fun observeDownloadedCodes() = flowOf(emptySet<String>())
         override fun observeSummary() = flowOf(LocalVideoSummary())
         override fun hasFolder() = flowOf(true)
@@ -106,7 +112,14 @@ class MovieDetailViewModelTest {
         override fun observeShowUncollectedLocal() = flowOf(false)
         override suspend fun setShowUncollectedLocal(value: Boolean) {}
         override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-        override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+        override suspend fun snapshotMetadata(
+            code: String,
+            title: String,
+            imageUrl: String,
+            date: String,
+            censorType: String?
+        ) {
+        }
     }
 
     private val stubTranslationRepo = object : TranslationRepository {
@@ -133,12 +146,22 @@ class MovieDetailViewModelTest {
             snapshot: String?,
             offset: Int,
         ): me.jbusdriver.modern.data.repository.LtxPage =
-            me.jbusdriver.modern.data.repository.LtxPage(entries = emptyList(), total = 0, snapshot = null, updatedAtMillis = 0L, offset = offset)
-        override suspend fun peekCachedPage(query: me.jbusdriver.modern.data.ltx.LtxListQuery): me.jbusdriver.modern.data.repository.LtxCatalogCache? = null
+            me.jbusdriver.modern.data.repository.LtxPage(
+                entries = emptyList(),
+                total = 0,
+                snapshot = null,
+                updatedAtMillis = 0L,
+                offset = offset
+            )
+
+        override suspend fun peekCachedPage(query: me.jbusdriver.modern.data.ltx.LtxListQuery): me.jbusdriver.modern.data.repository.LtxCatalogCache? =
+            null
+
         override suspend fun findByCode(code: String): LtxEntry? {
             stubLtxLookupCalls++
             return stubLtxEntry
         }
+
         override val verificationRequests: SharedFlow<Unit> = MutableSharedFlow()
         override val sessionAdopted: SharedFlow<Unit> = MutableSharedFlow()
         override fun adoptWebSession(session: LtxWebSession) = Unit
@@ -184,7 +207,17 @@ class MovieDetailViewModelTest {
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = testDetail
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -201,7 +234,17 @@ class MovieDetailViewModelTest {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) =
                 throw RuntimeException("Network error")
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -220,7 +263,17 @@ class MovieDetailViewModelTest {
                 return testDetail
             }
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail(stubSiteConfig.resolve("/ABC-001"))
         advanceUntilIdle()
@@ -240,7 +293,17 @@ class MovieDetailViewModelTest {
                 throw RuntimeException("not found")
             }
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail(stubSiteConfig.resolve("/ABC-001"))
         advanceUntilIdle()
@@ -258,7 +321,17 @@ class MovieDetailViewModelTest {
                 throw RuntimeException("not found")
             }
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail(stubSiteConfig.resolve("/ABC-001"), censorType = "UNCENSORED")
         advanceUntilIdle()
@@ -274,7 +347,17 @@ class MovieDetailViewModelTest {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) =
                 testDetail.also { callCount++ }
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -305,7 +388,17 @@ class MovieDetailViewModelTest {
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = detail
         }
-        val viewModel = MovieDetailViewModel(detailRepo, collectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            collectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -319,7 +412,17 @@ class MovieDetailViewModelTest {
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = detailWithGid
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -333,7 +436,17 @@ class MovieDetailViewModelTest {
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = testDetail
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -349,7 +462,17 @@ class MovieDetailViewModelTest {
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = detailNoCode
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/none")
         advanceUntilIdle()
@@ -363,12 +486,24 @@ class MovieDetailViewModelTest {
         val localRepo = object : LocalVideoRepository by stubLocalVideoRepo {
             override suspend fun snapshotMetadata(
                 code: String, title: String, imageUrl: String, date: String, censorType: String?
-            ) { snapped = Triple(code, title, imageUrl) }
+            ) {
+                snapped = Triple(code, title, imageUrl)
+            }
         }
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = testDetail
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, localRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            localRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -383,7 +518,17 @@ class MovieDetailViewModelTest {
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = testDetail
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -396,12 +541,25 @@ class MovieDetailViewModelTest {
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = testDetail
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, defaultOnSettings(), stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            defaultOnSettings(),
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
 
-        assertEquals(TitleTranslationState.Translated("譯文:Test Movie"), viewModel.uiState.value.titleTranslation)
+        assertEquals(
+            TitleTranslationState.Translated("譯文:Test Movie"),
+            viewModel.uiState.value.titleTranslation
+        )
     }
 
     @Test
@@ -409,7 +567,17 @@ class MovieDetailViewModelTest {
         val detailRepo = object : MovieDetailRepository {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = testDetail
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -417,7 +585,10 @@ class MovieDetailViewModelTest {
 
         viewModel.toggleTitleTranslation()
         advanceUntilIdle()
-        assertEquals(TitleTranslationState.Translated("譯文:Test Movie"), viewModel.uiState.value.titleTranslation)
+        assertEquals(
+            TitleTranslationState.Translated("譯文:Test Movie"),
+            viewModel.uiState.value.titleTranslation
+        )
 
         viewModel.toggleTitleTranslation()
         advanceUntilIdle()
@@ -433,7 +604,17 @@ class MovieDetailViewModelTest {
             override suspend fun translate(text: String): Result<String> =
                 Result.failure(RuntimeException("boom"))
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, failingRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            failingRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
         val messages = mutableListOf<UserMessage>()
         backgroundScope.launch(UnconfinedTestDispatcher(testDispatcher.scheduler)) {
             viewModel.messages.collect { messages.add(it) }
@@ -457,7 +638,17 @@ class MovieDetailViewModelTest {
             override suspend fun translate(text: String): Result<String> =
                 Result.failure(me.jbusdriver.modern.data.translation.TranslationConfigException("bad"))
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, configErrorRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            configErrorRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
         val messages = mutableListOf<UserMessage>()
         backgroundScope.launch(UnconfinedTestDispatcher(testDispatcher.scheduler)) {
             viewModel.messages.collect { messages.add(it) }
@@ -480,7 +671,17 @@ class MovieDetailViewModelTest {
             override suspend fun translate(text: String): Result<String> =
                 Result.failure(me.jbusdriver.modern.data.translation.TranslationHttpException(429))
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, rateLimitedRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            rateLimitedRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
         val messages = mutableListOf<UserMessage>()
         backgroundScope.launch(UnconfinedTestDispatcher(testDispatcher.scheduler)) {
             viewModel.messages.collect { messages.add(it) }
@@ -504,7 +705,17 @@ class MovieDetailViewModelTest {
             override suspend fun translate(text: String): Result<String> =
                 Result.failure(me.jbusdriver.modern.data.translation.TranslationHttpException(500))
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, httpErrorRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            httpErrorRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
         val messages = mutableListOf<UserMessage>()
         backgroundScope.launch(UnconfinedTestDispatcher(testDispatcher.scheduler)) {
             viewModel.messages.collect { messages.add(it) }
@@ -525,16 +736,32 @@ class MovieDetailViewModelTest {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) =
                 testDetail.copy(title = title)
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, defaultOnSettings(), stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            defaultOnSettings(),
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
-        assertEquals(TitleTranslationState.Translated("譯文:Title One"), viewModel.uiState.value.titleTranslation)
+        assertEquals(
+            TitleTranslationState.Translated("譯文:Title One"),
+            viewModel.uiState.value.titleTranslation
+        )
 
         title = "Title Two"
         viewModel.refresh()
         advanceUntilIdle()
-        assertEquals(TitleTranslationState.Translated("譯文:Title Two"), viewModel.uiState.value.titleTranslation)
+        assertEquals(
+            TitleTranslationState.Translated("譯文:Title Two"),
+            viewModel.uiState.value.titleTranslation
+        )
     }
 
     @Test
@@ -554,7 +781,17 @@ class MovieDetailViewModelTest {
                 return Result.success("譯文:$text")
             }
         }
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, gatedRepo, defaultOnSettings(), stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            gatedRepo,
+            defaultOnSettings(),
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -572,7 +809,10 @@ class MovieDetailViewModelTest {
 
         gates[1].complete(Unit) // 新请求完成,正常落地
         advanceUntilIdle()
-        assertEquals(TitleTranslationState.Translated("譯文:Title Two"), viewModel.uiState.value.titleTranslation)
+        assertEquals(
+            TitleTranslationState.Translated("譯文:Title Two"),
+            viewModel.uiState.value.titleTranslation
+        )
     }
 
     @Test
@@ -583,13 +823,28 @@ class MovieDetailViewModelTest {
         stubLtxEntry = LtxEntry(
             code = "ABC-001",
             links = listOf(
-                LtxLink(LtxLinkType.ED2K, "ed2k://|file|ABC-001.mp4|1024|00000000000000000000000000000000|/", "ABC-001.mp4", 1024L)
+                LtxLink(
+                    LtxLinkType.ED2K,
+                    "ed2k://|file|ABC-001.mp4|1024|00000000000000000000000000000000|/",
+                    "ABC-001.mp4",
+                    1024L
+                )
             ),
             pendingLinks = listOf(
                 LtxLink(LtxLinkType.MAGNET, "magnet:?xt=urn:btih:x&dn=ABC-001", "ABC-001", null)
             ),
         )
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -608,13 +863,28 @@ class MovieDetailViewModelTest {
         }
         // 同一 URI 同时出现在 links 与 pending_links（上游确认过渡期 / 旧磁盘缓存）：
         // 磁力弹窗以 uri 作 LazyColumn key，必须去重且保留已确认一项
-        val duplicate = LtxLink(LtxLinkType.ED2K, "ed2k://|file|ABC-001.mp4|1024|00000000000000000000000000000000|/", "ABC-001.mp4", 1024L)
+        val duplicate = LtxLink(
+            LtxLinkType.ED2K,
+            "ed2k://|file|ABC-001.mp4|1024|00000000000000000000000000000000|/",
+            "ABC-001.mp4",
+            1024L
+        )
         stubLtxEntry = LtxEntry(
             code = "ABC-001",
             links = listOf(duplicate),
             pendingLinks = listOf(duplicate),
         )
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()
@@ -630,7 +900,17 @@ class MovieDetailViewModelTest {
             override suspend fun getMovieDetail(url: String, forceRefresh: Boolean) = testDetail
         }
         stubLtxSettings.ltxEnabled.value = false
-        val viewModel = MovieDetailViewModel(detailRepo, stubCollectRepo, stubMagnetRepo, stubLocalVideoRepo, stubTranslationRepo, stubTranslationSettings, stubLtxRepo, stubLtxSettings, stubSiteConfig)
+        val viewModel = MovieDetailViewModel(
+            detailRepo,
+            stubCollectRepo,
+            stubMagnetRepo,
+            stubLocalVideoRepo,
+            stubTranslationRepo,
+            stubTranslationSettings,
+            stubLtxRepo,
+            stubLtxSettings,
+            stubSiteConfig
+        )
 
         viewModel.loadDetail("http://example.com/ABC-001")
         advanceUntilIdle()

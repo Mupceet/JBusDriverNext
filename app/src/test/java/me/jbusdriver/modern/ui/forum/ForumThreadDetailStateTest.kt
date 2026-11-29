@@ -81,8 +81,10 @@ class ForumThreadDetailStateTest {
 
     @Test
     fun `counter-only change away from top silently refreshes counters without prompting`() {
-        val current = detail("Title", replies = listOf(reply(1))).copy(viewCount = 1_000, replyCount = 50)
-        val fresh = detail("Title", replies = listOf(reply(1))).copy(viewCount = 5_000, replyCount = 51)
+        val current =
+            detail("Title", replies = listOf(reply(1))).copy(viewCount = 1_000, replyCount = 50)
+        val fresh =
+            detail("Title", replies = listOf(reply(1))).copy(viewCount = 5_000, replyCount = 51)
         val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
 
         val reduction = state.applyDetailRevalidateFresh(
@@ -199,7 +201,13 @@ class ForumThreadDetailStateTest {
         val current = detail("T", replies = listOf(pinned, reply(2), reply(3), reply(4)))
         val fresh = detail(
             "T",
-            replies = listOf(reply(12).copy(isPinned = true), reply(2), reply(3), reply(4), reply(5))
+            replies = listOf(
+                reply(12).copy(isPinned = true),
+                reply(2),
+                reply(3),
+                reply(4),
+                reply(5)
+            )
         )
         val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
 
@@ -248,8 +256,12 @@ class ForumThreadDetailStateTest {
     @Test
     fun `relative comment time drift alone is not treated as new data`() {
         // 点评时间为相对文案（"半小时前"等），会持续刷新而非固定时间戳，不应据此判为有新数据。
-        val current = detail("T", replies = listOf(reply(1).copy(comments = listOf(comment("c", "半小时前")))))
-        val fresh = detail("T", replies = listOf(reply(1).copy(comments = listOf(comment("c", "1小时前")))))
+        val current = detail(
+            "T",
+            replies = listOf(reply(1).copy(comments = listOf(comment("c", "半小时前"))))
+        )
+        val fresh =
+            detail("T", replies = listOf(reply(1).copy(comments = listOf(comment("c", "1小时前")))))
         val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
 
         val reduction = state.applyDetailRevalidateFresh(
@@ -347,7 +359,10 @@ class ForumThreadDetailStateTest {
 
         assertEquals(FreshRevalidateOutcome.ApplyInPlace, reduction.outcome)
         assertNull(reduction.state.pendingFreshDetail)
-        assertEquals(listOf(comment("新点评1"), comment("新点评2")), reduction.state.detail?.comments)
+        assertEquals(
+            listOf(comment("新点评1"), comment("新点评2")),
+            reduction.state.detail?.comments
+        )
         assertEquals(5, reduction.state.detail?.favoriteCount)
         assertEquals(
             "home.php?mod=spacecp&ac=favorite&type=thread&formhash=new",
@@ -424,7 +439,8 @@ class ForumThreadDetailStateTest {
     @Test
     fun `comment content change away from top merges silently without prompting`() {
         // 点评内容被替换（含相对时间刷新）属点评域：静默就地采纳，不再归入"内容/属性"提示。
-        val current = detail("T", replies = listOf(reply(1).copy(comments = listOf(comment("old")))))
+        val current =
+            detail("T", replies = listOf(reply(1).copy(comments = listOf(comment("old")))))
         val fresh = detail("T", replies = listOf(reply(1).copy(comments = listOf(comment("new")))))
         val state = ForumThreadDetailUiState(detail = current, isRevalidating = true)
 
@@ -469,7 +485,10 @@ class ForumThreadDetailStateTest {
         val state = ForumThreadDetailUiState(isLoading = true)
 
         val result = state.applyLoadDetailFailure(
-            event = CachedLoadEvent.Failure(IllegalStateException("offline"), hadCachedValue = false),
+            event = CachedLoadEvent.Failure(
+                IllegalStateException("offline"),
+                hadCachedValue = false
+            ),
             hasContent = false
         )
 
@@ -529,7 +548,8 @@ class ForumThreadDetailStateTest {
         assertEquals(listOf(100, 99, 50, 13, 12, 11), mergedReverse.map { it.floor })
         assertSame(existing[1], mergedReverse[1])
 
-        val mergedRegular = mergeReplyPages(listOf(reply(12), reply(11)), incoming, ForumFloorOrder.REGULAR)
+        val mergedRegular =
+            mergeReplyPages(listOf(reply(12), reply(11)), incoming, ForumFloorOrder.REGULAR)
         assertEquals(listOf(11, 12, 13, 50, 99), mergedRegular.map { it.floor })
     }
 

@@ -1,7 +1,6 @@
 package me.jbusdriver.modern.core.http
 
 import android.webkit.CookieManager
-import android.webkit.WebView
 import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -96,11 +95,12 @@ class DefaultLtxWebViewGateway @Inject constructor(
         }
     }
 
-    override suspend fun establishSessionViaWebView(url: String): LtxWebViewSession? = mutex.withLock {
-        withContext(Dispatchers.Main) {
-            withTimeout(SESSION_TIMEOUT_MILLIS) { establishSessionInternal(url) }
+    override suspend fun establishSessionViaWebView(url: String): LtxWebViewSession? =
+        mutex.withLock {
+            withContext(Dispatchers.Main) {
+                withTimeout(SESSION_TIMEOUT_MILLIS) { establishSessionInternal(url) }
+            }
         }
-    }
 
     private suspend fun fetchInternal(url: String): LtxWebFetch? {
         val origin = url.originOrNull() ?: return null
@@ -127,7 +127,8 @@ class DefaultLtxWebViewGateway @Inject constructor(
                 }
                 delay(POLL_INTERVAL_MILLIS)
             }
-            KLog.t(TAG).w("WebView gateway: auto verification not passed within ${VERIFY_WAIT_MILLIS / 1000}s")
+            KLog.t(TAG)
+                .w("WebView gateway: auto verification not passed within ${VERIFY_WAIT_MILLIS / 1000}s")
             return null
         } finally {
             webView.stopLoading()
@@ -163,7 +164,8 @@ class DefaultLtxWebViewGateway @Inject constructor(
                         val webSession = webView.currentWebSession(url)
                         if (webSession != null) {
                             CookieManager.getInstance().flush()
-                            KLog.t(TAG).i("WebView gateway: session established (sid=${handshake.sid}, expires=${handshake.expiresAtMillis})")
+                            KLog.t(TAG)
+                                .i("WebView gateway: session established (sid=${handshake.sid}, expires=${handshake.expiresAtMillis})")
                             return LtxWebViewSession(
                                 sid = handshake.sid,
                                 aesKeyBase64Url = handshake.aesKeyBase64Url,
@@ -173,11 +175,13 @@ class DefaultLtxWebViewGateway @Inject constructor(
                         }
                     }
                 } else {
-                    KLog.t(TAG).i("WebView gateway: gate not passed yet (probe=${probe?.status ?: "none"})")
+                    KLog.t(TAG)
+                        .i("WebView gateway: gate not passed yet (probe=${probe?.status ?: "none"})")
                 }
                 delay(POLL_INTERVAL_MILLIS)
             }
-            KLog.t(TAG).w("WebView gateway: session not established within ${SESSION_WAIT_MILLIS / 1000}s")
+            KLog.t(TAG)
+                .w("WebView gateway: session not established within ${SESSION_WAIT_MILLIS / 1000}s")
             return null
         } finally {
             webView.stopLoading()

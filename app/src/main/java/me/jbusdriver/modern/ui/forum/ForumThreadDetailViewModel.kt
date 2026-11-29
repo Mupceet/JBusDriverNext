@@ -24,8 +24,8 @@ import me.jbusdriver.modern.core.cache.CachedLoadEvent
 import me.jbusdriver.modern.core.cache.FreshRevalidateOutcome
 import me.jbusdriver.modern.core.cache.simulateCacheRefreshChange
 import me.jbusdriver.modern.core.site.SiteConfig
-import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.repository.ForumRepository
+import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.domain.model.Comment
 import me.jbusdriver.modern.domain.model.ContentBlock
 import me.jbusdriver.modern.domain.model.ForumLoginState
@@ -164,6 +164,7 @@ class ForumThreadDetailViewModel @AssistedInject constructor(
     /** 帖子中识别出的番号 → 影片详情页绝对 URL（`{baseUrl}/{番号}`，规范化补连字符/大写）。 */
     fun movieUrlForCode(code: String): String =
         siteConfig.resolve("/" + (normalizeMovieCode(code) ?: code.trim().uppercase()))
+
     private var currentPage = 1
     private var requestGeneration = 0L
     private var activeIdentity: DetailRequestIdentity? = null
@@ -182,8 +183,10 @@ class ForumThreadDetailViewModel @AssistedInject constructor(
 
     /** 历史加载过（DataStore 持久化）的 GIF，仅用于和磁盘缓存做交集确认。 */
     private var persistedGifUrls: Set<String> = emptySet()
+
     /** 本会话内用户点击加载过的 GIF，始终直接展示（正在写入缓存，无需再次确认）。 */
     private val sessionTappedGifs = mutableSetOf<String>()
+
     /** 防止延迟到达的旧重算结果覆盖新结果。 */
     private var loadedGifsGeneration = 0L
 
@@ -255,7 +258,8 @@ class ForumThreadDetailViewModel @AssistedInject constructor(
     }
 
     private fun collectThreadGifUrls(detail: ForumThreadDetail): Set<String> =
-        (detail.contentBlocks.asSequence() + detail.replies.asSequence().flatMap { it.contentBlocks.asSequence() })
+        (detail.contentBlocks.asSequence() + detail.replies.asSequence()
+            .flatMap { it.contentBlocks.asSequence() })
             .filterIsInstance<ContentBlock.Image>()
             .filter { it.isGif }
             .map { it.url }
@@ -396,7 +400,10 @@ class ForumThreadDetailViewModel @AssistedInject constructor(
                                 hasLoadedBeyondFirstPage = currentPage > 1
                             )
                             if (reduction.outcome == FreshRevalidateOutcome.StorePending) {
-                                KLog.d("[Forum] loadDetail 有新数据提示 tid=$tid：${reduction.changeReason ?: "未知"}", TAG)
+                                KLog.d(
+                                    "[Forum] loadDetail 有新数据提示 tid=$tid：${reduction.changeReason ?: "未知"}",
+                                    TAG
+                                )
                             } else if (reduction.outcome == FreshRevalidateOutcome.ApplyInPlace) {
                                 logSilentMerge("loadDetail", oldDetail, reduction.state.detail)
                             }
@@ -468,7 +475,10 @@ class ForumThreadDetailViewModel @AssistedInject constructor(
                                 currentPage = 1
                             }
                             if (reduction.outcome == FreshRevalidateOutcome.StorePending) {
-                                KLog.d("[Forum] revalidate 有新数据提示 tid=$tid：${reduction.changeReason ?: "未知"}", TAG)
+                                KLog.d(
+                                    "[Forum] revalidate 有新数据提示 tid=$tid：${reduction.changeReason ?: "未知"}",
+                                    TAG
+                                )
                             } else if (reduction.outcome == FreshRevalidateOutcome.ApplyInPlace) {
                                 logSilentMerge("revalidate", oldDetail, reduction.state.detail)
                             }
@@ -577,7 +587,11 @@ class ForumThreadDetailViewModel @AssistedInject constructor(
                 } else {
                     state.copy(
                         detail = current.copy(
-                            replies = mergeReplyPages(current.replies, nextDetail.replies, floorOrder),
+                            replies = mergeReplyPages(
+                                current.replies,
+                                nextDetail.replies,
+                                floorOrder
+                            ),
                             pageInfo = nextDetail.pageInfo
                         ),
                         isLoadingMore = false
@@ -625,7 +639,11 @@ class ForumThreadDetailViewModel @AssistedInject constructor(
                     applied = true
                     s.copy(
                         detail = current.copy(
-                            replies = mergeReplyPages(current.replies, jumpPage.replies, s.floorOrder)
+                            replies = mergeReplyPages(
+                                current.replies,
+                                jumpPage.replies,
+                                s.floorOrder
+                            )
                         )
                     )
                 }

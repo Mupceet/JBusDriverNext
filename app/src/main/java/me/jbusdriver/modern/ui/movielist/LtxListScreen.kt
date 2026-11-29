@@ -2,7 +2,6 @@ package me.jbusdriver.modern.ui.movielist
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,11 +40,11 @@ import me.jbusdriver.modern.ui.components.ErrorView
 import me.jbusdriver.modern.ui.components.MovieList
 import me.jbusdriver.modern.ui.components.ScrollableCenteredState
 import me.jbusdriver.modern.ui.settings.UiPrefsViewModel
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * 影片 tab LTX 页：全库列表 + 状态筛选 + 排序 + 可见窗口驱动的站内补全。
@@ -104,6 +103,7 @@ fun LtxListScreen(
         } else {
             snapshotFlow { listState.firstVisibleItemIndex }
         }
+
         // MovieList 在 item 0 放页头，items 列表索引相对 lazy 索引整体偏移 1
         fun toItemsIndex(lazyIndex: Int): Int = (lazyIndex - 1).coerceAtLeast(0)
         launch {

@@ -59,8 +59,14 @@ class DefaultMovieRepositoryCacheTest {
         ).toList()
 
         assertEquals(2, events.size)
-        assertEquals("Cached", (events[0] as CachedLoadEvent.Cached).entry.value.movies.single().title)
-        assertEquals("Fresh", (events[1] as CachedLoadEvent.Fresh).entry.value.movies.single().title)
+        assertEquals(
+            "Cached",
+            (events[0] as CachedLoadEvent.Cached).entry.value.movies.single().title
+        )
+        assertEquals(
+            "Fresh",
+            (events[1] as CachedLoadEvent.Fresh).entry.value.movies.single().title
+        )
     }
 
     @Test
@@ -68,7 +74,8 @@ class DefaultMovieRepositoryCacheTest {
         val htmlClient = RecordingHtmlClient(actressListHtml("Alice"))
         val repository = repository(MemoryCacheStore(), htmlClient)
 
-        val first = repository.loadActresses(DataSourceType.ACTRESSES, page = 1, forceRefresh = true)
+        val first =
+            repository.loadActresses(DataSourceType.ACTRESSES, page = 1, forceRefresh = true)
         htmlClient.html = actressListHtml("Betty")
         val cached = repository.loadActresses(DataSourceType.ACTRESSES, page = 1)
 
@@ -160,7 +167,8 @@ class DefaultMovieRepositoryCacheTest {
         var fetchCount = 0
         val urls = mutableListOf<String>()
 
-        override suspend fun fetchHtml(url: String, showAll: Boolean, referer: String?): String = html
+        override suspend fun fetchHtml(url: String, showAll: Boolean, referer: String?): String =
+            html
 
         override suspend fun fetchDocument(url: String, showAll: Boolean): Document {
             fetchCount++

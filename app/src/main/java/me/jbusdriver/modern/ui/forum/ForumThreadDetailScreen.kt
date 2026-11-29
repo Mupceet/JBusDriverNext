@@ -4,11 +4,11 @@ import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,10 +46,10 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -251,9 +251,14 @@ fun ForumThreadDetailScreen(
                         }
                         // 回复区渲染用组合列表（楼层 + 断层分隔行）；跳转索引另在 jumpToFloor
                         // 内按最新 state 重算，避免合并后闭包持有旧列表
-                        val replyItems = remember(detail.replies, state.floorOrder, detail.pageInfo.hasNext) {
-                            buildReplyListItems(detail.replies, state.floorOrder, detail.pageInfo.hasNext)
-                        }
+                        val replyItems =
+                            remember(detail.replies, state.floorOrder, detail.pageInfo.hasNext) {
+                                buildReplyListItems(
+                                    detail.replies,
+                                    state.floorOrder,
+                                    detail.pageInfo.hasNext
+                                )
+                            }
                         // sticky 操作条高度，跳转引用楼层时用它让目标楼层落在操作条下方
                         var operationBarHeightPx by remember { mutableIntStateOf(0) }
 
@@ -308,17 +313,18 @@ fun ForumThreadDetailScreen(
 
                         // 引用楼层/同帖 findpost 链接点击：先在已加载楼层中定位；未命中时经
                         // findpost 重定向拉取目标页合并后重新定位，仍失败回退浏览器打开链接。
-                        val onFloorJumpClick: (Int, String) -> Unit = onFloorJumpClick@{ quotedPid, fallbackUrl ->
-                            if (jumpToFloor(quotedPid)) return@onFloorJumpClick
-                            scope.launch {
-                                when (viewModel.locateQuotedFloor(quotedPid)) {
-                                    FloorLocateResult.Located -> jumpToFloor(quotedPid)
-                                    FloorLocateResult.NotFound -> openWeb(fallbackUrl)
+                        val onFloorJumpClick: (Int, String) -> Unit =
+                            onFloorJumpClick@{ quotedPid, fallbackUrl ->
+                                if (jumpToFloor(quotedPid)) return@onFloorJumpClick
+                                scope.launch {
+                                    when (viewModel.locateQuotedFloor(quotedPid)) {
+                                        FloorLocateResult.Located -> jumpToFloor(quotedPid)
+                                        FloorLocateResult.NotFound -> openWeb(fallbackUrl)
 
-                                    FloorLocateResult.Superseded -> Unit
+                                        FloorLocateResult.Superseded -> Unit
+                                    }
                                 }
                             }
-                        }
 
                         // 帖内链接路由:按 Discuz 结构特征判定(不查域名,镜像链接归一化到当前站点加载)
                         // ① 楼层指路 → 本帖跳转;② 图片直链 → 查看器;③ 站内列表页(演员/导演等) →
@@ -327,7 +333,8 @@ fun ForumThreadDetailScreen(
                         val onPostLinkClick: (String) -> Unit = onPostLink@{ url ->
                             when (val target = resolveForumLinkTarget(url)) {
                                 is ForumLinkTarget.Thread -> {
-                                    val sameThread = target.threadId == 0 || target.threadId == detail.tid
+                                    val sameThread =
+                                        target.threadId == 0 || target.threadId == detail.tid
                                     when {
                                         sameThread && target.postId != null ->
                                             onFloorJumpClick(target.postId, url)
@@ -351,6 +358,7 @@ fun ForumThreadDetailScreen(
 
                                 is ForumLinkTarget.Movie ->
                                     onOpenMovieDetail(viewModel.movieUrlForCode(target.code))
+
                                 is ForumLinkTarget.Web -> openWeb(url)
                             }
                         }
@@ -433,7 +441,9 @@ fun ForumThreadDetailScreen(
                                                     onClick = { viewModel.onLoadGif(section.block.url) },
                                                     onLoadAllGifs = { viewModel.onLoadAllGifs() },
                                                     modifier = if (section.block.isFullSize) {
-                                                        Modifier.fillMaxWidth().height(180.dp)
+                                                        Modifier
+                                                            .fillMaxWidth()
+                                                            .height(180.dp)
                                                     } else {
                                                         Modifier.size(48.dp)
                                                     }
@@ -461,7 +471,7 @@ fun ForumThreadDetailScreen(
                                         showAuthorOnly = state.showAuthorOnly,
                                         floorOrder = state.floorOrder,
                                         isSwitching = state.isChangingFloorOrder ||
-                                            state.isChangingAuthorFilter,
+                                                state.isChangingAuthorFilter,
                                         onAuthorFilterSelected = viewModel::setAuthorFilter,
                                         onFloorOrderSelected = viewModel::setFloorOrder,
                                         modifier = Modifier.onSizeChanged {
@@ -498,8 +508,14 @@ fun ForumThreadDetailScreen(
                                                             val outsetY = 8.dp.toPx()
                                                             drawRoundRect(
                                                                 color = highlightColor,
-                                                                topLeft = Offset(-outsetX, -outsetY),
-                                                                size = Size(size.width + outsetX * 2, size.height + outsetY * 2),
+                                                                topLeft = Offset(
+                                                                    -outsetX,
+                                                                    -outsetY
+                                                                ),
+                                                                size = Size(
+                                                                    size.width + outsetX * 2,
+                                                                    size.height + outsetY * 2
+                                                                ),
                                                                 cornerRadius = CornerRadius(8.dp.toPx())
                                                             )
                                                         }
@@ -513,7 +529,10 @@ fun ForumThreadDetailScreen(
                                                     onLoadGif = { viewModel.onLoadGif(it) },
                                                     onLoadAllGifs = { viewModel.onLoadAllGifs() },
                                                     onQuoteClick = { pid ->
-                                                        onFloorJumpClick(pid, viewModel.findPostUrl(pid))
+                                                        onFloorJumpClick(
+                                                            pid,
+                                                            viewModel.findPostUrl(pid)
+                                                        )
                                                     },
                                                     onMovieCodeClick = openMovieByCode,
                                                     onLinkClick = onPostLinkClick,
@@ -562,6 +581,7 @@ fun ForumThreadDetailScreen(
                     state.isLoading -> LoadingViewCentered(
                         Modifier.padding(top = innerPadding.calculateTopPadding())
                     )
+
                     else -> EmptyStateView(
                         message = state.error?.let { stringResource(it) },
                         modifier = Modifier.padding(top = innerPadding.calculateTopPadding())

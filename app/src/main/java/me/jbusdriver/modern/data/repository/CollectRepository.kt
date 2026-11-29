@@ -1,9 +1,9 @@
 package me.jbusdriver.modern.data.repository
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.withContext
 import me.jbusdriver.modern.core.site.SiteConfig
 import me.jbusdriver.modern.data.db.ActressDBType
 import me.jbusdriver.modern.data.db.MovieDBType
@@ -134,7 +134,8 @@ class DefaultCollectRepository @Inject constructor(
     }
 
     override suspend fun toggleMovieCollect(movie: Movie, categoryId: Int?): Boolean {
-        val item = if (categoryId != null) movie.convertDBItem(categoryId) else movie.convertDBItem()
+        val item =
+            if (categoryId != null) movie.convertDBItem(categoryId) else movie.convertDBItem()
         return transactionRunner.withTransaction {
             val exists = linkDao.hasByKey(item.dbType, item.key) >= 1
             if (exists) {
@@ -158,7 +159,8 @@ class DefaultCollectRepository @Inject constructor(
     }
 
     override suspend fun toggleActressCollect(actress: ActressInfo, categoryId: Int?): Boolean {
-        val item = if (categoryId != null) actress.convertDBItem(categoryId) else actress.convertDBItem()
+        val item =
+            if (categoryId != null) actress.convertDBItem(categoryId) else actress.convertDBItem()
         return transactionRunner.withTransaction {
             val exists = linkDao.hasByKey(item.dbType, item.key) >= 1
             if (exists) {

@@ -11,7 +11,11 @@ class LibreTranslator(
     private val baseUrl: String,
     private val apiKey: String,
 ) : TranslatorEngine {
-    override suspend fun translate(text: String, sourceLang: String, targetLang: String): Result<String> =
+    override suspend fun translate(
+        text: String,
+        sourceLang: String,
+        targetLang: String
+    ): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
                 if (baseUrl.isBlank()) throw TranslationConfigException("libretranslate baseUrl not configured")

@@ -17,9 +17,9 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
@@ -44,12 +44,17 @@ internal fun LocalVideoSheet(
     onSelected: (List<LocalVideo>) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     val context = LocalContext.current
     val selected = remember { mutableStateListOf<LocalVideo>() }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Column(Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)) {
             Text(
                 stringResource(if (mode == LocalVideoSheetMode.Pick) R.string.play_local_video else R.string.local_video_delete_menu),
                 style = MaterialTheme.typography.titleMedium,
@@ -59,7 +64,9 @@ internal fun LocalVideoSheet(
 
             if (mode == LocalVideoSheetMode.DeleteMulti) {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     TextButton(onClick = { selected.clear(); selected.addAll(videos) }) {
@@ -82,7 +89,9 @@ internal fun LocalVideoSheet(
                                 when (mode) {
                                     LocalVideoSheetMode.Pick -> onPicked(video)
                                     LocalVideoSheetMode.DeleteMulti -> {
-                                        if (isChecked) selected.remove(video) else selected.add(video)
+                                        if (isChecked) selected.remove(video) else selected.add(
+                                            video
+                                        )
                                     }
                                 }
                             }
@@ -117,11 +126,17 @@ internal fun LocalVideoSheet(
                 Button(
                     onClick = { onSelected(selected.toList()); selected.clear() },
                     enabled = selected.isNotEmpty(),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     Text(
                         if (selected.isEmpty()) stringResource(R.string.local_video_delete_selected)
-                        else stringResource(R.string.local_video_delete_selected_count, selected.size, totalSize)
+                        else stringResource(
+                            R.string.local_video_delete_selected_count,
+                            selected.size,
+                            totalSize
+                        )
                     )
                 }
             }

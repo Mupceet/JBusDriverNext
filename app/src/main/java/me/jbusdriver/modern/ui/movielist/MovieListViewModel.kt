@@ -27,8 +27,8 @@ import me.jbusdriver.modern.domain.model.MovieFilterInfo
 import me.jbusdriver.modern.domain.model.MoviePageResult
 import me.jbusdriver.modern.domain.model.PageInfo
 import me.jbusdriver.modern.domain.model.hasNext
-import me.jbusdriver.modern.ui.UserMessage
 import me.jbusdriver.modern.ui.MovieUiModel
+import me.jbusdriver.modern.ui.UserMessage
 import me.jbusdriver.modern.ui.toUiModel
 import javax.inject.Inject
 
@@ -222,9 +222,9 @@ class MovieListViewModel @Inject constructor(
         val state = _uiState.value
         if (state.showAll == showAll) return
         val shouldReload = state.movies.isNotEmpty() ||
-            state.isLoading ||
-            state.isRefreshing ||
-            state.isRevalidating
+                state.isLoading ||
+                state.isRefreshing ||
+                state.isRevalidating
         if (shouldReload) firstPageJob?.cancel()
         _uiState.update {
             it.copy(

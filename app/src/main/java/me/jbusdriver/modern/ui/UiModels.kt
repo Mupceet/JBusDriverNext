@@ -6,13 +6,13 @@ import me.jbusdriver.modern.data.db.toILink
 import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.Genre
 import me.jbusdriver.modern.domain.model.GenreGroup
-import me.jbusdriver.modern.domain.model.Magnet
-import me.jbusdriver.modern.domain.model.Movie
-import me.jbusdriver.modern.domain.model.MovieDetail
 import me.jbusdriver.modern.domain.model.LocalVideo
 import me.jbusdriver.modern.domain.model.LtxEntry
 import me.jbusdriver.modern.domain.model.LtxLink
 import me.jbusdriver.modern.domain.model.LtxLinkType
+import me.jbusdriver.modern.domain.model.Magnet
+import me.jbusdriver.modern.domain.model.Movie
+import me.jbusdriver.modern.domain.model.MovieDetail
 import me.jbusdriver.modern.domain.model.UncensoredMovieCategory
 
 /**
@@ -145,7 +145,7 @@ data class LtxLinkUiModel(
  */
 fun LtxEntry?.toLtxLinkUiModels(): List<LtxLinkUiModel> = this?.let { entry ->
     (entry.links.map { it.toLtxLinkUiModel(isPending = false) } +
-        entry.pendingLinks.map { it.toLtxLinkUiModel(isPending = true) })
+            entry.pendingLinks.map { it.toLtxLinkUiModel(isPending = true) })
         .distinctBy { it.link }
 } ?: emptyList()
 

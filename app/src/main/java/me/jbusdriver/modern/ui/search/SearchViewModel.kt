@@ -119,7 +119,11 @@ class SearchViewModel @Inject constructor(
      * 其它 chip（演员/导演等）下为空。
      */
     val localResults: StateFlow<List<MovieUiModel>> =
-        combine(collectedMovies, liveQuery, uiState.map { it.searchType }.distinctUntilChanged()) { items, query, type ->
+        combine(
+            collectedMovies,
+            liveQuery,
+            uiState.map { it.searchType }.distinctUntilChanged()
+        ) { items, query, type ->
             val wantUncensored = when (type) {
                 SearchType.UNCENSORED -> true
                 SearchType.CENSORED -> false
@@ -390,7 +394,7 @@ class SearchViewModel @Inject constructor(
 
     private fun isCurrent(generation: Long, identity: RequestIdentity): Boolean {
         return generation == requestGeneration &&
-            activeIdentity == identity
+                activeIdentity == identity
     }
 
     private companion object {

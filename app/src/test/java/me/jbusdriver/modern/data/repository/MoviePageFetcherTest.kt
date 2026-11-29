@@ -11,8 +11,9 @@ import org.junit.Test
 class MoviePageFetcherTest {
     @Test
     fun `fetch genre categories removes duplicate links across groups`() = runTest {
-        val fetcher = MoviePageFetcher(htmlClient(
-            """
+        val fetcher = MoviePageFetcher(
+            htmlClient(
+                """
                 <h4>主題</h4>
                 <div class="genre-box">
                   <a href="/genre/hd">高清</a>
@@ -24,7 +25,8 @@ class MoviePageFetcherTest {
                   <a href="/genre/2026">2026</a>
                 </div>
             """.trimIndent()
-        ))
+            )
+        )
 
         val groups = fetcher.fetchGenreCategories("https://example.test/genre")
 
@@ -59,7 +61,8 @@ class MoviePageFetcherTest {
         override val imageOkHttpClient: OkHttpClient = OkHttpClient()
         val urls = mutableListOf<String>()
 
-        override suspend fun fetchHtml(url: String, showAll: Boolean, referer: String?): String = html
+        override suspend fun fetchHtml(url: String, showAll: Boolean, referer: String?): String =
+            html
 
         override suspend fun fetchDocument(url: String, showAll: Boolean): Document {
             urls += url

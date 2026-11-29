@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import me.jbusdriver.R
@@ -103,11 +103,51 @@ internal fun TranslationSettingsCard(
             )
             ProviderRow(provider = provider, onProviderChange = onProviderChange)
             when (provider) {
-                TranslationProvider.GOOGLE -> GoogleForm(testRunning, effectiveTargetLang, onTest, provider)
-                TranslationProvider.YOUDAO -> YoudaoForm(youdaoAppKey, youdaoAppSecret, testRunning, effectiveTargetLang, onSaveYoudao, onTest, provider)
-                TranslationProvider.LIBRE -> LibreForm(libreBaseUrl, libreApiKey, testRunning, effectiveTargetLang, onSaveLibre, onTest, provider)
-                TranslationProvider.DEEPL -> DeeplForm(deeplAuthKey, testRunning, effectiveTargetLang, onSaveDeepl, onTest, provider)
-                TranslationProvider.MICROSOFT -> MicrosoftForm(microsoftKey, microsoftRegion, testRunning, effectiveTargetLang, onSaveMicrosoft, onTest, provider)
+                TranslationProvider.GOOGLE -> GoogleForm(
+                    testRunning,
+                    effectiveTargetLang,
+                    onTest,
+                    provider
+                )
+
+                TranslationProvider.YOUDAO -> YoudaoForm(
+                    youdaoAppKey,
+                    youdaoAppSecret,
+                    testRunning,
+                    effectiveTargetLang,
+                    onSaveYoudao,
+                    onTest,
+                    provider
+                )
+
+                TranslationProvider.LIBRE -> LibreForm(
+                    libreBaseUrl,
+                    libreApiKey,
+                    testRunning,
+                    effectiveTargetLang,
+                    onSaveLibre,
+                    onTest,
+                    provider
+                )
+
+                TranslationProvider.DEEPL -> DeeplForm(
+                    deeplAuthKey,
+                    testRunning,
+                    effectiveTargetLang,
+                    onSaveDeepl,
+                    onTest,
+                    provider
+                )
+
+                TranslationProvider.MICROSOFT -> MicrosoftForm(
+                    microsoftKey,
+                    microsoftRegion,
+                    testRunning,
+                    effectiveTargetLang,
+                    onSaveMicrosoft,
+                    onTest,
+                    provider
+                )
             }
             TargetLangRow(targetLang = targetLang, onTargetLangChange = onTargetLangChange)
         }
@@ -115,7 +155,10 @@ internal fun TranslationSettingsCard(
 }
 
 @Composable
-private fun ProviderRow(provider: TranslationProvider, onProviderChange: (TranslationProvider) -> Unit) {
+private fun ProviderRow(
+    provider: TranslationProvider,
+    onProviderChange: (TranslationProvider) -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
@@ -125,7 +168,10 @@ private fun ProviderRow(provider: TranslationProvider, onProviderChange: (Transl
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(stringResource(R.string.settings_translation_provider), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(R.string.settings_translation_provider),
+            style = MaterialTheme.typography.bodyLarge
+        )
         Box {
             Text(
                 providerLabel(provider),
@@ -203,10 +249,27 @@ private fun YoudaoForm(
     // remember(saved) 保持旧语义：外部保存值变化时重置输入
     val secretState = remember(savedSecret) { TextFieldState(savedSecret) }
     FormColumn {
-        OutlinedTextField(value = key, onValueChange = { key = it }, label = { Text(stringResource(R.string.settings_translation_youdao_app_key)) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedSecureTextField(state = secretState, label = { Text(stringResource(R.string.settings_translation_youdao_app_secret)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(
+            value = key,
+            onValueChange = { key = it },
+            label = { Text(stringResource(R.string.settings_translation_youdao_app_key)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        OutlinedSecureTextField(
+            state = secretState,
+            label = { Text(stringResource(R.string.settings_translation_youdao_app_secret)) },
+            modifier = Modifier.fillMaxWidth()
+        )
         TestButton(enabled = !testRunning) {
-            onTest(TranslatorConfig(provider, effectiveTarget, youdaoAppKey = key.trim(), youdaoAppSecret = secretState.text.trim().toString()))
+            onTest(
+                TranslatorConfig(
+                    provider,
+                    effectiveTarget,
+                    youdaoAppKey = key.trim(),
+                    youdaoAppSecret = secretState.text.trim().toString()
+                )
+            )
         }
         Button(
             onClick = { onSave(key.trim(), secretState.text.trim().toString()) },
@@ -225,12 +288,35 @@ private fun LibreForm(
     var url by remember(savedUrl) { mutableStateOf(savedUrl) }
     val apiKeyState = remember(savedApiKey) { TextFieldState(savedApiKey) }
     FormColumn {
-        OutlinedTextField(value = url, onValueChange = { url = it }, label = { Text(stringResource(R.string.settings_translation_libre_base_url)) }, placeholder = { Text(LIBRE_TRANSLATE_DEFAULT_URL) }, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
-        OutlinedSecureTextField(state = apiKeyState, label = { Text(stringResource(R.string.settings_translation_libre_api_key)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(
+            value = url,
+            onValueChange = { url = it },
+            label = { Text(stringResource(R.string.settings_translation_libre_base_url)) },
+            placeholder = { Text(LIBRE_TRANSLATE_DEFAULT_URL) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
+        )
+        OutlinedSecureTextField(
+            state = apiKeyState,
+            label = { Text(stringResource(R.string.settings_translation_libre_api_key)) },
+            modifier = Modifier.fillMaxWidth()
+        )
         TestButton(enabled = !testRunning) {
-            onTest(TranslatorConfig(provider, effectiveTarget, libreBaseUrl = url.trim().ifBlank { LIBRE_TRANSLATE_DEFAULT_URL }, libreApiKey = apiKeyState.text.trim().toString()))
+            onTest(
+                TranslatorConfig(
+                    provider,
+                    effectiveTarget,
+                    libreBaseUrl = url.trim().ifBlank { LIBRE_TRANSLATE_DEFAULT_URL },
+                    libreApiKey = apiKeyState.text.trim().toString()
+                )
+            )
         }
-        Button(onClick = { onSave(url.trim(), apiKeyState.text.trim().toString()) }) { Text(stringResource(R.string.settings_translation_save)) }
+        Button(onClick = { onSave(url.trim(), apiKeyState.text.trim().toString()) }) {
+            Text(
+                stringResource(R.string.settings_translation_save)
+            )
+        }
     }
 }
 
@@ -247,11 +333,24 @@ private fun DeeplForm(
         OutlinedButton(onClick = { openWeb("https://www.deepl.com/pro-api") }) {
             Text(stringResource(R.string.settings_translation_deepl_get_key))
         }
-        OutlinedSecureTextField(state = keyState, label = { Text(stringResource(R.string.settings_translation_deepl_auth_key)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedSecureTextField(
+            state = keyState,
+            label = { Text(stringResource(R.string.settings_translation_deepl_auth_key)) },
+            modifier = Modifier.fillMaxWidth()
+        )
         TestButton(enabled = !testRunning) {
-            onTest(TranslatorConfig(provider, effectiveTarget, deeplAuthKey = keyState.text.trim().toString()))
+            onTest(
+                TranslatorConfig(
+                    provider,
+                    effectiveTarget,
+                    deeplAuthKey = keyState.text.trim().toString()
+                )
+            )
         }
-        Button(onClick = { onSave(keyState.text.trim().toString()) }, enabled = keyState.text.isNotBlank()) { Text(stringResource(R.string.settings_translation_save)) }
+        Button(
+            onClick = { onSave(keyState.text.trim().toString()) },
+            enabled = keyState.text.isNotBlank()
+        ) { Text(stringResource(R.string.settings_translation_save)) }
     }
 }
 
@@ -269,12 +368,33 @@ private fun MicrosoftForm(
         OutlinedButton(onClick = { openWeb("https://portal.azure.com/#create/Microsoft.CognitiveServicesTextTranslation") }) {
             Text(stringResource(R.string.settings_translation_microsoft_get_key))
         }
-        OutlinedSecureTextField(state = keyState, label = { Text(stringResource(R.string.settings_translation_microsoft_key)) }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = region, onValueChange = { region = it }, label = { Text(stringResource(R.string.settings_translation_microsoft_region)) }, placeholder = { Text("global") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedSecureTextField(
+            state = keyState,
+            label = { Text(stringResource(R.string.settings_translation_microsoft_key)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = region,
+            onValueChange = { region = it },
+            label = { Text(stringResource(R.string.settings_translation_microsoft_region)) },
+            placeholder = { Text("global") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
         TestButton(enabled = !testRunning) {
-            onTest(TranslatorConfig(provider, effectiveTarget, microsoftKey = keyState.text.trim().toString(), microsoftRegion = region.trim()))
+            onTest(
+                TranslatorConfig(
+                    provider,
+                    effectiveTarget,
+                    microsoftKey = keyState.text.trim().toString(),
+                    microsoftRegion = region.trim()
+                )
+            )
         }
-        Button(onClick = { onSave(keyState.text.trim().toString(), region.trim()) }, enabled = keyState.text.isNotBlank()) { Text(stringResource(R.string.settings_translation_save)) }
+        Button(
+            onClick = { onSave(keyState.text.trim().toString(), region.trim()) },
+            enabled = keyState.text.isNotBlank()
+        ) { Text(stringResource(R.string.settings_translation_save)) }
     }
 }
 
@@ -291,7 +411,10 @@ private fun TargetLangRow(targetLang: String, onTargetLangChange: (String) -> Un
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(stringResource(R.string.settings_translation_target), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(R.string.settings_translation_target),
+            style = MaterialTheme.typography.bodyLarge
+        )
         Box {
             Text(
                 targetLangLabel(selected),

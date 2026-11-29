@@ -8,7 +8,6 @@ import me.jbusdriver.modern.core.cache.decideFreshRevalidate
 import me.jbusdriver.modern.core.cache.simulateCacheRefreshChange
 import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.PageInfo
-import me.jbusdriver.modern.domain.model.hasNext
 import me.jbusdriver.modern.ui.toActressUiModel
 
 internal data class ActressListRevalidateReduction(

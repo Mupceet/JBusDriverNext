@@ -106,9 +106,18 @@ class UrlParserExtTest {
     @Test
     fun `extractFloorTarget returns null for non floor links`() {
         assertEquals(null, extractFloorTarget(""))
-        assertEquals(null, extractFloorTarget("https://www.example.com/forum/thread-12345-2-1.html"))
-        assertEquals(null, extractFloorTarget("https://www.example.com/forum/forum.php?mod=viewthread&tid=12345"))
-        assertEquals(null, extractFloorTarget("https://www.example.com/misc.php?action=jump&pid=67890"))
+        assertEquals(
+            null,
+            extractFloorTarget("https://www.example.com/forum/thread-12345-2-1.html")
+        )
+        assertEquals(
+            null,
+            extractFloorTarget("https://www.example.com/forum/forum.php?mod=viewthread&tid=12345")
+        )
+        assertEquals(
+            null,
+            extractFloorTarget("https://www.example.com/misc.php?action=jump&pid=67890")
+        )
     }
 
     @Test
@@ -270,7 +279,15 @@ class UrlParserExtTest {
 
     @Test
     fun `resolveForumLinkTarget bare index pages stay web`() {
-        for (segment in listOf("star", "genre", "director", "studio", "label", "series", "publisher")) {
+        for (segment in listOf(
+            "star",
+            "genre",
+            "director",
+            "studio",
+            "label",
+            "series",
+            "publisher"
+        )) {
             assertEquals(
                 ForumLinkTarget.Web("https://www.example.com/$segment"),
                 resolveForumLinkTarget("https://www.example.com/$segment")

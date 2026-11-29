@@ -59,11 +59,15 @@ private class FakeThemeRepository(
 
     var themeModeValue: ThemeMode
         get() = themeModeFlow.value
-        set(value) { themeModeFlow.value = value }
+        set(value) {
+            themeModeFlow.value = value
+        }
 
     var dynamicColorValue: Boolean
         get() = dynamicColorFlow.value
-        set(value) { dynamicColorFlow.value = value }
+        set(value) {
+            dynamicColorFlow.value = value
+        }
 
     override val themeMode: StateFlow<ThemeMode> = themeModeFlow.asStateFlow()
     override val dynamicColor: StateFlow<Boolean> = dynamicColorFlow.asStateFlow()

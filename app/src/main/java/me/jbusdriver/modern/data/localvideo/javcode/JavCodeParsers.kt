@@ -52,9 +52,30 @@ object VrParser {
     private val suffixSpaced = Regex("""(?i)\b([A-Z]{2,6}[-_]?\d{2,6}(?:-?[A-Z]{1,3})?)\s+VR\b""")
 
     fun parse(name: String): List<CodeCandidate> = buildList {
-        prefixSpaced.findAll(name).forEach { m -> add(CodeCandidate(StandardParser.canonicalize(m.groupValues[1]), CandidateSource.VR)) }
-        suffixTight.findAll(name).forEach { m -> add(CodeCandidate(StandardParser.canonicalize(m.groupValues[1]), CandidateSource.VR)) }
-        suffixSpaced.findAll(name).forEach { m -> add(CodeCandidate(StandardParser.canonicalize(m.groupValues[1]), CandidateSource.VR)) }
+        prefixSpaced.findAll(name).forEach { m ->
+            add(
+                CodeCandidate(
+                    StandardParser.canonicalize(m.groupValues[1]),
+                    CandidateSource.VR
+                )
+            )
+        }
+        suffixTight.findAll(name).forEach { m ->
+            add(
+                CodeCandidate(
+                    StandardParser.canonicalize(m.groupValues[1]),
+                    CandidateSource.VR
+                )
+            )
+        }
+        suffixSpaced.findAll(name).forEach { m ->
+            add(
+                CodeCandidate(
+                    StandardParser.canonicalize(m.groupValues[1]),
+                    CandidateSource.VR
+                )
+            )
+        }
     }
 }
 

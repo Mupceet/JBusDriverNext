@@ -8,7 +8,6 @@ import me.jbusdriver.modern.core.cache.mergeFirstPage
 import me.jbusdriver.modern.core.cache.simulateCacheRefreshChange
 import me.jbusdriver.modern.domain.model.MovieFilterInfo
 import me.jbusdriver.modern.domain.model.MoviePageResult
-import me.jbusdriver.modern.domain.model.hasNext
 import me.jbusdriver.modern.ui.toUiModel
 
 internal data class LinkMovieListRevalidateReduction(

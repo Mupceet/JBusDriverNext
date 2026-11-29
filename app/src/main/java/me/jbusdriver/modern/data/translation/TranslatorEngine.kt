@@ -31,11 +31,15 @@ private object TranslationHttp {
 
 /** Google 免费接口(translate_a/single?client=gtx),无需密钥。 */
 class GoogleFreeTranslator : TranslatorEngine {
-    override suspend fun translate(text: String, sourceLang: String, targetLang: String): Result<String> =
+    override suspend fun translate(
+        text: String,
+        sourceLang: String,
+        targetLang: String
+    ): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val url = "https://translate.googleapis.com/translate_a/single" +
-                    "?client=gtx&sl=$sourceLang&tl=$targetLang&dt=t&q=${urlEncode(text)}"
+                        "?client=gtx&sl=$sourceLang&tl=$targetLang&dt=t&q=${urlEncode(text)}"
                 val body = execute(url)
                 parseGtxBody(body) ?: error("gtx unparsable body")
             }.onFailure { KLog.t(TAG).w("google translate failed: ${it.message}") }
@@ -75,7 +79,11 @@ internal fun postForm(
 }
 
 /** JSON POST(微软);非 2xx 抛 [TranslationHttpException]。 */
-internal fun postJson(url: String, payload: String, headers: Map<String, String> = emptyMap()): String {
+internal fun postJson(
+    url: String,
+    payload: String,
+    headers: Map<String, String> = emptyMap()
+): String {
     val builder = Request.Builder().url(url)
         .header("User-Agent", TRANSLATION_USER_AGENT)
         .post(payload.toRequestBody("application/json; charset=utf-8".toMediaType()))

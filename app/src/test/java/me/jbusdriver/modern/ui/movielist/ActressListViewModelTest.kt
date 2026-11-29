@@ -1,7 +1,7 @@
 package me.jbusdriver.modern.ui.movielist
 
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -144,7 +144,16 @@ class ActressListViewModelTest {
                 revalidate: Boolean,
                 nowMillis: () -> Long
             ): Flow<CachedLoadEvent<Pair<List<ActressInfo>, PageInfo>>> = flow {
-                emit(CachedLoadEvent.Fresh(CacheEntry(response.await(), 1L, CacheSource.Network, false)))
+                emit(
+                    CachedLoadEvent.Fresh(
+                        CacheEntry(
+                            response.await(),
+                            1L,
+                            CacheSource.Network,
+                            false
+                        )
+                    )
+                )
             }
 
             override suspend fun loadPage(
@@ -154,7 +163,11 @@ class ActressListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -167,7 +180,10 @@ class ActressListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         val viewModel = ActressListViewModel(repository)
@@ -185,7 +201,8 @@ class ActressListViewModelTest {
     @Test
     fun loadMore_appendsNextPage() = runTest(testDispatcher) {
         val repository = fullFakeRepo { _, page ->
-            val actresses = listOf(ActressInfo("Page $page", "http://avatar$page.jpg", "http://link$page"))
+            val actresses =
+                listOf(ActressInfo("Page $page", "http://avatar$page.jpg", "http://link$page"))
             actresses to PageInfo(page, if (page == 1) 2 else 2)
         }
         val viewModel = ActressListViewModel(repository)
@@ -247,7 +264,11 @@ class ActressListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -261,7 +282,10 @@ class ActressListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         val viewModel = ActressListViewModel(repository)

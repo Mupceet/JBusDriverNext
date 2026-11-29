@@ -38,7 +38,12 @@ private val TRAILING_PUNCTUATION_CHARS = ",.;，。；！？!?]）」』》…".
 
 /** 网盘裸域名补全 scheme，供外部打开使用；其余类型原样返回。 */
 fun BareLinkMatch.toExternalUrl(): String = when (kind) {
-    ForumLinkKind.CLOUD -> if (value.startsWith("http", ignoreCase = true)) value else "https://$value"
+    ForumLinkKind.CLOUD -> if (value.startsWith(
+            "http",
+            ignoreCase = true
+        )
+    ) value else "https://$value"
+
     else -> value
 }
 

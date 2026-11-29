@@ -140,7 +140,12 @@ class ActressListStateReducerTest {
         )
 
         val reduction = current.applyFreshRevalidate(
-            entry = cacheEntry(value = listOf(actress("A")) to PageInfo(activePage = 1, nextPage = 2)),
+            entry = cacheEntry(
+                value = listOf(actress("A")) to PageInfo(
+                    activePage = 1,
+                    nextPage = 2
+                )
+            ),
             isAtTop = false
         )
 

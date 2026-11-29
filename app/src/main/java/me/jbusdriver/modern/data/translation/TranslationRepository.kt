@@ -36,7 +36,10 @@ class DefaultTranslatorEngineFactory @Inject constructor() : TranslatorEngineFac
         TranslationProvider.YOUDAO -> YoudaoTranslator(config.youdaoAppKey, config.youdaoAppSecret)
         TranslationProvider.LIBRE -> LibreTranslator(config.libreBaseUrl, config.libreApiKey)
         TranslationProvider.DEEPL -> DeeplTranslator(config.deeplAuthKey)
-        TranslationProvider.MICROSOFT -> MicrosoftTranslator(config.microsoftKey, config.microsoftRegion)
+        TranslationProvider.MICROSOFT -> MicrosoftTranslator(
+            config.microsoftKey,
+            config.microsoftRegion
+        )
     }
 }
 
@@ -81,20 +84,28 @@ class DefaultTranslationRepository @Inject constructor(
     }
 
     /** 按供应商校验必填凭据;Google 无需配置,Libre 的实例 URL 由设置层回退默认值。 */
-    private fun configValidationError(config: TranslatorConfig): TranslationConfigException? = when (config.provider) {
-        TranslationProvider.GOOGLE -> null
-        TranslationProvider.LIBRE -> null
-        TranslationProvider.YOUDAO ->
-            if (config.youdaoAppKey.isBlank() || config.youdaoAppSecret.isBlank()) {
-                TranslationConfigException("youdao appKey/appSecret not configured")
-            } else null
-        TranslationProvider.DEEPL ->
-            if (config.deeplAuthKey.isBlank()) TranslationConfigException("deepl auth key not configured") else null
-        TranslationProvider.MICROSOFT ->
-            if (config.microsoftKey.isBlank()) TranslationConfigException("microsoft key not configured") else null
-    }
+    private fun configValidationError(config: TranslatorConfig): TranslationConfigException? =
+        when (config.provider) {
+            TranslationProvider.GOOGLE -> null
+            TranslationProvider.LIBRE -> null
+            TranslationProvider.YOUDAO ->
+                if (config.youdaoAppKey.isBlank() || config.youdaoAppSecret.isBlank()) {
+                    TranslationConfigException("youdao appKey/appSecret not configured")
+                } else null
 
-    private fun cacheKey(providerId: String, sourceLang: String, targetLang: String, text: String): String {
+            TranslationProvider.DEEPL ->
+                if (config.deeplAuthKey.isBlank()) TranslationConfigException("deepl auth key not configured") else null
+
+            TranslationProvider.MICROSOFT ->
+                if (config.microsoftKey.isBlank()) TranslationConfigException("microsoft key not configured") else null
+        }
+
+    private fun cacheKey(
+        providerId: String,
+        sourceLang: String,
+        targetLang: String,
+        text: String
+    ): String {
         val hash = MessageDigest.getInstance("SHA-256")
             .digest(text.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }

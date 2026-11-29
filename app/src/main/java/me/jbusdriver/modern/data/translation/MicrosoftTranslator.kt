@@ -12,12 +12,19 @@ class MicrosoftTranslator(
     private val key: String,
     private val region: String,
 ) : TranslatorEngine {
-    override suspend fun translate(text: String, sourceLang: String, targetLang: String): Result<String> =
+    override suspend fun translate(
+        text: String,
+        sourceLang: String,
+        targetLang: String
+    ): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
                 if (key.isBlank()) throw TranslationConfigException("microsoft key not configured")
                 val from = msSourceCode(sourceLang)?.let { "&from=$it" }.orEmpty()
-                val url = "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${msLangCode(targetLang)}$from"
+                val url =
+                    "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${
+                        msLangCode(targetLang)
+                    }$from"
                 val payload = GSON.toJson(listOf(mapOf("Text" to text)))
                 val body = postJson(
                     url,

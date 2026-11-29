@@ -1,7 +1,7 @@
 package me.jbusdriver.modern.data.parser
 
-import me.jbusdriver.modern.domain.model.ContentBlock
 import me.jbusdriver.modern.core.fromJson
+import me.jbusdriver.modern.domain.model.ContentBlock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,7 +15,10 @@ import org.junit.Test
 class ForumThreadDetailParserFixtureTest {
 
     private fun guestDetail() =
-        parseForumThreadDetail(ForumFixtures.doc("thread_179228_guest.html"), ForumFixtures.SITE_BASE)
+        parseForumThreadDetail(
+            ForumFixtures.doc("thread_179228_guest.html"),
+            ForumFixtures.SITE_BASE
+        )
 
     @Test
     fun `guest thread page parses title, counts, first post and replies`() {
@@ -39,7 +42,9 @@ class ForumThreadDetailParserFixtureTest {
             assertTrue("reply pid invalid: $it", it.pid > 0)
             assertTrue("reply author blank: $it", it.author.isNotBlank())
         }
-        assertTrue("at least one reply with content", detail.replies.any { it.contentBlocks.isNotEmpty() })
+        assertTrue(
+            "at least one reply with content",
+            detail.replies.any { it.contentBlocks.isNotEmpty() })
 
         assertEquals(1, detail.pageInfo.activePage)
     }
@@ -83,15 +88,21 @@ class ForumThreadDetailParserFixtureTest {
             ForumFixtures.SITE_BASE,
         )
         assertEquals(31, loggedIn.favoriteCount)
-        assertTrue(loggedIn.favoriteActionUrl.orEmpty().contains("ac=favorite&type=thread&id=179228"))
+        assertTrue(
+            loggedIn.favoriteActionUrl.orEmpty().contains("ac=favorite&type=thread&id=179228")
+        )
     }
 
     @Test
     fun `legacy cached detail json without action fields parses with nulls`() {
         // 升级前磁盘缓存缺新字段：Gson 绕过构造函数，可空字段为 null、数值为 0，不得崩溃
         // （多出的旧字段——如历史版本写入的点赞数据——Gson 直接忽略）
-        val legacy = """{"tid":42,"title":"舊緩存","viewCount":10,"replyCount":2,"recommendCount":7}"""
-        val detail = me.jbusdriver.modern.core.GSON.fromJson<me.jbusdriver.modern.domain.model.ForumThreadDetail>(legacy)
+        val legacy =
+            """{"tid":42,"title":"舊緩存","viewCount":10,"replyCount":2,"recommendCount":7}"""
+        val detail =
+            me.jbusdriver.modern.core.GSON.fromJson<me.jbusdriver.modern.domain.model.ForumThreadDetail>(
+                legacy
+            )
         org.junit.Assert.assertNotNull(detail)
         assertEquals(42, detail!!.tid)
         assertEquals(0, detail.favoriteCount)

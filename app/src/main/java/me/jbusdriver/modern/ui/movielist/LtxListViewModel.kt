@@ -6,8 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -116,7 +116,12 @@ class LtxListViewModel @Inject constructor(
 
             if (!ltxSettings.ltxEnabled.first()) {
                 _uiState.update {
-                    it.copy(isLoading = false, items = emptyList(), totalCount = 0, canLoadMore = false)
+                    it.copy(
+                        isLoading = false,
+                        items = emptyList(),
+                        totalCount = 0,
+                        canLoadMore = false
+                    )
                 }
                 return@launch
             }
@@ -138,7 +143,7 @@ class LtxListViewModel @Inject constructor(
             val cached = ltxRepository.peekCachedPage(query)
             if (cached != null) publishPage(cached.page, replace = true)
             val cacheFresh = cached != null &&
-                System.currentTimeMillis() - cached.storedAtMillis < LTX_CATALOG_CACHE_FRESH_MILLIS
+                    System.currentTimeMillis() - cached.storedAtMillis < LTX_CATALOG_CACHE_FRESH_MILLIS
             if (!cacheFresh) requestFirstPage(resetSnapshot = false)
         }
     }
@@ -266,7 +271,11 @@ class LtxListViewModel @Inject constructor(
             if (!ok) {
                 _uiState.update {
                     if (it.items.isEmpty() && loadedEntries.isEmpty()) {
-                        it.copy(isRefreshing = false, isLoading = false, error = it.error ?: R.string.load_failed)
+                        it.copy(
+                            isRefreshing = false,
+                            isLoading = false,
+                            error = it.error ?: R.string.load_failed
+                        )
                     } else {
                         it.copy(isRefreshing = false, isLoadingMore = false)
                     }

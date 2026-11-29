@@ -1,7 +1,7 @@
 package me.jbusdriver.modern.ui.movielist
 
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -144,7 +144,16 @@ class GenreListViewModelTest {
                 revalidate: Boolean,
                 nowMillis: () -> Long
             ): Flow<CachedLoadEvent<List<GenreGroup>>> = flow {
-                emit(CachedLoadEvent.Fresh(CacheEntry(response.await(), 1L, CacheSource.Network, false)))
+                emit(
+                    CachedLoadEvent.Fresh(
+                        CacheEntry(
+                            response.await(),
+                            1L,
+                            CacheSource.Network,
+                            false
+                        )
+                    )
+                )
             }
 
             override suspend fun loadPage(
@@ -154,7 +163,11 @@ class GenreListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -167,7 +180,10 @@ class GenreListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         val viewModel = GenreListViewModel(repository)
@@ -210,7 +226,11 @@ class GenreListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -224,7 +244,10 @@ class GenreListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         val viewModel = GenreListViewModel(repository)

@@ -24,8 +24,8 @@ import me.jbusdriver.modern.data.ltx.DEFAULT_LTX_BASE_URL
 import me.jbusdriver.modern.data.ltx.normalizeLtxBaseUrl
 import me.jbusdriver.modern.data.mirror.MirrorScanner
 import me.jbusdriver.modern.data.mirror.ScanState
-import me.jbusdriver.modern.data.translation.LanguageCatalog
 import me.jbusdriver.modern.data.translation.LIBRE_TRANSLATE_DEFAULT_URL
+import me.jbusdriver.modern.data.translation.LanguageCatalog
 import me.jbusdriver.modern.data.translation.TRANSLATION_DEFAULT_TARGET_LANG
 import me.jbusdriver.modern.data.translation.TranslationProvider
 import me.jbusdriver.modern.data.translation.TranslatorConfig
@@ -45,6 +45,7 @@ interface ForumSettingsReader {
 
     /** 敏感论坛内容（如「性息」分类）是否显示；false 时相关板块/chip/帖子默认隐藏。 */
     val showSensitiveForumContent: StateFlow<Boolean>
+
     //** 论坛账号功能开关；关闭时应登出（清 auth cookie）。 */
     val forumAccountEnabled: StateFlow<Boolean>
     suspend fun currentForumFloorOrder(): ForumFloorOrder
@@ -81,6 +82,7 @@ interface SiteSettingsSource : SitePreferenceSource {
     val customBaseUrls: StateFlow<List<String>>
 
     suspend fun selectUrl(url: String)
+
     /** 归一并校验后保存自定义网址；非法或跨组重复返回 false。 */
     suspend fun addCustomUrl(url: String): Boolean
     suspend fun removeCustomUrl(url: String)
@@ -88,6 +90,7 @@ interface SiteSettingsSource : SitePreferenceSource {
 
     /** 种子 = 主站 + 当前选中 + 自定义 + 缓存，由实现方统一组装。 */
     suspend fun scanMirrorUrls(state: MutableStateFlow<ScanState>)
+
     /** 验证 preset + custom + cached 的并集。 */
     suspend fun verifyMirrorUrls(state: MutableStateFlow<ScanState>)
 }
@@ -133,6 +136,7 @@ interface AppSettingsContract : ThemeSettingsReader, ForumSettingsReader, MovieL
     val showForumTab: StateFlow<Boolean>
     val forumFloorOrder: StateFlow<ForumFloorOrder>
     val threadSortOrder: StateFlow<ForumThreadOrder>
+
     // Translation
     val translationProvider: StateFlow<TranslationProvider>
     val translationTargetLang: StateFlow<String>       // 原始设置值;"" = 跟随系统
@@ -144,6 +148,7 @@ interface AppSettingsContract : ThemeSettingsReader, ForumSettingsReader, MovieL
     val deeplAuthKey: StateFlow<String>
     val microsoftKey: StateFlow<String>
     val microsoftRegion: StateFlow<String>
+
     // LTX
     val ltxBaseUrl: StateFlow<String>
 
@@ -190,55 +195,85 @@ class AppSettingsStore @Inject constructor(
         key: Preferences.Key<String>,
         default: T,
         decode: (String?) -> T
-    ): StateFlow<T> = dataStore.data.map { decode(it[key]) }.stateIn(scope, SharingStarted.Eagerly, default)
+    ): StateFlow<T> =
+        dataStore.data.map { decode(it[key]) }.stateIn(scope, SharingStarted.Eagerly, default)
 
     // region Appearance
-    override val themeMode: StateFlow<ThemeMode> = mapped(KEY_THEME_MODE, ThemeMode.SYSTEM) { ThemeMode.fromPreferenceValue(it) }
+    override val themeMode: StateFlow<ThemeMode> =
+        mapped(KEY_THEME_MODE, ThemeMode.SYSTEM) { ThemeMode.fromPreferenceValue(it) }
     override val dynamicColor: StateFlow<Boolean> = flowOf(KEY_DYNAMIC_COLOR, true)
     override val showMovieTab: StateFlow<Boolean> = flowOf(KEY_SHOW_MOVIE_TAB, true)
     override val showActressTab: StateFlow<Boolean> = flowOf(KEY_SHOW_ACTRESS_TAB, true)
     override val showForumTab: StateFlow<Boolean> = flowOf(KEY_SHOW_FORUM_TAB, false)
-    override val movieListStyle: StateFlow<MovieListStyle> = mapped(KEY_MOVIE_LIST_STYLE, MovieListStyle.LIST) { MovieListStyle.fromPreferenceValue(it) }
-    override val movieLoadMode: StateFlow<MovieLoadMode> = mapped(KEY_MOVIE_LOAD_MODE, MovieLoadMode.WITH_MAGNET) { MovieLoadMode.fromPreferenceValue(it) }
+    override val movieListStyle: StateFlow<MovieListStyle> =
+        mapped(KEY_MOVIE_LIST_STYLE, MovieListStyle.LIST) { MovieListStyle.fromPreferenceValue(it) }
+    override val movieLoadMode: StateFlow<MovieLoadMode> =
+        mapped(KEY_MOVIE_LOAD_MODE, MovieLoadMode.WITH_MAGNET) {
+            MovieLoadMode.fromPreferenceValue(it)
+        }
 
     override suspend fun setThemeMode(mode: ThemeMode) = put(KEY_THEME_MODE, mode.preferenceValue)
     override suspend fun setDynamicColor(enabled: Boolean) = put(KEY_DYNAMIC_COLOR, enabled)
     override suspend fun setShowMovieTab(visible: Boolean) = put(KEY_SHOW_MOVIE_TAB, visible)
     override suspend fun setShowActressTab(visible: Boolean) = put(KEY_SHOW_ACTRESS_TAB, visible)
     override suspend fun setShowForumTab(enabled: Boolean) = put(KEY_SHOW_FORUM_TAB, enabled)
-    override suspend fun setMovieListStyle(style: MovieListStyle) = put(KEY_MOVIE_LIST_STYLE, style.preferenceValue)
-    override suspend fun setMovieLoadMode(mode: MovieLoadMode) = put(KEY_MOVIE_LOAD_MODE, mode.preferenceValue)
+    override suspend fun setMovieListStyle(style: MovieListStyle) =
+        put(KEY_MOVIE_LIST_STYLE, style.preferenceValue)
+
+    override suspend fun setMovieLoadMode(mode: MovieLoadMode) =
+        put(KEY_MOVIE_LOAD_MODE, mode.preferenceValue)
     // endregion
 
     // region Forum
     override val autoLoadGifs: StateFlow<Boolean> = flowOf(KEY_AUTO_LOAD_GIFS, false)
-    override val showSensitiveForumContent: StateFlow<Boolean> = flowOf(KEY_SHOW_SENSITIVE_FORUM_CONTENT, false)
+    override val showSensitiveForumContent: StateFlow<Boolean> =
+        flowOf(KEY_SHOW_SENSITIVE_FORUM_CONTENT, false)
+
     // 默认开启（2026-11-28 起）：本版面向基础账号功能（登录积累里程）；关闭后回到
     // 与已发布版本一致的表现（无账号入口、头像不进用户中心）
     override val forumAccountEnabled: StateFlow<Boolean> = flowOf(KEY_FORUM_ACCOUNT_ENABLED, true)
-    override val forumFloorOrder: StateFlow<ForumFloorOrder> = mapped(KEY_FORUM_FLOOR_ORDER, ForumFloorOrder.REGULAR) { ForumFloorOrder.fromPreferenceValue(it) }
-    override val threadSortOrder: StateFlow<ForumThreadOrder> = mapped(KEY_THREAD_SORT_ORDER, ForumThreadOrder.LASTPOST) { ForumThreadOrder.fromPreferenceValue(it) }
+    override val forumFloorOrder: StateFlow<ForumFloorOrder> = mapped(
+        KEY_FORUM_FLOOR_ORDER,
+        ForumFloorOrder.REGULAR
+    ) { ForumFloorOrder.fromPreferenceValue(it) }
+    override val threadSortOrder: StateFlow<ForumThreadOrder> = mapped(
+        KEY_THREAD_SORT_ORDER,
+        ForumThreadOrder.LASTPOST
+    ) { ForumThreadOrder.fromPreferenceValue(it) }
+
     override suspend fun currentForumFloorOrder(): ForumFloorOrder =
         ForumFloorOrder.fromPreferenceValue(dataStore.data.first()[KEY_FORUM_FLOOR_ORDER])
+
     override suspend fun currentThreadSortOrder(): ForumThreadOrder =
         ForumThreadOrder.fromPreferenceValue(dataStore.data.first()[KEY_THREAD_SORT_ORDER])
+
     override suspend fun setAutoLoadGifs(enabled: Boolean) = put(KEY_AUTO_LOAD_GIFS, enabled)
-    override suspend fun setShowSensitiveForumContent(enabled: Boolean) = put(KEY_SHOW_SENSITIVE_FORUM_CONTENT, enabled)
-    override suspend fun setForumAccountEnabled(enabled: Boolean) = put(KEY_FORUM_ACCOUNT_ENABLED, enabled)
-    override suspend fun setForumFloorOrder(order: ForumFloorOrder) = put(KEY_FORUM_FLOOR_ORDER, order.preferenceValue)
-    override suspend fun setThreadSortOrder(order: ForumThreadOrder) = put(KEY_THREAD_SORT_ORDER, order.preferenceValue)
+    override suspend fun setShowSensitiveForumContent(enabled: Boolean) =
+        put(KEY_SHOW_SENSITIVE_FORUM_CONTENT, enabled)
+
+    override suspend fun setForumAccountEnabled(enabled: Boolean) =
+        put(KEY_FORUM_ACCOUNT_ENABLED, enabled)
+
+    override suspend fun setForumFloorOrder(order: ForumFloorOrder) =
+        put(KEY_FORUM_FLOOR_ORDER, order.preferenceValue)
+
+    override suspend fun setThreadSortOrder(order: ForumThreadOrder) =
+        put(KEY_THREAD_SORT_ORDER, order.preferenceValue)
     // endregion
 
     // region Network (SiteSettingsSource)
-    override val selectedBaseUrl: StateFlow<String> = flowOf(KEY_SELECTED_BASE_URL, DEFAULT_SITE_URL)
+    override val selectedBaseUrl: StateFlow<String> =
+        flowOf(KEY_SELECTED_BASE_URL, DEFAULT_SITE_URL)
     override val cachedMirrorUrls: StateFlow<List<String>> = dataStore.data
         .map { it[KEY_CACHED_MIRROR_URLS]?.toList() ?: emptyList() }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
     override val customBaseUrls: StateFlow<List<String>> = dataStore.data
         .map { it[KEY_CUSTOM_BASE_URLS]?.toList()?.sorted() ?: emptyList() }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
     override suspend fun currentSelectedBaseUrl(): String =
         dataStore.data.first()[KEY_SELECTED_BASE_URL] ?: DEFAULT_SITE_URL
+
     override suspend fun selectUrl(url: String) = put(KEY_SELECTED_BASE_URL, url.trimEnd('/'))
     override suspend fun addCustomUrl(url: String): Boolean {
         val normalized = normalizeCustomUrlInput(url) ?: return false
@@ -253,16 +288,19 @@ class AppSettingsStore @Inject constructor(
         }
         return true
     }
+
     override suspend fun removeCustomUrl(url: String) {
         dataStore.edit { prefs ->
             prefs[KEY_CUSTOM_BASE_URLS] = (prefs[KEY_CUSTOM_BASE_URLS] ?: emptySet()) - url
         }
     }
+
     override suspend fun removeScannedUrl(url: String) {
         dataStore.edit { prefs ->
             prefs[KEY_CACHED_MIRROR_URLS] = (prefs[KEY_CACHED_MIRROR_URLS] ?: emptySet()) - url
         }
     }
+
     override suspend fun scanMirrorUrls(state: MutableStateFlow<ScanState>) {
         val seeds = composeScanSeeds(
             presetUrl = DEFAULT_SITE_URL,
@@ -276,6 +314,7 @@ class AppSettingsStore @Inject constructor(
                 filterScannedForPersistence(discovered, DEFAULT_SITE_URL, customBaseUrls.first())
         }
     }
+
     override suspend fun verifyMirrorUrls(state: MutableStateFlow<ScanState>) {
         val urls = (listOf(DEFAULT_SITE_URL) + customBaseUrls.first() + cachedMirrorUrls.first())
             .map { normalizeBaseUrl(it) }
@@ -287,7 +326,10 @@ class AppSettingsStore @Inject constructor(
     // region Translation
     override val translateByDefault: StateFlow<Boolean> = flowOf(KEY_TRANSLATE_BY_DEFAULT, false)
     override val translationProvider: StateFlow<TranslationProvider> =
-        mapped(KEY_TRANSLATE_PROVIDER, TranslationProvider.GOOGLE) { TranslationProvider.fromId(it) }
+        mapped(
+            KEY_TRANSLATE_PROVIDER,
+            TranslationProvider.GOOGLE
+        ) { TranslationProvider.fromId(it) }
     override val translationTargetLang: StateFlow<String> = flowOf(KEY_TRANSLATION_TARGET_LANG, "")
     override val youdaoAppKey: StateFlow<String> = flowOf(KEY_YOUDAO_APP_KEY, "")
     override val youdaoAppSecret: StateFlow<String> = flowOf(KEY_YOUDAO_APP_SECRET, "")
@@ -299,6 +341,7 @@ class AppSettingsStore @Inject constructor(
     override val effectiveTranslationTarget: StateFlow<String> = dataStore.data
         .map { prefs -> resolveTargetLang(prefs[KEY_TRANSLATION_TARGET_LANG]) }
         .stateIn(scope, SharingStarted.Eagerly, TRANSLATION_DEFAULT_TARGET_LANG)
+
     override suspend fun currentTranslatorConfig(): TranslatorConfig {
         val prefs = dataStore.data.first()
         return TranslatorConfig(
@@ -306,7 +349,8 @@ class AppSettingsStore @Inject constructor(
             targetLang = resolveTargetLang(prefs[KEY_TRANSLATION_TARGET_LANG]),
             youdaoAppKey = prefs[KEY_YOUDAO_APP_KEY].orEmpty(),
             youdaoAppSecret = prefs[KEY_YOUDAO_APP_SECRET].orEmpty(),
-            libreBaseUrl = prefs[KEY_LIBRE_BASE_URL].orEmpty().ifBlank { LIBRE_TRANSLATE_DEFAULT_URL },
+            libreBaseUrl = prefs[KEY_LIBRE_BASE_URL].orEmpty()
+                .ifBlank { LIBRE_TRANSLATE_DEFAULT_URL },
             libreApiKey = prefs[KEY_LIBRE_API_KEY].orEmpty(),
             deeplAuthKey = prefs[KEY_DEEPL_AUTH_KEY].orEmpty(),
             microsoftKey = prefs[KEY_MICROSOFT_KEY].orEmpty(),
@@ -318,21 +362,29 @@ class AppSettingsStore @Inject constructor(
     private fun resolveTargetLang(setting: String?): String =
         LanguageCatalog.findByCode(setting)?.code ?: TRANSLATION_DEFAULT_TARGET_LANG
 
-    override suspend fun setTranslateByDefault(enabled: Boolean) = put(KEY_TRANSLATE_BY_DEFAULT, enabled)
-    override suspend fun setTranslationProvider(provider: TranslationProvider) = put(KEY_TRANSLATE_PROVIDER, provider.id)
-    override suspend fun setTranslationTargetLang(code: String) = put(KEY_TRANSLATION_TARGET_LANG, code)
+    override suspend fun setTranslateByDefault(enabled: Boolean) =
+        put(KEY_TRANSLATE_BY_DEFAULT, enabled)
+
+    override suspend fun setTranslationProvider(provider: TranslationProvider) =
+        put(KEY_TRANSLATE_PROVIDER, provider.id)
+
+    override suspend fun setTranslationTargetLang(code: String) =
+        put(KEY_TRANSLATION_TARGET_LANG, code)
+
     override suspend fun setYoudaoCredentials(appKey: String, appSecret: String) {
         dataStore.edit {
             it[KEY_YOUDAO_APP_KEY] = appKey.trim()
             it[KEY_YOUDAO_APP_SECRET] = appSecret.trim()
         }
     }
+
     override suspend fun setLibreCredentials(baseUrl: String, apiKey: String) {
         dataStore.edit {
             it[KEY_LIBRE_BASE_URL] = baseUrl.trim()
             it[KEY_LIBRE_API_KEY] = apiKey.trim()
         }
     }
+
     override suspend fun setDeeplAuthKey(key: String) = put(KEY_DEEPL_AUTH_KEY, key.trim())
     override suspend fun setMicrosoftCredentials(key: String, region: String) {
         dataStore.edit {
@@ -349,10 +401,13 @@ class AppSettingsStore @Inject constructor(
     override val ltxBaseUrl: StateFlow<String> =
         dataStore.data.map { normalizeLtxBaseUrl(it[KEY_LTX_BASE_URL] ?: DEFAULT_LTX_BASE_URL) }
             .stateIn(scope, SharingStarted.Eagerly, DEFAULT_LTX_BASE_URL)
+
     override suspend fun currentLtxBaseUrl(): String =
         normalizeLtxBaseUrl(dataStore.data.first()[KEY_LTX_BASE_URL] ?: DEFAULT_LTX_BASE_URL)
+
     override suspend fun setLtxEnabled(enabled: Boolean) = put(KEY_LTX_ENABLED, enabled)
-    override suspend fun setLtxBaseUrl(baseUrl: String) = put(KEY_LTX_BASE_URL, normalizeLtxBaseUrl(baseUrl))
+    override suspend fun setLtxBaseUrl(baseUrl: String) =
+        put(KEY_LTX_BASE_URL, normalizeLtxBaseUrl(baseUrl))
     // endregion
 
     companion object {
@@ -362,7 +417,8 @@ class AppSettingsStore @Inject constructor(
         private val KEY_SHOW_ACTRESS_TAB = booleanPreferencesKey("show_actress_tab")
         private val KEY_SHOW_FORUM_TAB = booleanPreferencesKey("show_forum_tab")
         private val KEY_AUTO_LOAD_GIFS = booleanPreferencesKey("auto_load_gifs")
-        private val KEY_SHOW_SENSITIVE_FORUM_CONTENT = booleanPreferencesKey("show_sensitive_forum_content")
+        private val KEY_SHOW_SENSITIVE_FORUM_CONTENT =
+            booleanPreferencesKey("show_sensitive_forum_content")
         private val KEY_FORUM_ACCOUNT_ENABLED = booleanPreferencesKey("forum_account_enabled")
         private val KEY_FORUM_FLOOR_ORDER = stringPreferencesKey("forum_floor_order")
         private val KEY_THREAD_SORT_ORDER = stringPreferencesKey("forum_thread_sort_order")

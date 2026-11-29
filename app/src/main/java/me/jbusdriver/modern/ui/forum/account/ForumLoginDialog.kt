@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
@@ -109,7 +108,7 @@ fun ForumLoginDialog(
             TextButton(
                 onClick = { onSubmit(username, passwordState.text.toString(), seccode) },
                 enabled = !state.isSubmitting && state.challenge != null &&
-                    username.isNotBlank() && passwordState.text.isNotBlank() && seccode.isNotBlank()
+                        username.isNotBlank() && passwordState.text.isNotBlank() && seccode.isNotBlank()
             ) {
                 Text(
                     stringResource(

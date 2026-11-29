@@ -185,7 +185,14 @@ class SettingsViewModel @Inject constructor(
                 translatorEngineFactory.create(config)
                     .translate(TRANSLATION_TEST_SAMPLE, TRANSLATION_SOURCE_LANG, config.targetLang)
                     .fold(
-                        onSuccess = { _messages.emit(UserMessage(R.string.translate_test_success, listOf(it))) },
+                        onSuccess = {
+                            _messages.emit(
+                                UserMessage(
+                                    R.string.translate_test_success,
+                                    listOf(it)
+                                )
+                            )
+                        },
                         onFailure = { _messages.emit(UserMessage(R.string.translate_test_failed)) }
                     )
             } finally {

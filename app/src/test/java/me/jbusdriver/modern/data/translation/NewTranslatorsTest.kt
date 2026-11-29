@@ -37,7 +37,10 @@ class NewTranslatorsTest {
 
     @Test
     fun parseYoudaoBody_joinsTranslationArray() {
-        assertEquals("第一行\n第二行", parseYoudaoBody("""{"errorCode":"0","translation":["第一行","第二行"]}"""))
+        assertEquals(
+            "第一行\n第二行",
+            parseYoudaoBody("""{"errorCode":"0","translation":["第一行","第二行"]}""")
+        )
     }
 
     @Test

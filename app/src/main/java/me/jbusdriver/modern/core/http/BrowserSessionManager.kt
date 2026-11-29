@@ -15,9 +15,9 @@ import me.jbusdriver.modern.KLog
 import me.jbusdriver.modern.core.http.WebViewHelper.evaluateJs
 import me.jbusdriver.modern.core.http.WebViewHelper.unescapeJsString
 import me.jbusdriver.modern.core.site.SiteConfig
+import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -96,6 +96,7 @@ class BrowserSessionManager @Inject constructor(
     // instead of navigating the WebView a second time.
     @Volatile
     private var primedMainUrl: String? = null
+
     @Volatile
     private var primedMainHtml: String? = null
 
@@ -197,7 +198,10 @@ class BrowserSessionManager @Inject constructor(
                 ?: throw IllegalStateException("Browser WebView not initialized")
             withContext(Dispatchers.Main) {
                 withTimeout(20_000.milliseconds) {
-                    KLog.d("[Browser] Ajax fetch start: url=$url, referer=$referer, currentUrl=${wv.url}", TAG)
+                    KLog.d(
+                        "[Browser] Ajax fetch start: url=$url, referer=$referer, currentUrl=${wv.url}",
+                        TAG
+                    )
                     ensureSameOriginPage(wv, referer)
                     val raw = wv.evaluateJs(buildFetchHtmlScript(url))
                         ?: throw IOException("Failed to extract ajax HTML from $url")
@@ -352,7 +356,8 @@ class BrowserSessionManager @Inject constructor(
                         if (!navigationStarted) return
                         // Sanity check: a cross-host interstitial (e.g. an age gate on a
                         // different domain) is not our page. Same-host redirects still pass.
-                        val finishHost = pageUrl?.let { runCatching { it.toUri().host }.getOrNull() }
+                        val finishHost =
+                            pageUrl?.let { runCatching { it.toUri().host }.getOrNull() }
                         if (expectedHost != null && finishHost != null && finishHost != expectedHost) return
                         webView.webViewClient = android.webkit.WebViewClient()
                         cont.resume(pageUrl ?: url) { _, _, _ -> }

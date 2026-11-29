@@ -3,6 +3,7 @@ package me.jbusdriver.modern.data.localvideo
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import androidx.core.net.toUri
 
 private val Context.localVideoDataStore by preferencesDataStore("local_video")
 
@@ -37,7 +37,8 @@ class LocalVideoFolderStore @Inject constructor(
     val lastScannedAt: Flow<Long?> = dataStore.data.map { it[KEY_LAST_SCAN] }
 
     /** 是否在收藏页显示未收藏的本地视频（持久化设置）。 */
-    val showUncollectedLocal: Flow<Boolean> = dataStore.data.map { it[KEY_SHOW_UNCOLLECTED] ?: false }
+    val showUncollectedLocal: Flow<Boolean> =
+        dataStore.data.map { it[KEY_SHOW_UNCOLLECTED] ?: false }
 
     /** 用户排除（不在收藏页未收藏分区展示）的本地视频 URI 集合。 */
     val excludedUris: Flow<Set<String>> = dataStore.data.map { it[KEY_EXCLUDED_URIS] ?: emptySet() }

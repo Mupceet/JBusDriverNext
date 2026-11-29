@@ -75,11 +75,15 @@ class MovieCodeTest {
     @Test
     fun `ignores lowercase prefixes and long digit runs`() {
         assertEquals(emptyList<String>(), findMovieCodeMatches("abp-123").map { it.value })
-        assertEquals(emptyList<String>(), findMovieCodeMatches("看看 SSIS12345678 這串").map { it.value })
+        assertEquals(
+            emptyList<String>(),
+            findMovieCodeMatches("看看 SSIS12345678 這串").map { it.value })
         assertEquals(emptyList<String>(), findMovieCodeMatches("iPhone-15").map { it.value })
         assertEquals(emptyList<String>(), findMovieCodeMatches("AV-1").map { it.value })
         assertEquals(emptyList<String>(), findMovieCodeMatches("T-28 退役").map { it.value })
-        assertEquals(emptyList<String>(), findMovieCodeMatches("沒有番號的普通句子").map { it.value })
+        assertEquals(
+            emptyList<String>(),
+            findMovieCodeMatches("沒有番號的普通句子").map { it.value })
     }
 
     // ---- normalizeMovieCode：规范化 ----

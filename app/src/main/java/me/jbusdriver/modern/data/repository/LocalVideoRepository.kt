@@ -218,7 +218,12 @@ internal fun preserveSnapshots(
         else {
             val snap = snapshotByCode[e.code]
             if (snap != null && snap.title != null) {
-                e.copy(title = snap.title, imageUrl = snap.imageUrl, date = snap.date, censorType = snap.censorType)
+                e.copy(
+                    title = snap.title,
+                    imageUrl = snap.imageUrl,
+                    date = snap.date,
+                    censorType = snap.censorType
+                )
             } else e
         }
     }

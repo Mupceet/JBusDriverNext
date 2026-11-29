@@ -64,32 +64,32 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImagePainter
 import me.jbusdriver.R
-import me.jbusdriver.modern.ui.components.AppAsyncImage
-import me.jbusdriver.modern.ui.components.AppPullToRefreshBox
 import me.jbusdriver.modern.core.copy
+import me.jbusdriver.modern.data.localvideo.launchLocalVideo
+import me.jbusdriver.modern.domain.model.LocalVideo
+import me.jbusdriver.modern.domain.model.movieCodeFromUrl
 import me.jbusdriver.modern.ui.ActressUiModel
 import me.jbusdriver.modern.ui.GenreUiModel
 import me.jbusdriver.modern.ui.HeaderUiModel
 import me.jbusdriver.modern.ui.MovieDetailUiModel
 import me.jbusdriver.modern.ui.MovieUiModel
+import me.jbusdriver.modern.ui.components.AppAsyncImage
+import me.jbusdriver.modern.ui.components.AppPullToRefreshBox
 import me.jbusdriver.modern.ui.components.CollectButton
 import me.jbusdriver.modern.ui.components.ErrorView
 import me.jbusdriver.modern.ui.components.ShareButton
 import me.jbusdriver.modern.ui.components.hazeSourceContent
 import me.jbusdriver.modern.ui.components.hazeTopBar
 import me.jbusdriver.modern.ui.components.rememberAppHazeState
-import me.jbusdriver.modern.data.localvideo.launchLocalVideo
-import me.jbusdriver.modern.domain.model.LocalVideo
-import me.jbusdriver.modern.domain.model.movieCodeFromUrl
 import me.jbusdriver.modern.ui.localvideo.LocalVideoSheet
 import me.jbusdriver.modern.ui.localvideo.LocalVideoSheetMode
 import kotlin.math.abs
@@ -169,7 +169,8 @@ fun MovieDetailScreen(
                 ),
                 modifier = Modifier.hazeTopBar(hazeState),
                 title = {
-                    val translatedTitle = (uiState.titleTranslation as? TitleTranslationState.Translated)?.text
+                    val translatedTitle =
+                        (uiState.titleTranslation as? TitleTranslationState.Translated)?.text
                     Text(
                         translatedTitle ?: detail?.title ?: stringResource(R.string.loading),
                         maxLines = 1,
@@ -207,7 +208,9 @@ fun MovieDetailScreen(
                                         contentDescription = stringResource(R.string.local_video_delete_menu)
                                     )
                                 }
-                                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                                DropdownMenu(
+                                    expanded = menuExpanded,
+                                    onDismissRequest = { menuExpanded = false }) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.local_video_delete_menu)) },
                                         onClick = {
@@ -301,8 +304,13 @@ fun MovieDetailScreen(
             onDismissRequest = { pendingDeleteIds = emptyList() },
             title = { Text(stringResource(R.string.local_video_delete_confirm_title)) },
             text = {
-                Text(context.resources.getQuantityString(
-                    R.plurals.local_video_delete_confirm_message, pendingDeleteIds.size, pendingDeleteIds.size))
+                Text(
+                    context.resources.getQuantityString(
+                        R.plurals.local_video_delete_confirm_message,
+                        pendingDeleteIds.size,
+                        pendingDeleteIds.size
+                    )
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -423,7 +431,10 @@ internal fun DetailContent(
                         modifier = Modifier
                             .align(Alignment.Center)
                             .clickable {
-                                if (localVideos.size == 1) launchLocalVideo(context, localVideos.first())
+                                if (localVideos.size == 1) launchLocalVideo(
+                                    context,
+                                    localVideos.first()
+                                )
                                 else showVideoPicker = true
                             }
                     ) {
@@ -431,7 +442,9 @@ internal fun DetailContent(
                             painter = painterResource(R.drawable.play_arrow_24px),
                             contentDescription = stringResource(R.string.play_local_video),
                             tint = Color.White,
-                            modifier = Modifier.size(56.dp).padding(16.dp),
+                            modifier = Modifier
+                                .size(56.dp)
+                                .padding(16.dp),
                         )
                     }
                 }
@@ -472,7 +485,12 @@ internal fun DetailContent(
                 append(displayTitle)
                 if (showBadge) {
                     append(" ")
-                    withStyle(SpanStyle(color = badgeColor, fontSize = 14.sp)) { append(badgeLabel) }
+                    withStyle(
+                        SpanStyle(
+                            color = badgeColor,
+                            fontSize = 14.sp
+                        )
+                    ) { append(badgeLabel) }
                 }
             }
             Text(
@@ -486,7 +504,8 @@ internal fun DetailContent(
                         detectTapGestures(
                             onLongPress = {
                                 context.copy(displayTitle)
-                                Toast.makeText(context, copiedTitleMessage, Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, copiedTitleMessage, Toast.LENGTH_SHORT)
+                                    .show()
                             },
                             onTap = { position ->
                                 if (!badgeClickable) return@detectTapGestures

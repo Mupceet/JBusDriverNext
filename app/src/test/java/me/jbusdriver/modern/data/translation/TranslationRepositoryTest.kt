@@ -12,10 +12,15 @@ import org.junit.Test
 
 class TranslationRepositoryTest {
 
-    private class FakeEngine(var result: Result<String> = Result.success("譯文")) : TranslatorEngine {
+    private class FakeEngine(var result: Result<String> = Result.success("譯文")) :
+        TranslatorEngine {
         var calls = 0
         var lastTarget: String? = null
-        override suspend fun translate(text: String, sourceLang: String, targetLang: String): Result<String> {
+        override suspend fun translate(
+            text: String,
+            sourceLang: String,
+            targetLang: String
+        ): Result<String> {
             calls++
             lastTarget = targetLang
             return result
@@ -31,16 +36,29 @@ class TranslationRepositoryTest {
         val memory = mutableMapOf<String, String>()
         val disk = mutableMapOf<String, String>()
         override fun readMemory(key: String): String? = memory[key]
-        override fun writeMemory(key: String, value: String) { memory[key] = value }
+        override fun writeMemory(key: String, value: String) {
+            memory[key] = value
+        }
+
         override suspend fun readDisk(key: String): String? = disk[key]
-        override suspend fun writeDisk(key: String, value: String) { disk[key] = value }
+        override suspend fun writeDisk(key: String, value: String) {
+            disk[key] = value
+        }
     }
 
     private fun repo(
         cache: FakeCacheStore = FakeCacheStore(),
         engine: FakeEngine = FakeEngine(),
-        settings: FakeSettings = FakeSettings(TranslatorConfig(TranslationProvider.GOOGLE, "zh-TW")),
-    ) = DefaultTranslationRepository(cache, settings, TranslatorEngineFactory { _ -> engine }) to settings
+        settings: FakeSettings = FakeSettings(
+            TranslatorConfig(
+                TranslationProvider.GOOGLE,
+                "zh-TW"
+            )
+        ),
+    ) = DefaultTranslationRepository(
+        cache,
+        settings,
+        TranslatorEngineFactory { _ -> engine }) to settings
 
     @Test
     fun translate_successWritesMemoryAndDiskCache() = runTest {
@@ -108,7 +126,8 @@ class TranslationRepositoryTest {
     fun translate_libreWithoutUrlUsesConfiguredDefaultAndCallsEngine() = runTest {
         val engine = FakeEngine()
         val (repository, settings) = repo(engine = engine)
-        settings.config = TranslatorConfig(TranslationProvider.LIBRE, "zh-TW") // baseUrl 留空 → 设置层回退默认
+        settings.config =
+            TranslatorConfig(TranslationProvider.LIBRE, "zh-TW") // baseUrl 留空 → 设置层回退默认
         assertEquals("譯文", repository.translate("テスト").getOrThrow())
         assertEquals(1, engine.calls)
     }

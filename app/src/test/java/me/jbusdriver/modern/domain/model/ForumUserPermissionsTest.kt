@@ -33,7 +33,16 @@ class ForumUserPermissionsTest {
 
     @Test
     fun `probationary and above groups have all write permissions`() {
-        listOf("實習司機", "新手上路", "普通司機", "老司機", "飆車黨", "車神", "管理員", "超級版主").forEach { group ->
+        listOf(
+            "實習司機",
+            "新手上路",
+            "普通司機",
+            "老司機",
+            "飆車黨",
+            "車神",
+            "管理員",
+            "超級版主"
+        ).forEach { group ->
             val p = ForumUserPermissions.forGroupName(group)
             assertTrue("$group should reply", p.canReply)
             assertTrue("$group should post", p.canPostThread)

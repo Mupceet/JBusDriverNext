@@ -64,7 +64,7 @@ interface IAttr : Serializable
  */
 @Immutable
 data class Header(val name: String, val value: String, override val link: String) : ILink
-    /** 所属收藏分类 ID，默认关联 [LinkCategory] */
+/** 所属收藏分类 ID，默认关联 [LinkCategory] */
 
 /**
  * 类别标签，表示影片所属的一个分类（如 "高清"、"某系列" 等）。
@@ -80,7 +80,7 @@ data class Header(val name: String, val value: String, override val link: String
  */
 @Immutable
 data class Genre(val name: String, override val link: String) : ILink
-    /** 所属收藏分类 ID，默认关联 [LinkCategory] */
+/** 所属收藏分类 ID，默认关联 [LinkCategory] */
 
 /**
  * 女优信息，表示影片详情页中的一个出演女优。

@@ -225,7 +225,12 @@ class UserSpaceViewModel @AssistedInject constructor(
                     }
 
                     is CachedLoadEvent.Fresh -> {
-                        _uiState.update { it.copy(profile = event.entry.value, profileLoading = false) }
+                        _uiState.update {
+                            it.copy(
+                                profile = event.entry.value,
+                                profileLoading = false
+                            )
+                        }
                         if (forceRefresh) finishRefresh(succeeded = true)
                     }
 
@@ -288,11 +293,19 @@ class UserSpaceViewModel @AssistedInject constructor(
                     }
 
                     is CachedLoadEvent.Failure -> {
-                        KLog.e("[UserSpace] load threads failed (type=$type force=$forceRefresh)", TAG)
+                        KLog.e(
+                            "[UserSpace] load threads failed (type=$type force=$forceRefresh)",
+                            TAG
+                        )
                         if (forceRefresh) {
                             finishRefresh(succeeded = false)
                         } else {
-                            updateThreads(type) { it.copy(isLoading = false, error = it.items.isEmpty()) }
+                            updateThreads(type) {
+                                it.copy(
+                                    isLoading = false,
+                                    error = it.items.isEmpty()
+                                )
+                            }
                         }
                     }
                 }
@@ -357,7 +370,12 @@ class UserSpaceViewModel @AssistedInject constructor(
                         if (forceRefresh) {
                             finishRefresh(succeeded = false)
                         } else {
-                            updateFavorites { it.copy(isLoading = false, error = it.items.isEmpty()) }
+                            updateFavorites {
+                                it.copy(
+                                    isLoading = false,
+                                    error = it.items.isEmpty()
+                                )
+                            }
                         }
                     }
                 }

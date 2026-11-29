@@ -21,8 +21,8 @@ import me.jbusdriver.modern.data.settings.ForumSettingsReader
 import me.jbusdriver.modern.domain.model.ForumBanner
 import me.jbusdriver.modern.domain.model.ForumBoardGroup
 import me.jbusdriver.modern.domain.model.ForumHomeData
-import me.jbusdriver.modern.domain.model.ForumLoginState
 import me.jbusdriver.modern.domain.model.ForumHomeSummary
+import me.jbusdriver.modern.domain.model.ForumLoginState
 import me.jbusdriver.modern.ui.UserMessage
 import javax.inject.Inject
 

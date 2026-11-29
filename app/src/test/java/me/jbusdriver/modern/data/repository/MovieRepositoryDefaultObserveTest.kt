@@ -44,7 +44,8 @@ class MovieRepositoryDefaultObserveTest {
             url: String, page: Int, showAll: Boolean, forceRefresh: Boolean
         ) = loadPage()
 
-        override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? = null
+        override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            null
     }
 
     private fun result() = MoviePageResult(

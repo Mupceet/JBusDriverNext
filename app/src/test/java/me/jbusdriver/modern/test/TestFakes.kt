@@ -1,9 +1,9 @@
 package me.jbusdriver.modern.test
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.data.repository.CollectRepository
 import me.jbusdriver.modern.data.settings.CollectionUiPrefs
-import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.Movie
 
@@ -14,7 +14,9 @@ open class StubCollectRepository : CollectRepository {
     override suspend fun isMovieCollected(movie: Movie): Boolean = false
     override suspend fun toggleMovieCollect(movie: Movie, categoryId: Int?): Boolean = true
     override suspend fun isActressCollected(actress: ActressInfo): Boolean = false
-    override suspend fun toggleActressCollect(actress: ActressInfo, categoryId: Int?): Boolean = true
+    override suspend fun toggleActressCollect(actress: ActressInfo, categoryId: Int?): Boolean =
+        true
+
     override suspend fun getCollectedMovies(): List<Movie> = emptyList()
     override suspend fun getCollectedActresses(): List<ActressInfo> = emptyList()
     override suspend fun getCollectedLinkItems(dbType: Int): List<LinkItem> = emptyList()

@@ -10,15 +10,27 @@ import org.junit.Test
 class LocalVideoRepositoryLogicTest {
 
     private fun e(id: Int, code: String, title: String? = null, image: String? = null) =
-        LocalVideoEntity(id = id, code = code, name = "$code.mp4", uri = "u$id", mime = "video/mp4", size = 1L, scannedAt = 0L, title = title, imageUrl = image)
+        LocalVideoEntity(
+            id = id,
+            code = code,
+            name = "$code.mp4",
+            uri = "u$id",
+            mime = "video/mp4",
+            size = 1L,
+            scannedAt = 0L,
+            title = title,
+            imageUrl = image
+        )
 
     @Test
     fun groupLocalVideoEntities_groupsByCode_picksFirstNonNullRepresentative() {
-        val groups = groupLocalVideoEntities(listOf(
-            e(1, "ABC", title = "T", image = "img"),
-            e(2, "ABC"),
-            e(3, "DEF"),
-        ))
+        val groups = groupLocalVideoEntities(
+            listOf(
+                e(1, "ABC", title = "T", image = "img"),
+                e(2, "ABC"),
+                e(3, "DEF"),
+            )
+        )
         assertEquals(2, groups.size)
         val abc = groups.first { it.code == "ABC" }
         assertEquals("T", abc.title)
@@ -28,11 +40,13 @@ class LocalVideoRepositoryLogicTest {
 
     @Test
     fun groupLocalVideoEntities_unclassifiedFilesBecomeIndividualGroups() {
-        val groups = groupLocalVideoEntities(listOf(
-            e(1, ""),
-            e(2, ""),
-            e(3, "ABC"),
-        ))
+        val groups = groupLocalVideoEntities(
+            listOf(
+                e(1, ""),
+                e(2, ""),
+                e(3, "ABC"),
+            )
+        )
         assertEquals(3, groups.size)
         val unclassified = groups.filter { it.code == "" }
         assertEquals(2, unclassified.size)
@@ -42,7 +56,8 @@ class LocalVideoRepositoryLogicTest {
     @Test
     fun planDeletion_successAndNotFoundRemoved_failedKept() {
         val entities = listOf(e(1, "A"), e(2, "B"), e(3, "C"))
-        val results = listOf(DeleteFileResult.SUCCESS, DeleteFileResult.FAILED, DeleteFileResult.NOT_FOUND)
+        val results =
+            listOf(DeleteFileResult.SUCCESS, DeleteFileResult.FAILED, DeleteFileResult.NOT_FOUND)
         val plan = planDeletion(entities, results)
         assertEquals(listOf(1, 3), plan.removedIds)
         assertEquals(1, plan.failed)
@@ -61,8 +76,24 @@ class LocalVideoRepositoryLogicTest {
             e(1, "ABC", title = "T", image = "img").copy(date = "2024-01-01"),
         )
         val scanned = listOf(
-            LocalVideoEntity(id = 0, code = "ABC", name = "a.mp4", uri = "u1", mime = null, size = 1, scannedAt = 10),
-            LocalVideoEntity(id = 0, code = "DEF", name = "d.mp4", uri = "u2", mime = null, size = 1, scannedAt = 10),
+            LocalVideoEntity(
+                id = 0,
+                code = "ABC",
+                name = "a.mp4",
+                uri = "u1",
+                mime = null,
+                size = 1,
+                scannedAt = 10
+            ),
+            LocalVideoEntity(
+                id = 0,
+                code = "DEF",
+                name = "d.mp4",
+                uri = "u2",
+                mime = null,
+                size = 1,
+                scannedAt = 10
+            ),
         )
         val result = preserveSnapshots(scanned, existing)
         assertEquals(2, result.size)
@@ -86,7 +117,15 @@ class LocalVideoRepositoryLogicTest {
             e(1, "").copy(title = "SHOULD-NOT-CARRY"),
         )
         val scanned = listOf(
-            LocalVideoEntity(id = 0, code = "", name = "clip.mp4", uri = "u1", mime = null, size = 1, scannedAt = 10),
+            LocalVideoEntity(
+                id = 0,
+                code = "",
+                name = "clip.mp4",
+                uri = "u1",
+                mime = null,
+                size = 1,
+                scannedAt = 10
+            ),
         )
         val result = preserveSnapshots(scanned, existing)
         assertNull(result.single().title)

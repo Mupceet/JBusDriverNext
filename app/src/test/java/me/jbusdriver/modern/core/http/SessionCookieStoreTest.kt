@@ -40,7 +40,10 @@ class SessionCookieStoreTest {
             isPersistedSessionValid(
                 mapOf(
                     "age" to SessionCookieStore.PersistedCookie("confirmed", expiresAt = 0L),
-                    "4fJN_2132_saltkey" to SessionCookieStore.PersistedCookie("salt", expiresAt = 999L)
+                    "4fJN_2132_saltkey" to SessionCookieStore.PersistedCookie(
+                        "salt",
+                        expiresAt = 999L
+                    )
                 ),
                 nowSeconds = 1_000L
             )

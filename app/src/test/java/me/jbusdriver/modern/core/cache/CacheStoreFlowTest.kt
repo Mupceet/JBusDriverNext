@@ -119,7 +119,8 @@ class CacheStoreFlowTest {
     fun readCached_diskFalseIgnoresDiskLayer() = runTest {
         val store = FakeCacheStore()
         store.writeDisk("k", GSON.toJson(CacheEnvelope(1_000L, GSON.toJson(Sample("d")))))
-        val entry = store.readCached<Sample>("k", ttlMillis = 10_000L, disk = false, nowMillis = { 1_500L })
+        val entry =
+            store.readCached<Sample>("k", ttlMillis = 10_000L, disk = false, nowMillis = { 1_500L })
         assertNull(entry)
     }
 
@@ -272,7 +273,14 @@ class CacheStoreFlowTest {
     @Test
     fun firstCachedOrFresh_returnsNonExpiredCachedValue() = runTest {
         val events = flowOf<CachedLoadEvent<Sample>>(
-            CachedLoadEvent.Cached(CacheEntry(Sample("c"), 1_000L, CacheSource.Memory, isExpired = false))
+            CachedLoadEvent.Cached(
+                CacheEntry(
+                    Sample("c"),
+                    1_000L,
+                    CacheSource.Memory,
+                    isExpired = false
+                )
+            )
         )
         assertEquals(Sample("c"), events.firstCachedOrFresh())
     }
@@ -280,7 +288,14 @@ class CacheStoreFlowTest {
     @Test
     fun firstCachedOrFresh_returnsFreshValueWhenNoCached() = runTest {
         val events = flowOf<CachedLoadEvent<Sample>>(
-            CachedLoadEvent.Fresh(CacheEntry(Sample("f"), 1_000L, CacheSource.Network, isExpired = false))
+            CachedLoadEvent.Fresh(
+                CacheEntry(
+                    Sample("f"),
+                    1_000L,
+                    CacheSource.Network,
+                    isExpired = false
+                )
+            )
         )
         assertEquals(Sample("f"), events.firstCachedOrFresh())
     }
@@ -288,7 +303,16 @@ class CacheStoreFlowTest {
     @Test
     fun firstCachedOrFresh_returnsExpiredCachedValueOnFailure() = runTest {
         val events = flow<CachedLoadEvent<Sample>> {
-            emit(CachedLoadEvent.Cached(CacheEntry(Sample("old"), 0L, CacheSource.Memory, isExpired = true)))
+            emit(
+                CachedLoadEvent.Cached(
+                    CacheEntry(
+                        Sample("old"),
+                        0L,
+                        CacheSource.Memory,
+                        isExpired = true
+                    )
+                )
+            )
             emit(CachedLoadEvent.Failure(IOException("down"), hadCachedValue = true))
         }
         assertEquals(Sample("old"), events.firstCachedOrFresh())

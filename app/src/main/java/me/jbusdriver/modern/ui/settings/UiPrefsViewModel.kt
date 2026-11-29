@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import me.jbusdriver.modern.data.settings.MovieLoadMode
-import me.jbusdriver.modern.data.settings.MovieListStyle
 import me.jbusdriver.modern.data.settings.MovieListSettings
+import me.jbusdriver.modern.data.settings.MovieListStyle
+import me.jbusdriver.modern.data.settings.MovieLoadMode
 import javax.inject.Inject
 
 data class UiPrefsUiState(

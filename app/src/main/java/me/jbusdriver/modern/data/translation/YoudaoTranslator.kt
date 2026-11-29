@@ -13,7 +13,11 @@ class YoudaoTranslator(
     private val appKey: String,
     private val appSecret: String,
 ) : TranslatorEngine {
-    override suspend fun translate(text: String, sourceLang: String, targetLang: String): Result<String> =
+    override suspend fun translate(
+        text: String,
+        sourceLang: String,
+        targetLang: String
+    ): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
                 if (appKey.isBlank() || appSecret.isBlank()) {

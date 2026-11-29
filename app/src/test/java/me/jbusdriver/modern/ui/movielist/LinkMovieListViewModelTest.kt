@@ -1,8 +1,8 @@
 package me.jbusdriver.modern.ui.movielist
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -17,14 +17,13 @@ import me.jbusdriver.R
 import me.jbusdriver.modern.core.cache.CacheEntry
 import me.jbusdriver.modern.core.cache.CacheSource
 import me.jbusdriver.modern.core.cache.CachedLoadEvent
+import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.data.repository.CollectRepository
 import me.jbusdriver.modern.data.repository.LocalVideoRepository
 import me.jbusdriver.modern.data.repository.MovieRepository
-import me.jbusdriver.modern.data.db.entity.LinkItem
+import me.jbusdriver.modern.domain.model.ActressCategory
 import me.jbusdriver.modern.domain.model.ActressDetail
 import me.jbusdriver.modern.domain.model.ActressInfo
-import me.jbusdriver.modern.domain.model.ActressCategory
-import me.jbusdriver.modern.domain.model.UncensoredActressCategory
 import me.jbusdriver.modern.domain.model.DataSourceType
 import me.jbusdriver.modern.domain.model.DeleteResult
 import me.jbusdriver.modern.domain.model.GenreGroup
@@ -35,6 +34,7 @@ import me.jbusdriver.modern.domain.model.Movie
 import me.jbusdriver.modern.domain.model.MovieFilterInfo
 import me.jbusdriver.modern.domain.model.MoviePageResult
 import me.jbusdriver.modern.domain.model.PageInfo
+import me.jbusdriver.modern.domain.model.UncensoredActressCategory
 import me.jbusdriver.modern.ui.RouteLinkMovies
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -67,7 +67,14 @@ class LinkMovieListViewModelTest {
         override fun observeShowUncollectedLocal() = flowOf(false)
         override suspend fun setShowUncollectedLocal(value: Boolean) {}
         override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-        override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+        override suspend fun snapshotMetadata(
+            code: String,
+            title: String,
+            imageUrl: String,
+            date: String,
+            censorType: String?
+        ) {
+        }
     }
 
     private val stubCollectRepo = object : CollectRepository {
@@ -130,7 +137,8 @@ class LinkMovieListViewModelTest {
         val repository = fullFakeRepo { _, _ ->
             MoviePageResult(PageInfo(1, 2, listOf(1, 2)), testMovies)
         }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
 
         viewModel.setLink("http://example.com/actress/abc")
         advanceUntilIdle()
@@ -145,7 +153,8 @@ class LinkMovieListViewModelTest {
     @Test
     fun setLink_handlesError() = runTest(testDispatcher) {
         val repository = fullFakeRepo { _, _ -> throw RuntimeException("Network error") }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
 
         viewModel.setLink("http://example.com/actress/abc")
         advanceUntilIdle()
@@ -161,7 +170,8 @@ class LinkMovieListViewModelTest {
             callCount++
             MoviePageResult(PageInfo(1, 2, listOf(1, 2)), testMovies)
         }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
 
         viewModel.setLink("http://example.com/actress/abc")
         advanceUntilIdle()
@@ -189,9 +199,23 @@ class LinkMovieListViewModelTest {
             ): Flow<CachedLoadEvent<MoviePageResult>> = flow {
                 calls += 1
                 if (calls == 1) {
-                    emit(CachedLoadEvent.Failure(RuntimeException("first load failed"), hadCachedValue = false))
+                    emit(
+                        CachedLoadEvent.Failure(
+                            RuntimeException("first load failed"),
+                            hadCachedValue = false
+                        )
+                    )
                 } else {
-                    emit(CachedLoadEvent.Fresh(CacheEntry(response.await(), 1L, CacheSource.Network, false)))
+                    emit(
+                        CachedLoadEvent.Fresh(
+                            CacheEntry(
+                                response.await(),
+                                1L,
+                                CacheSource.Network,
+                                false
+                            )
+                        )
+                    )
                 }
             }
 
@@ -202,7 +226,11 @@ class LinkMovieListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -215,10 +243,14 @@ class LinkMovieListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
         viewModel.setLink("http://example.com/star/abc")
         advanceUntilIdle()
         assertEquals(R.string.load_failed, viewModel.uiState.value.error)
@@ -274,7 +306,8 @@ class LinkMovieListViewModelTest {
                 forceRefresh: Boolean
             ): ActressDetail? = null
         }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
 
         viewModel.setLink("http://example.com/star/abc")
         advanceUntilIdle()
@@ -325,7 +358,11 @@ class LinkMovieListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -338,10 +375,14 @@ class LinkMovieListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
 
         // 先以默认筛选（showAll=false）加载链接，再变更默认值，验证 setDefaultShowAll
         // 会以新的默认值原地重载当前链接（同一链接、仅默认值变化的情况）。
@@ -388,11 +429,28 @@ class LinkMovieListViewModelTest {
                     forceRefresh -> oldRefresh.await()
                     showAll -> MoviePageResult(
                         PageInfo(1, 2, listOf(1, 2)),
-                        listOf(Movie("Show All", "http://img.jpg", "ALL-001", "2024-01-02", "http://all"))
+                        listOf(
+                            Movie(
+                                "Show All",
+                                "http://img.jpg",
+                                "ALL-001",
+                                "2024-01-02",
+                                "http://all"
+                            )
+                        )
                     )
+
                     else -> MoviePageResult(
                         PageInfo(1, 2, listOf(1, 2)),
-                        listOf(Movie("Initial", "http://img.jpg", "INI-001", "2024-01-01", "http://initial"))
+                        listOf(
+                            Movie(
+                                "Initial",
+                                "http://img.jpg",
+                                "INI-001",
+                                "2024-01-01",
+                                "http://initial"
+                            )
+                        )
                     )
                 }
             }
@@ -402,7 +460,8 @@ class LinkMovieListViewModelTest {
                 forceRefresh: Boolean
             ): ActressDetail? = null
         }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
 
         viewModel.setLink("http://example.com/star/abc")
         advanceUntilIdle()
@@ -419,7 +478,15 @@ class LinkMovieListViewModelTest {
         oldRefresh.complete(
             MoviePageResult(
                 PageInfo(1, 2, listOf(1, 2)),
-                listOf(Movie("Stale Refresh", "http://img.jpg", "OLD-001", "2024-01-03", "http://old"))
+                listOf(
+                    Movie(
+                        "Stale Refresh",
+                        "http://img.jpg",
+                        "OLD-001",
+                        "2024-01-03",
+                        "http://old"
+                    )
+                )
             )
         )
         advanceUntilIdle()
@@ -460,11 +527,28 @@ class LinkMovieListViewModelTest {
                     page == 2 -> oldLoadMore.await()
                     showAll -> MoviePageResult(
                         PageInfo(1, 2, listOf(1, 2)),
-                        listOf(Movie("Show All", "http://img.jpg", "ALL-001", "2024-01-02", "http://all"))
+                        listOf(
+                            Movie(
+                                "Show All",
+                                "http://img.jpg",
+                                "ALL-001",
+                                "2024-01-02",
+                                "http://all"
+                            )
+                        )
                     )
+
                     else -> MoviePageResult(
                         PageInfo(1, 2, listOf(1, 2)),
-                        listOf(Movie("Initial", "http://img.jpg", "INI-001", "2024-01-01", "http://initial"))
+                        listOf(
+                            Movie(
+                                "Initial",
+                                "http://img.jpg",
+                                "INI-001",
+                                "2024-01-01",
+                                "http://initial"
+                            )
+                        )
                     )
                 }
             }
@@ -474,7 +558,8 @@ class LinkMovieListViewModelTest {
                 forceRefresh: Boolean
             ): ActressDetail? = null
         }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
 
         viewModel.setLink("http://example.com/star/abc")
         advanceUntilIdle()
@@ -491,7 +576,15 @@ class LinkMovieListViewModelTest {
         oldLoadMore.complete(
             MoviePageResult(
                 PageInfo(2, 3, listOf(1, 2, 3)),
-                listOf(Movie("Stale Page 2", "http://img.jpg", "OLD-002", "2024-01-03", "http://old2"))
+                listOf(
+                    Movie(
+                        "Stale Page 2",
+                        "http://img.jpg",
+                        "OLD-002",
+                        "2024-01-03",
+                        "http://old2"
+                    )
+                )
             )
         )
         advanceUntilIdle()
@@ -532,12 +625,30 @@ class LinkMovieListViewModelTest {
                 return when {
                     showAll -> MoviePageResult(
                         PageInfo(1, 2, listOf(1, 2)),
-                        listOf(Movie("Show All", "http://img.jpg", "ALL-001", "2024-01-02", "http://all"))
+                        listOf(
+                            Movie(
+                                "Show All",
+                                "http://img.jpg",
+                                "ALL-001",
+                                "2024-01-02",
+                                "http://all"
+                            )
+                        )
                     )
+
                     defaultLoadCount++ == 0 -> MoviePageResult(
                         PageInfo(1, 2, listOf(1, 2)),
-                        listOf(Movie("Initial", "http://img.jpg", "INI-001", "2024-01-01", "http://initial"))
+                        listOf(
+                            Movie(
+                                "Initial",
+                                "http://img.jpg",
+                                "INI-001",
+                                "2024-01-01",
+                                "http://initial"
+                            )
+                        )
                     )
+
                     else -> oldRevalidate.await()
                 }
             }
@@ -547,7 +658,8 @@ class LinkMovieListViewModelTest {
                 forceRefresh: Boolean
             ): ActressDetail? = null
         }
-        val viewModel = LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
+        val viewModel =
+            LinkMovieListViewModel(repository, stubCollectRepo, stubLocalVideoRepo, testNavKey)
 
         viewModel.setLink("http://example.com/star/abc")
         advanceUntilIdle()
@@ -564,7 +676,15 @@ class LinkMovieListViewModelTest {
         oldRevalidate.complete(
             MoviePageResult(
                 PageInfo(1, 2, listOf(1, 2)),
-                listOf(Movie("Stale Revalidate", "http://img.jpg", "OLD-003", "2024-01-03", "http://old3"))
+                listOf(
+                    Movie(
+                        "Stale Revalidate",
+                        "http://img.jpg",
+                        "OLD-003",
+                        "2024-01-03",
+                        "http://old3"
+                    )
+                )
             )
         )
         advanceUntilIdle()
@@ -659,6 +779,7 @@ private class RecordingCollectRepository : CollectRepository {
         lastActressCategoryId = categoryId
         return true
     }
+
     override suspend fun getCollectedMovies() = emptyList<Movie>()
     override suspend fun getCollectedActresses() = emptyList<ActressInfo>()
     override suspend fun getCollectedLinkItems(dbType: Int) = emptyList<LinkItem>()

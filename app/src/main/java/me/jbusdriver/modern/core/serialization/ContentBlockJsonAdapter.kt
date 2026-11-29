@@ -8,11 +8,11 @@ import com.google.gson.TypeAdapterFactory
 import com.google.gson.reflect.TypeToken
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonWriter
-import java.lang.reflect.Type
 import me.jbusdriver.modern.domain.model.ContentBlock
 import me.jbusdriver.modern.domain.model.RichList
 import me.jbusdriver.modern.domain.model.RichParagraph
 import me.jbusdriver.modern.domain.model.TextPart
+import java.lang.reflect.Type
 
 private val RICH_PARAGRAPHS_TYPE: Type = object : TypeToken<List<RichParagraph>>() {}.type
 private val RICH_LIST_TYPE: Type = object : TypeToken<RichList>() {}.type
@@ -83,6 +83,7 @@ class ContentBlockTypeAdapter(private val gson: Gson) : TypeAdapter<ContentBlock
                 content = json.string("content"),
                 quotedPid = json.int("quotedPid")
             )
+
             "restricted" -> ContentBlock.RestrictedNotice(json.string("message"))
             else -> null
         }

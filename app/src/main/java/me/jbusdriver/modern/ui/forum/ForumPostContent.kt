@@ -1,5 +1,7 @@
 package me.jbusdriver.modern.ui.forum
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -7,10 +9,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,8 +46,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
@@ -79,28 +81,23 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import coil.compose.AsyncImagePainter
 import coil.compose.SubcomposeAsyncImage
-import android.content.Intent
-import android.net.Uri
 import me.jbusdriver.R
 import me.jbusdriver.modern.core.copy
-import me.jbusdriver.modern.ui.components.AppAsyncImage
-import me.jbusdriver.modern.ui.components.dimColorFilter
-import me.jbusdriver.modern.ui.components.rememberSiteImageRequest
 import me.jbusdriver.modern.domain.model.ContentBlock
 import me.jbusdriver.modern.domain.model.ForumLinkKind
 import me.jbusdriver.modern.domain.model.ForumTextSize
 import me.jbusdriver.modern.domain.model.RichList
-import me.jbusdriver.modern.domain.model.RichListItem
 import me.jbusdriver.modern.domain.model.RichParagraph
 import me.jbusdriver.modern.domain.model.TextPart
 import me.jbusdriver.modern.domain.model.findBareLinkMatches
 import me.jbusdriver.modern.domain.model.findMovieCodeMatches
 import me.jbusdriver.modern.domain.model.movieCodeFromUrl
 import me.jbusdriver.modern.domain.model.normalizeMovieCode
-import me.jbusdriver.modern.domain.model.toExternalUrl
 import me.jbusdriver.modern.ui.browser.rememberWebOpener
+import me.jbusdriver.modern.ui.components.AppAsyncImage
 import me.jbusdriver.modern.ui.components.GifPlaceholder
-import kotlinx.coroutines.withTimeoutOrNull
+import me.jbusdriver.modern.ui.components.dimColorFilter
+import me.jbusdriver.modern.ui.components.rememberSiteImageRequest
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -206,7 +203,11 @@ internal fun ForumPostContent(
         blocks.forEach { block ->
             when (block) {
                 is ContentBlock.RichText -> block.paragraphs.forEach { paragraph ->
-                    StyledParagraph(paragraph, onMovieCodeClick = onMovieCodeClick, onLinkClick = onLinkClick)
+                    StyledParagraph(
+                        paragraph,
+                        onMovieCodeClick = onMovieCodeClick,
+                        onLinkClick = onLinkClick
+                    )
                 }
 
                 is ContentBlock.ListBlock -> RichListContent(
@@ -214,6 +215,7 @@ internal fun ForumPostContent(
                     onMovieCodeClick = onMovieCodeClick,
                     onLinkClick = onLinkClick
                 )
+
                 is ContentBlock.Image -> if (showImages) {
                     if (block.isGif && !autoLoadGifs && block.url !in loadedGifUrls) {
                         GifPlaceholder(
@@ -295,9 +297,10 @@ private fun StyledParagraph(
     val onSurface = MaterialTheme.colorScheme.onSurface
     val surface = MaterialTheme.colorScheme.surface
     val primary = MaterialTheme.colorScheme.primary
-    val renderData = remember(paragraph, onSurface, surface, primary, onMovieCodeClick, onLinkClick) {
-        paragraph.toRenderData(onSurface, surface, primary, onMovieCodeClick, onLinkClick)
-    }
+    val renderData =
+        remember(paragraph, onSurface, surface, primary, onMovieCodeClick, onLinkClick) {
+            paragraph.toRenderData(onSurface, surface, primary, onMovieCodeClick, onLinkClick)
+        }
     val inlineContent = remember(paragraph) {
         paragraph.toInlineContent()
     }
@@ -397,76 +400,84 @@ private fun StyledParagraph(
                     DropdownMenu(
                         expanded = linkMenuExpanded,
                         onDismissRequest = { linkMenuExpanded = false }
-                ) {
-                    when (range.kind) {
-                        ForumLinkKind.MOVIE_CODE -> {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.copy_movie_code)) },
-                                onClick = {
-                                    context.copy(range.value)
-                                    Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
-                                    linkMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.open_movie)) },
-                                onClick = {
-                                    currentOnMovieCodeClick?.invoke(range.value)
-                                    linkMenuExpanded = false
-                                }
-                            )
-                        }
-
-                        ForumLinkKind.URL -> {
-                            // 番号形式的 URL(如 https://…/NHDT-876):提供直达影片详情
-                            movieCodeFromUrl(range.value)?.takeIf { currentOnMovieCodeClick != null }?.let { code ->
+                    ) {
+                        when (range.kind) {
+                            ForumLinkKind.MOVIE_CODE -> {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.copy_movie_code)) },
+                                    onClick = {
+                                        context.copy(range.value)
+                                        Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT)
+                                            .show()
+                                        linkMenuExpanded = false
+                                    }
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.open_movie)) },
                                     onClick = {
-                                        currentOnMovieCodeClick?.invoke(code)
+                                        currentOnMovieCodeClick?.invoke(range.value)
                                         linkMenuExpanded = false
                                     }
                                 )
                             }
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.copy_text)) },
-                                onClick = {
-                                    context.copy(range.displayText)
-                                    Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
-                                    linkMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.copy_link)) },
-                                onClick = {
-                                    context.copy(range.value)
-                                    Toast.makeText(context, copiedLinkMessage, Toast.LENGTH_SHORT).show()
-                                    linkMenuExpanded = false
-                                }
-                            )
-                        }
 
-                        ForumLinkKind.MAGNET,
-                        ForumLinkKind.ED2K,
-                        ForumLinkKind.CLOUD -> {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.copy)) },
-                                onClick = {
-                                    context.copy(range.value)
-                                    Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
-                                    linkMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.open_external)) },
-                                onClick = {
-                                    openExternal(range.toExternalLinkUrl())
-                                    linkMenuExpanded = false
-                                }
-                            )
+                            ForumLinkKind.URL -> {
+                                // 番号形式的 URL(如 https://…/NHDT-876):提供直达影片详情
+                                movieCodeFromUrl(range.value)?.takeIf { currentOnMovieCodeClick != null }
+                                    ?.let { code ->
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.open_movie)) },
+                                            onClick = {
+                                                currentOnMovieCodeClick?.invoke(code)
+                                                linkMenuExpanded = false
+                                            }
+                                        )
+                                    }
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.copy_text)) },
+                                    onClick = {
+                                        context.copy(range.displayText)
+                                        Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT)
+                                            .show()
+                                        linkMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.copy_link)) },
+                                    onClick = {
+                                        context.copy(range.value)
+                                        Toast.makeText(
+                                            context,
+                                            copiedLinkMessage,
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                        linkMenuExpanded = false
+                                    }
+                                )
+                            }
+
+                            ForumLinkKind.MAGNET,
+                            ForumLinkKind.ED2K,
+                            ForumLinkKind.CLOUD -> {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.copy)) },
+                                    onClick = {
+                                        context.copy(range.value)
+                                        Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT)
+                                            .show()
+                                        linkMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.open_external)) },
+                                    onClick = {
+                                        openExternal(range.toExternalLinkUrl())
+                                        linkMenuExpanded = false
+                                    }
+                                )
+                            }
                         }
                     }
-                }
                 }
             }
         }
@@ -556,7 +567,9 @@ private fun RichParagraph.toRenderData(
     val text = buildAnnotatedString {
         parts.forEachIndexed { index, part ->
             if (part.inlineImageUrl.isNotEmpty()) {
-                appendInlineContent(part.inlineContentId(index), part.inlineImageAlt.ifBlank { " " })
+                appendInlineContent(
+                    part.inlineContentId(index),
+                    part.inlineImageAlt.ifBlank { " " })
             } else {
                 withStyle(part.toSpanStyle(onSurface, surface, primary)) {
                     if (part.isLink && part.linkUrl.isNotBlank()) {

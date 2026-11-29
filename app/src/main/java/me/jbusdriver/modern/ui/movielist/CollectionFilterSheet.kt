@@ -15,9 +15,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -49,11 +49,15 @@ fun CollectionFilterSheet(
     onFilterChange: (CollectionFilterState) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
 
     // 演員 tab 僅支持收藏時間排序；當前 sortOption 超出可用範圍時按 COLLECT_DESC 展示
     // （與 CollectionListViewModel 的 comparator 回退一致）。
-    val sortOptions = if (dbType == MovieDBType) SortOption.movieOptions else SortOption.actressOptions
+    val sortOptions =
+        if (dbType == MovieDBType) SortOption.movieOptions else SortOption.actressOptions
     val effectiveSort = filterState.sortOption.takeIf { it in sortOptions } ?: sortOptions.first()
 
     ModalBottomSheet(
@@ -94,7 +98,12 @@ fun CollectionFilterSheet(
                         label = { stringResource(it.labelRes) },
                         onSelect = { field ->
                             onFilterChange(
-                                filterState.copy(sortOption = SortOption.of(field, effectiveSort.direction))
+                                filterState.copy(
+                                    sortOption = SortOption.of(
+                                        field,
+                                        effectiveSort.direction
+                                    )
+                                )
                             )
                         }
                     )
@@ -104,7 +113,12 @@ fun CollectionFilterSheet(
                         label = { stringResource(it.labelRes) },
                         onSelect = { direction ->
                             onFilterChange(
-                                filterState.copy(sortOption = SortOption.of(effectiveSort.field, direction))
+                                filterState.copy(
+                                    sortOption = SortOption.of(
+                                        effectiveSort.field,
+                                        direction
+                                    )
+                                )
                             )
                         }
                     )
@@ -218,14 +232,24 @@ fun CollectionFilterSheet(
                             onClick = {
                                 onFilterChange(filterState.copy(localVideoFilter = LocalVideoFilter.DOWNLOADED))
                             },
-                            label = { Text(stringResource(R.string.local_video_downloaded), fontSize = 12.sp) }
+                            label = {
+                                Text(
+                                    stringResource(R.string.local_video_downloaded),
+                                    fontSize = 12.sp
+                                )
+                            }
                         )
                         FilterChip(
                             selected = filterState.localVideoFilter == LocalVideoFilter.NOT_DOWNLOADED,
                             onClick = {
                                 onFilterChange(filterState.copy(localVideoFilter = LocalVideoFilter.NOT_DOWNLOADED))
                             },
-                            label = { Text(stringResource(R.string.local_video_not_downloaded), fontSize = 12.sp) }
+                            label = {
+                                Text(
+                                    stringResource(R.string.local_video_not_downloaded),
+                                    fontSize = 12.sp
+                                )
+                            }
                         )
                     }
                 }

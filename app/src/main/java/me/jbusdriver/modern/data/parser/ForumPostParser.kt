@@ -50,6 +50,7 @@ private class PostContentParser(private val baseUrl: String) {
                     linkUrl = element.attr("href").wrapForumLink(baseUrl)
                 )
             )
+
             "font", "span" -> processChildren(
                 element,
                 style.copy(

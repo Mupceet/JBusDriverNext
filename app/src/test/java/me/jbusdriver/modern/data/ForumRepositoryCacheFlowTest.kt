@@ -1,17 +1,17 @@
 package me.jbusdriver.modern.data
 
-import me.jbusdriver.modern.data.repository.DefaultForumRepository
-import me.jbusdriver.modern.data.repository.ForumRepository
-import me.jbusdriver.modern.core.http.BrowserCookiePersister
-import me.jbusdriver.modern.core.http.BrowserSessionClient
-import me.jbusdriver.modern.data.settings.ForumFloorOrder
-import me.jbusdriver.modern.data.settings.ForumThreadOrder
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import me.jbusdriver.modern.core.cache.CacheStore
 import me.jbusdriver.modern.core.cache.CachedLoadEvent
 import me.jbusdriver.modern.core.cache.writeCached
+import me.jbusdriver.modern.core.http.BrowserCookiePersister
+import me.jbusdriver.modern.core.http.BrowserSessionClient
 import me.jbusdriver.modern.core.site.SiteConfig
+import me.jbusdriver.modern.data.repository.DefaultForumRepository
+import me.jbusdriver.modern.data.repository.ForumRepository
+import me.jbusdriver.modern.data.settings.ForumFloorOrder
+import me.jbusdriver.modern.data.settings.ForumThreadOrder
 import me.jbusdriver.modern.domain.model.PageInfo
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -242,7 +242,12 @@ class ForumRepositoryCacheFlowTest {
         val sessionClient = FakeSessionClient(threadListHtml())
         val repository = repository(FakeCacheStore(), sessionClient)
 
-        repository.observeThreads(fid = 5, page = 1, typeId = null, threadOrder = ForumThreadOrder.DATELINE).toList()
+        repository.observeThreads(
+            fid = 5,
+            page = 1,
+            typeId = null,
+            threadOrder = ForumThreadOrder.DATELINE
+        ).toList()
 
         assertTrue(sessionClient.urls.single().contains("orderby=dateline"))
         assertFalse(sessionClient.urls.single().contains("filter=author"))
@@ -275,20 +280,23 @@ class ForumRepositoryCacheFlowTest {
         val sessionClient = FakeSessionClient(threadDetailHtml())
         val repository = repository(FakeCacheStore(), sessionClient)
 
-        repository.observeThreadDetail(tid = 9, page = 1, floorOrder = ForumFloorOrder.REVERSE).toList()
+        repository.observeThreadDetail(tid = 9, page = 1, floorOrder = ForumFloorOrder.REVERSE)
+            .toList()
 
         assertTrue(sessionClient.urls.single().contains("ordertype=1"))
     }
 
     @Test
-    fun `observeThreadDetail builds url with asc ordertype for regular floor order`() = runBlocking {
-        val sessionClient = FakeSessionClient(threadDetailHtml())
-        val repository = repository(FakeCacheStore(), sessionClient)
+    fun `observeThreadDetail builds url with asc ordertype for regular floor order`() =
+        runBlocking {
+            val sessionClient = FakeSessionClient(threadDetailHtml())
+            val repository = repository(FakeCacheStore(), sessionClient)
 
-        repository.observeThreadDetail(tid = 9, page = 1, floorOrder = ForumFloorOrder.REGULAR).toList()
+            repository.observeThreadDetail(tid = 9, page = 1, floorOrder = ForumFloorOrder.REGULAR)
+                .toList()
 
-        assertTrue(sessionClient.urls.single().contains("ordertype=2"))
-    }
+            assertTrue(sessionClient.urls.single().contains("ordertype=2"))
+        }
 
     @Test
     fun `observeThreadDetail builds url with authorid when author filter active`() = runBlocking {
@@ -316,16 +324,17 @@ class ForumRepositoryCacheFlowTest {
     }
 
     @Test
-    fun `loadThreadDetail caches with detail v3 key to avoid legacy comment metadata`() = runBlocking {
-        val cacheStore = FakeCacheStore()
-        val sessionClient = FakeSessionClient(threadDetailHtml())
-        val repository = repository(cacheStore, sessionClient)
+    fun `loadThreadDetail caches with detail v3 key to avoid legacy comment metadata`() =
+        runBlocking {
+            val cacheStore = FakeCacheStore()
+            val sessionClient = FakeSessionClient(threadDetailHtml())
+            val repository = repository(cacheStore, sessionClient)
 
-        repository.loadThreadDetail(tid = 9, page = 1, floorOrder = ForumFloorOrder.REGULAR)
+            repository.loadThreadDetail(tid = 9, page = 1, floorOrder = ForumFloorOrder.REGULAR)
 
-        assertTrue(cacheStore.memory.keys.contains("forum:https://example.test:detail:v3:9:1:regular"))
-        assertFalse(cacheStore.memory.keys.contains("forum:https://example.test:detail:v2:9:1:regular"))
-    }
+            assertTrue(cacheStore.memory.keys.contains("forum:https://example.test:detail:v3:9:1:regular"))
+            assertFalse(cacheStore.memory.keys.contains("forum:https://example.test:detail:v2:9:1:regular"))
+        }
 
     @Test
     fun `loadFloorComments builds commentmore url and returns parsed comments`() = runBlocking {
@@ -459,15 +468,22 @@ class ForumRepositoryCacheFlowTest {
     }
 
     private object FakeForumFavoriteDao : me.jbusdriver.modern.data.db.dao.ForumFavoriteDao {
-        override suspend fun upsertAll(favorites: List<me.jbusdriver.modern.data.db.entity.ForumFavorite>) = Unit
+        override suspend fun upsertAll(favorites: List<me.jbusdriver.modern.data.db.entity.ForumFavorite>) =
+            Unit
+
         override suspend fun isFavorite(uid: Int, tid: Int): Boolean = false
         override suspend fun clearAll() = Unit
     }
 
     private object FakeAccountCache : me.jbusdriver.modern.data.settings.ForumAccountCache {
         override val cached =
-            kotlinx.coroutines.flow.flowOf<me.jbusdriver.modern.data.settings.ForumAccountCache.CachedAccount?>(null)
-        override suspend fun save(account: me.jbusdriver.modern.data.settings.ForumAccountCache.CachedAccount) = Unit
+            kotlinx.coroutines.flow.flowOf<me.jbusdriver.modern.data.settings.ForumAccountCache.CachedAccount?>(
+                null
+            )
+
+        override suspend fun save(account: me.jbusdriver.modern.data.settings.ForumAccountCache.CachedAccount) =
+            Unit
+
         override suspend fun clear() = Unit
     }
 

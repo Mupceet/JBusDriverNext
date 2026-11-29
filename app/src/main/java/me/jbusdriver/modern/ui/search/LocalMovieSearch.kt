@@ -21,5 +21,5 @@ internal fun MovieUiModel.matchesLocal(query: String): Boolean {
     val q = normalizeSearchText(query)
     if (q.isEmpty()) return false
     return normalizeSearchText(code).contains(q) ||
-        normalizeSearchText(title).contains(q)
+            normalizeSearchText(title).contains(q)
 }

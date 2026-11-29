@@ -1,7 +1,6 @@
 package me.jbusdriver.modern.ui.sitemanager
 
 import android.widget.Toast
-import me.jbusdriver.modern.core.copy
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -55,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.jbusdriver.R
+import me.jbusdriver.modern.core.copy
 import me.jbusdriver.modern.data.mirror.MirrorUrl
 import me.jbusdriver.modern.data.mirror.ScanPhase
 import me.jbusdriver.modern.ui.components.hazeSourceContent
@@ -77,8 +77,12 @@ fun SiteManagerScreen(
     val customEntries = uiState.entries.filter { it.group == SiteGroup.CUSTOM }
     val scannedEntries = uiState.entries.filter { it.group == SiteGroup.SCANNED }
     // 管理中删空后自动退出管理模式（完成恢复为管理）
-    LaunchedEffect(customEntries.isEmpty()) { if (customEntries.isEmpty()) customManageMode = false }
-    LaunchedEffect(scannedEntries.isEmpty()) { if (scannedEntries.isEmpty()) scannedManageMode = false }
+    LaunchedEffect(customEntries.isEmpty()) {
+        if (customEntries.isEmpty()) customManageMode = false
+    }
+    LaunchedEffect(scannedEntries.isEmpty()) {
+        if (scannedEntries.isEmpty()) scannedManageMode = false
+    }
 
     LaunchedEffect(Unit) {
         viewModel.messages.collect { message ->
@@ -240,9 +244,11 @@ fun SiteManagerScreen(
                     ScanPhase.DISCOVERING -> stringResource(
                         R.string.scanning, uiState.scannedCount, uiState.totalCount
                     )
+
                     ScanPhase.VERIFYING -> stringResource(
                         R.string.verifying, uiState.scannedCount, uiState.totalCount
                     )
+
                     else -> ""
                 }
                 if (phaseText.isNotEmpty()) {

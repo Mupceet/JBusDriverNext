@@ -1,6 +1,5 @@
 package me.jbusdriver.modern.ui.movielist
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -79,7 +78,8 @@ fun CollectionListScreen(
         dbType == MovieDBType -> {
             // 即便没有已收藏影片，只要开启了「显示未收藏本地视频」且有数据，也要渲染列表（含未收藏分区），
             // 否则 0 收藏时会进入空状态分支，未收藏本地视频永远不显示。
-            val uncollected = if (uiState.showUncollectedLocal) uiState.uncollectedVideos else emptyList()
+            val uncollected =
+                if (uiState.showUncollectedLocal) uiState.uncollectedVideos else emptyList()
             if (uiState.movies.isEmpty() && uncollected.isEmpty()) {
                 ScrollableCenteredState(modifier = modifier) {
                     Text(

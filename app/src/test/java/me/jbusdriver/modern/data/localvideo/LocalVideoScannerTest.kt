@@ -24,7 +24,15 @@ class LocalVideoScannerTest {
     @Test
     fun scan_firstLevelFolderNameUsedAsName() {
         val entities = scanVideoFiles(
-            listOf(ScannedFile("x.mp4", "u", "video/mp4", 1L, parentFolderNames = listOf("ABC-123"))),
+            listOf(
+                ScannedFile(
+                    "x.mp4",
+                    "u",
+                    "video/mp4",
+                    1L,
+                    parentFolderNames = listOf("ABC-123")
+                )
+            ),
             emptySet(), now,
         )
         val e = entities.single()
@@ -35,7 +43,15 @@ class LocalVideoScannerTest {
     @Test
     fun scan_outermostFirstLevelFolderWinsAsName() {
         val entities = scanVideoFiles(
-            listOf(ScannedFile("x.mp4", "u", null, 1L, parentFolderNames = listOf("DEF-456", "ABC-123"))),
+            listOf(
+                ScannedFile(
+                    "x.mp4",
+                    "u",
+                    null,
+                    1L,
+                    parentFolderNames = listOf("DEF-456", "ABC-123")
+                )
+            ),
             emptySet(), now,
         )
         assertEquals("ABC-123", entities.single().name)
@@ -80,7 +96,15 @@ class LocalVideoScannerTest {
     fun scan_favoriteMatchBeatsParserFallback() {
         // ABC-123 在收藏中，即使文件名带后缀也直接归属收藏番号
         val entities = scanVideoFiles(
-            listOf(ScannedFile("ABC-123 (1080p).mp4", "u", null, 1L, parentFolderNames = emptyList())),
+            listOf(
+                ScannedFile(
+                    "ABC-123 (1080p).mp4",
+                    "u",
+                    null,
+                    1L,
+                    parentFolderNames = emptyList()
+                )
+            ),
             collectedCodes = setOf("ABC-123"), now,
         )
         assertEquals("ABC-123", entities.single().code)

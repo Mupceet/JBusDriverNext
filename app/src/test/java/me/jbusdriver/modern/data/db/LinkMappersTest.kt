@@ -56,20 +56,28 @@ class LinkMappersTest {
 
     @Test
     fun `header and genre conversion use link category and restore links`() {
-        val headerItem = Header("製作商", "Studio", "https://example.test/studio/one").convertDBItem()
+        val headerItem =
+            Header("製作商", "Studio", "https://example.test/studio/one").convertDBItem()
         val genreItem = Genre("高清", "https://example.test/genre/hd").convertDBItem()
 
         assertEquals(HeaderDBType, headerItem.dbType)
         assertEquals(GenreDBType, genreItem.dbType)
         assertEquals(10, headerItem.categoryId)
         assertEquals(10, genreItem.categoryId)
-        assertEquals("https://mirror.test/studio/one", (headerItem.toILink("https://mirror.test") as Header).link)
-        assertEquals("https://mirror.test/genre/hd", (genreItem.toILink("https://mirror.test") as Genre).link)
+        assertEquals(
+            "https://mirror.test/studio/one",
+            (headerItem.toILink("https://mirror.test") as Header).link
+        )
+        assertEquals(
+            "https://mirror.test/genre/hd",
+            (genreItem.toILink("https://mirror.test") as Genre).link
+        )
     }
 
     @Test
     fun `search link unique key is query while page link uses path`() {
-        val searchItem = SearchLink(SearchType.CENSORED, "abc", "https://example.test").convertDBItem()
+        val searchItem =
+            SearchLink(SearchType.CENSORED, "abc", "https://example.test").convertDBItem()
         val pageItem = PageLink(3, "高清", "https://example.test/genre/hd/3").convertDBItem()
 
         assertEquals(SearchLinkDBType, searchItem.dbType)

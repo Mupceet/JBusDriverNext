@@ -21,8 +21,8 @@ import org.junit.Assert.fail
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
-import java.security.interfaces.ECPublicKey
 import java.security.SecureRandom
+import java.security.interfaces.ECPublicKey
 import java.util.zip.GZIPOutputStream
 import javax.crypto.Cipher
 import javax.crypto.KeyAgreement
@@ -104,7 +104,12 @@ class LtxCryptoTest {
         val clientRaw = base64UrlDecode(ltxPublicKeyRawBase64Url(client))!!
         val agreement = KeyAgreement.getInstance("ECDH")
         agreement.init(server.private)
-        agreement.doPhase(importLtxServerPublicKey(clientRaw, (server.public as ECPublicKey).params), true)
+        agreement.doPhase(
+            importLtxServerPublicKey(
+                clientRaw,
+                (server.public as ECPublicKey).params
+            ), true
+        )
         val secret = agreement.generateSecret()
         val shared = ByteArray(32)
         System.arraycopy(secret, 0, shared, 32 - secret.size, secret.size)
@@ -167,7 +172,16 @@ class LtxCryptoTest {
         val iv = ByteArray(12).also(SecureRandom()::nextBytes)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, session.aesKey, GCMParameterSpec(128, iv))
-        cipher.updateAAD(ltxResponseAad(session.sid, rid, method, pathAndSearch, httpStatus, encoding))
+        cipher.updateAAD(
+            ltxResponseAad(
+                session.sid,
+                rid,
+                method,
+                pathAndSearch,
+                httpStatus,
+                encoding
+            )
+        )
         val ct = cipher.doFinal(payload) // 明文||tag，与 WebCrypto 布局一致
         return LtxEncryptedEnvelopeDto(
             v = 1,
@@ -195,7 +209,8 @@ class LtxCryptoTest {
             .toByteArray(StandardCharsets.UTF_8)
 
         // identity
-        val identityEnvelope = encryptEnvelope(session, plaintext, rid, "GET", path, 200, "identity")
+        val identityEnvelope =
+            encryptEnvelope(session, plaintext, rid, "GET", path, 200, "identity")
         assertEquals(
             plaintext.toString(StandardCharsets.UTF_8),
             decryptLtxEnvelope(identityEnvelope, session, "GET", path, 200),
@@ -213,7 +228,8 @@ class LtxCryptoTest {
         val (client, dto, _) = handshake()
         val session = establishLtxSession(client, dto)
         val plaintext = "payload".toByteArray(StandardCharsets.UTF_8)
-        val envelope = encryptEnvelope(session, plaintext, "rid-1", "GET", "/api/items", 200, "identity")
+        val envelope =
+            encryptEnvelope(session, plaintext, "rid-1", "GET", "/api/items", 200, "identity")
         try {
             // path/status/method 任一不符 → AAD 不同 → GCM 校验失败
             decryptLtxEnvelope(envelope, session, "GET", "/api/items/query", 200)

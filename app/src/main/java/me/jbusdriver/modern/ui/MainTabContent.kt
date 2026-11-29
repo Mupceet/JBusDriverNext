@@ -18,8 +18,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -109,7 +109,8 @@ internal fun MovieTabContent(
         if (genreState.genreCategories.isNotEmpty()) genreViewModel.revalidate()
         onPauseOrDispose { }
     }
-    val genreNeedsLoad = tabState.selectedGenreLinks.isNotEmpty() && genreState.genreCategories.isEmpty()
+    val genreNeedsLoad =
+        tabState.selectedGenreLinks.isNotEmpty() && genreState.genreCategories.isEmpty()
     LaunchedEffect(genreNeedsLoad, desiredGenreType) {
         if (genreNeedsLoad) genreViewModel.setDataSourceType(desiredGenreType)
     }
@@ -129,7 +130,10 @@ internal fun MovieTabContent(
         val selectedGenres = allGenres.filter { it.link in tabState.selectedGenreLinks }.toSet()
 
         ModalBottomSheet(
-            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
+            sheetState = rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+            ),
             onDismissRequest = { showCategorySheet = false }
         ) {
             if (genreState.isLoading) {
@@ -147,7 +151,8 @@ internal fun MovieTabContent(
                     categories = genreState.genreCategories,
                     selectedGenres = selectedGenres,
                     onSelectionChange = { newSelection ->
-                        movieTabViewModel.onGenreSelectionChanged(newSelection.map { it.link }.toSet())
+                        movieTabViewModel.onGenreSelectionChanged(newSelection.map { it.link }
+                            .toSet())
                     },
                 )
             }
@@ -243,7 +248,12 @@ internal fun MovieTabContent(
         if (page == 2) {
             LtxListScreen(
                 onMovieClick = remember {
-                    { movie: MovieUiModel, censor: String? -> onMovieClickState.value(movie, censor) }
+                    { movie: MovieUiModel, censor: String? ->
+                        onMovieClickState.value(
+                            movie,
+                            censor
+                        )
+                    }
                 },
                 onOpenLtxVerification = onOpenLtxVerification,
                 viewModel = ltxVm,

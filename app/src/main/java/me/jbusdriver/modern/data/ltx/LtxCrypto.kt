@@ -106,7 +106,12 @@ internal fun base64UrlDecode(text: String): ByteArray? {
 
 // region HKDF（RFC 5869）
 
-internal fun hkdfSha256(ikm: ByteArray, salt: ByteArray, info: ByteArray, outputLength: Int): ByteArray {
+internal fun hkdfSha256(
+    ikm: ByteArray,
+    salt: ByteArray,
+    info: ByteArray,
+    outputLength: Int
+): ByteArray {
     require(outputLength > 0) { "outputLength must be positive" }
     val mac = Mac.getInstance("HmacSHA256")
     // extract：空 salt 按 RFC 以 32 字节零填充
@@ -130,7 +135,8 @@ internal fun hkdfSha256(ikm: ByteArray, salt: ByteArray, info: ByteArray, output
 }
 
 /** HKDF info：`ltx-api-response-v1:<sid>`（与站点 SPA 的 ws() 一致）。 */
-internal fun ltxHkdfInfo(sid: String): ByteArray = "$LTX_AAD_PREFIX:$sid".toByteArray(StandardCharsets.UTF_8)
+internal fun ltxHkdfInfo(sid: String): ByteArray =
+    "$LTX_AAD_PREFIX:$sid".toByteArray(StandardCharsets.UTF_8)
 
 // endregion
 
@@ -189,7 +195,12 @@ internal fun establishLtxSession(
         ?: error("bad salt encoding")
     val agreement = KeyAgreement.getInstance("ECDH")
     agreement.init(clientKeyPair.private)
-    agreement.doPhase(importLtxServerPublicKey(serverPubRaw, (clientKeyPair.public as ECPublicKey).params), true)
+    agreement.doPhase(
+        importLtxServerPublicKey(
+            serverPubRaw,
+            (clientKeyPair.public as ECPublicKey).params
+        ), true
+    )
     val secret = agreement.generateSecret()
     val shared = ByteArray(HASH_LEN)
     System.arraycopy(secret, 0, shared, HASH_LEN - secret.size, secret.size)
@@ -268,7 +279,16 @@ internal fun decryptLtxEnvelope(
     require(encoding == "identity" || encoding == "gzip") { "unknown envelope encoding $encoding" }
     val cipher = Cipher.getInstance("AES/GCM/NoPadding")
     cipher.init(Cipher.DECRYPT_MODE, session.aesKey, GCMParameterSpec(128, iv))
-    cipher.updateAAD(ltxResponseAad(session.sid, envelope.rid.orEmpty(), method, pathAndSearch, httpStatus, encoding))
+    cipher.updateAAD(
+        ltxResponseAad(
+            session.sid,
+            envelope.rid.orEmpty(),
+            method,
+            pathAndSearch,
+            httpStatus,
+            encoding
+        )
+    )
     // WebCrypto 密文 = 明文 || 16 字节 tag，与 JCE GCM doFinal 期望布局一致
     val plain = cipher.doFinal(cipherText)
     val bytes = if (encoding == "gzip") gunzip(plain) else plain

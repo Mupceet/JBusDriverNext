@@ -80,7 +80,10 @@ class ForumThreadListStateReducerTest {
         val state = ForumThreadListUiState(isLoading = true)
 
         val result = state.applyFirstPageFailure(
-            event = CachedLoadEvent.Failure(IllegalStateException("offline"), hadCachedValue = false),
+            event = CachedLoadEvent.Failure(
+                IllegalStateException("offline"),
+                hadCachedValue = false
+            ),
             hasContent = false
         )
 

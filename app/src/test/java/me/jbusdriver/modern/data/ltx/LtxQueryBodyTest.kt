@@ -22,9 +22,10 @@ class LtxQueryBodyTest {
         )
         // 基础筛选字段始终在场（显式 null 与 SPA 一致）；wantCodes/hideCodes 绝不出现
         // （显式 null 会被服务端 400 invalidQuery 拒绝）；snapshot/metadata 按需在场
-        val expected = "{\"q\":\"\",\"actor\":null,\"status\":\"all\",\"genres\":[],\"maker\":null,\"type\":null," +
-            "\"sub\":false,\"sort\":{\"field\":\"score\",\"dir\":\"desc\"},\"randomSeed\":null," +
-            "\"snapshot\":\"snap-1\",\"offset\":100,\"limit\":100,\"metadata\":false}"
+        val expected =
+            "{\"q\":\"\",\"actor\":null,\"status\":\"all\",\"genres\":[],\"maker\":null,\"type\":null," +
+                    "\"sub\":false,\"sort\":{\"field\":\"score\",\"dir\":\"desc\"},\"randomSeed\":null," +
+                    "\"snapshot\":\"snap-1\",\"offset\":100,\"limit\":100,\"metadata\":false}"
         assertEquals(expected, body)
         assertFalse(body.contains("wantCodes"))
         assertFalse(body.contains("hideCodes"))
@@ -46,7 +47,11 @@ class LtxQueryBodyTest {
 
     @Test
     fun `query body carries status and search term for filters`() {
-        val body = buildLtxQueryBody(query = LtxListQuery(status = "pending", q = "SSIS-573"), offset = 0, limit = 20)
+        val body = buildLtxQueryBody(
+            query = LtxListQuery(status = "pending", q = "SSIS-573"),
+            offset = 0,
+            limit = 20
+        )
         assertTrue(body.contains("\"status\":\"pending\""))
         assertTrue(body.contains("\"q\":\"SSIS-573\""))
         assertTrue(body.contains("\"limit\":20"))

@@ -1,13 +1,13 @@
 package me.jbusdriver.modern.data.localvideo
 
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
-import me.jbusdriver.modern.data.repository.LocalVideoRepository
 import me.jbusdriver.modern.KLog
+import me.jbusdriver.modern.data.repository.LocalVideoRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 

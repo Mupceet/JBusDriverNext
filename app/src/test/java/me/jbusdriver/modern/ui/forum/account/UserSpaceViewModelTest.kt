@@ -235,7 +235,14 @@ class UserSpaceViewModelTest {
                 flowOf(
                     fresh(
                         ForumFavoritePageResult(
-                            listOf(ForumFavoriteThread(favId = 11L, tid = 5, title = "f", time = "")),
+                            listOf(
+                                ForumFavoriteThread(
+                                    favId = 11L,
+                                    tid = 5,
+                                    title = "f",
+                                    time = ""
+                                )
+                            ),
                             PageInfo(activePage = 1, nextPage = 0)
                         )
                     )
@@ -316,7 +323,11 @@ class UserSpaceViewModelTest {
 
         assertEquals(listOf(R.string.refresh_failed), messages.map { it.resId })
         assertFalse(viewModel.uiState.value.isRefreshing)
-        assertEquals("already loaded content survives a failed refresh", listOf(1), viewModel.uiState.value.threads.tids)
+        assertEquals(
+            "already loaded content survives a failed refresh",
+            listOf(1),
+            viewModel.uiState.value.threads.tids
+        )
     }
 
     @Test
@@ -326,7 +337,14 @@ class UserSpaceViewModelTest {
                 flowOf(
                     fresh(
                         ForumFavoritePageResult(
-                            listOf(ForumFavoriteThread(favId = 11L, tid = 5, title = "f", time = "")),
+                            listOf(
+                                ForumFavoriteThread(
+                                    favId = 11L,
+                                    tid = 5,
+                                    title = "f",
+                                    time = ""
+                                )
+                            ),
                             PageInfo(activePage = 1, nextPage = 0)
                         )
                     )
@@ -347,7 +365,10 @@ class UserSpaceViewModelTest {
         assertEquals(1, repository.logoutCalls)
         assertFalse(state.isSelf)
         assertFalse(state.isLoggingOut)
-        assertTrue("private favorites must not linger after logout", state.favorites.items.isEmpty())
+        assertTrue(
+            "private favorites must not linger after logout",
+            state.favorites.items.isEmpty()
+        )
         assertEquals(UserSpaceTab.ABOUT, state.selectedTab)
         assertEquals(1, closed)
     }
@@ -377,7 +398,8 @@ class UserSpaceViewModelTest {
         topicCount = 4,
     )
 
-    private fun thread(id: Int) = ForumUserThread(tid = id, title = "t$id", boardName = "版塊", time = "昨天")
+    private fun thread(id: Int) =
+        ForumUserThread(tid = id, title = "t$id", boardName = "版塊", time = "昨天")
 
     /** 首页结果：[next] 为分页信息给出的下一页页码（0 = 已是最后一页）。 */
     private fun page(next: Int, ids: IntArray) =
@@ -396,16 +418,19 @@ class UserSpaceViewModelTest {
                 ?: ForumLoginState.Anonymous
         )
 
-        var profileFlow: (forceRefresh: Boolean) -> Flow<CachedLoadEvent<ForumUserProfile>> = { flowOf() }
+        var profileFlow: (forceRefresh: Boolean) -> Flow<CachedLoadEvent<ForumUserProfile>> =
+            { flowOf() }
         var threadsFlow: (ForumUserThreadType, forceRefresh: Boolean) -> Flow<CachedLoadEvent<ForumUserThreadPageResult>> =
             { _, _ -> flowOf() }
-        var favoritesFlow: (forceRefresh: Boolean) -> Flow<CachedLoadEvent<ForumFavoritePageResult>> = { flowOf() }
+        var favoritesFlow: (forceRefresh: Boolean) -> Flow<CachedLoadEvent<ForumFavoritePageResult>> =
+            { flowOf() }
         var loadThreadsPage: (ForumUserThreadType, Int) -> ForumUserThreadPageResult =
             { _, _ -> error("unexpected load more") }
         var loadFavoritesPage: (Int) -> ForumFavoritePageResult = { error("unexpected load more") }
 
         /** 首页观察记录："kind|forceRefresh"。 */
         val observed = mutableListOf<String>()
+
         /** 追加页请求记录（页码），用于断言翻页与重试行为。 */
         val requestedPages = mutableListOf<Int>()
         var logoutCalls = 0
@@ -424,7 +449,9 @@ class UserSpaceViewModelTest {
             logoutCalls++
         }
 
-        override suspend fun addFavoriteThread(tid: Int, actionUrl: String?): Result<Unit> = error("unused")
+        override suspend fun addFavoriteThread(tid: Int, actionUrl: String?): Result<Unit> =
+            error("unused")
+
         override suspend fun isFavoritedThread(tid: Int): Boolean = error("unused")
 
         override suspend fun loadUserProfile(uid: Int): ForumUserProfile = error("unused")
@@ -456,7 +483,10 @@ class UserSpaceViewModelTest {
             page: Int,
             forceRefresh: Boolean
         ): Flow<CachedLoadEvent<ForumUserThreadPageResult>> =
-            threadsFlow(type, forceRefresh).also { observed += "threads:${type.param}|$forceRefresh" }
+            threadsFlow(
+                type,
+                forceRefresh
+            ).also { observed += "threads:${type.param}|$forceRefresh" }
 
         override fun observeUserFavorites(
             page: Int,
@@ -490,7 +520,8 @@ class UserSpaceViewModelTest {
             nowMillis: () -> Long
         ): Flow<CachedLoadEvent<ForumThreadDetail>> = flow { error("not used") }
 
-        override suspend fun loadForumBoards(forceRefresh: Boolean): ForumHomeData = error("not used")
+        override suspend fun loadForumBoards(forceRefresh: Boolean): ForumHomeData =
+            error("not used")
 
         override suspend fun loadThreads(
             fid: Int,

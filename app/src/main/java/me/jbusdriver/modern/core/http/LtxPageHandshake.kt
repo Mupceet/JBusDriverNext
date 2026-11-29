@@ -2,6 +2,7 @@ package me.jbusdriver.modern.core.http
 
 import android.webkit.WebView
 import me.jbusdriver.modern.KLog
+import me.jbusdriver.modern.core.http.LtxPageHandshake.pump
 import me.jbusdriver.modern.core.http.WebViewHelper.currentWebSession
 import me.jbusdriver.modern.core.http.WebViewHelper.evaluateJs
 import org.json.JSONObject
@@ -68,7 +69,8 @@ object LtxPageHandshake {
         }.getOrNull() ?: return null
         if (!json.optBoolean("ok")) {
             if (json.has("error") || json.has("status")) {
-                KLog.t(TAG).w("LTX page handshake failed: ${json.optString("error")} status=${json.optInt("status")}")
+                KLog.t(TAG)
+                    .w("LTX page handshake failed: ${json.optString("error")} status=${json.optInt("status")}")
             }
             return null
         }

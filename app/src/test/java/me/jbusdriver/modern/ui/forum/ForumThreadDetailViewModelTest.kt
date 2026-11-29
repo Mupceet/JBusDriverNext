@@ -3,8 +3,8 @@ package me.jbusdriver.modern.ui.forum
 import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,12 +21,12 @@ import me.jbusdriver.modern.core.cache.CacheEntry
 import me.jbusdriver.modern.core.cache.CacheSource
 import me.jbusdriver.modern.core.cache.CachedLoadEvent
 import me.jbusdriver.modern.core.site.SiteConfig
-import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.repository.ForumRepository
-import me.jbusdriver.modern.data.settings.ForumSettingsReader
-import me.jbusdriver.modern.data.settings.ForumThreadOrder
 import me.jbusdriver.modern.data.session.GifCacheReader
 import me.jbusdriver.modern.data.session.LoadedGifTracker
+import me.jbusdriver.modern.data.settings.ForumFloorOrder
+import me.jbusdriver.modern.data.settings.ForumSettingsReader
+import me.jbusdriver.modern.data.settings.ForumThreadOrder
 import me.jbusdriver.modern.domain.model.Comment
 import me.jbusdriver.modern.domain.model.ContentBlock
 import me.jbusdriver.modern.domain.model.ForumCommentPageResult
@@ -117,11 +117,11 @@ class ForumThreadDetailViewModelTest {
                 repository = repository,
                 forumSettingsReader = FakeForumSettingsReader(),
                 loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
             advanceUntilIdle()
             assertEquals(337947, viewModel.uiState.value.detail?.authorUid)
 
@@ -136,25 +136,26 @@ class ForumThreadDetailViewModelTest {
         }
 
     @Test
-    fun `openReplyCommentsSheet uses parsed reply comments and page info for floor`() = runTest(testDispatcher) {
-        val viewModel = ForumThreadDetailViewModel(
-            repository = FakeForumDetailRepository(CompletableDeferred()),
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
+    fun `openReplyCommentsSheet uses parsed reply comments and page info for floor`() =
+        runTest(testDispatcher) {
+            val viewModel = ForumThreadDetailViewModel(
+                repository = FakeForumDetailRepository(CompletableDeferred()),
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
+            advanceUntilIdle()
 
-        viewModel.openReplyCommentsSheet(2)
+            viewModel.openReplyCommentsSheet(2)
 
-        val sheet = viewModel.uiState.value.commentSheet
-        assertEquals(4773820, sheet?.pid)
-        assertEquals(listOf(comment("inline reply comment")), sheet?.comments)
-        assertEquals(PageInfo(activePage = 1, nextPage = 2), sheet?.pageInfo)
-    }
+            val sheet = viewModel.uiState.value.commentSheet
+            assertEquals(4773820, sheet?.pid)
+            assertEquals(listOf(comment("inline reply comment")), sheet?.comments)
+            assertEquals(PageInfo(activePage = 1, nextPage = 2), sheet?.pageInfo)
+        }
 
     @Test
     fun `floor comment sheet state does not expose localized floor label`() {
@@ -187,7 +188,10 @@ class ForumThreadDetailViewModelTest {
         viewModel.loadMoreFloorComments()
         advanceUntilIdle()
 
-        assertEquals(listOf(FloorCommentRequest(tid = 42, pid = 4773820, page = 2)), repository.floorCommentRequests)
+        assertEquals(
+            listOf(FloorCommentRequest(tid = 42, pid = 4773820, page = 2)),
+            repository.floorCommentRequests
+        )
         val sheet = viewModel.uiState.value.commentSheet
         assertEquals(
             listOf(comment("inline reply comment"), comment("page two reply comment")),
@@ -199,96 +203,101 @@ class ForumThreadDetailViewModelTest {
     }
 
     @Test
-    fun `loadMoreFloorComments failure keeps comments visible and exposes retryable error`() = runTest(testDispatcher) {
-        val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            floorCommentFailure = IllegalStateException("network failed")
+    fun `loadMoreFloorComments failure keeps comments visible and exposes retryable error`() =
+        runTest(testDispatcher) {
+            val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
+                floorCommentFailure = IllegalStateException("network failed")
+            }
+            val viewModel = ForumThreadDetailViewModel(
+                repository = repository,
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
+            advanceUntilIdle()
+            viewModel.openReplyCommentsSheet(2)
+
+            viewModel.loadMoreFloorComments()
+            advanceUntilIdle()
+
+            val sheet = viewModel.uiState.value.commentSheet
+            assertEquals(listOf(comment("inline reply comment")), sheet?.comments)
+            assertEquals(PageInfo(activePage = 1, nextPage = 2), sheet?.pageInfo)
+            assertEquals(false, sheet?.isLoadingMore)
+            assertEquals(R.string.load_failed, sheet?.error)
         }
-        val viewModel = ForumThreadDetailViewModel(
-            repository = repository,
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
-        viewModel.openReplyCommentsSheet(2)
-
-        viewModel.loadMoreFloorComments()
-        advanceUntilIdle()
-
-        val sheet = viewModel.uiState.value.commentSheet
-        assertEquals(listOf(comment("inline reply comment")), sheet?.comments)
-        assertEquals(PageInfo(activePage = 1, nextPage = 2), sheet?.pageInfo)
-        assertEquals(false, sheet?.isLoadingMore)
-        assertEquals(R.string.load_failed, sheet?.error)
-    }
 
     @Test
-    fun `loadMoreFloorComments ignores stale same pid completion after dismiss and reopen`() = runTest(testDispatcher) {
-        val stalePageTwo = CompletableDeferred<ForumCommentPageResult>()
-        val currentPageTwo = CompletableDeferred<ForumCommentPageResult>()
-        val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            deferredFloorCommentResults += stalePageTwo
-            deferredFloorCommentResults += currentPageTwo
+    fun `loadMoreFloorComments ignores stale same pid completion after dismiss and reopen`() =
+        runTest(testDispatcher) {
+            val stalePageTwo = CompletableDeferred<ForumCommentPageResult>()
+            val currentPageTwo = CompletableDeferred<ForumCommentPageResult>()
+            val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
+                deferredFloorCommentResults += stalePageTwo
+                deferredFloorCommentResults += currentPageTwo
+            }
+            val viewModel = ForumThreadDetailViewModel(
+                repository = repository,
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
+            advanceUntilIdle()
+
+            viewModel.openReplyCommentsSheet(2)
+            viewModel.loadMoreFloorComments()
+            runCurrent()
+            viewModel.dismissCommentsSheet()
+            viewModel.openReplyCommentsSheet(2)
+            viewModel.loadMoreFloorComments()
+            runCurrent()
+
+            assertEquals(
+                listOf(
+                    FloorCommentRequest(tid = 42, pid = 4773820, page = 2),
+                    FloorCommentRequest(tid = 42, pid = 4773820, page = 2)
+                ),
+                repository.floorCommentRequests
+            )
+
+            stalePageTwo.complete(
+                ForumCommentPageResult(
+                    pid = 4773820,
+                    comments = listOf(comment("stale page two reply comment")),
+                    pageInfo = PageInfo(activePage = 2, nextPage = 2)
+                )
+            )
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(comment("inline reply comment")),
+                viewModel.uiState.value.commentSheet?.comments
+            )
+            assertEquals(true, viewModel.uiState.value.commentSheet?.isLoadingMore)
+
+            currentPageTwo.complete(
+                ForumCommentPageResult(
+                    pid = 4773820,
+                    comments = listOf(comment("current page two reply comment")),
+                    pageInfo = PageInfo(activePage = 2, nextPage = 2)
+                )
+            )
+            advanceUntilIdle()
+
+            val sheet = viewModel.uiState.value.commentSheet
+            assertEquals(
+                listOf(comment("inline reply comment"), comment("current page two reply comment")),
+                sheet?.comments
+            )
+            assertEquals(PageInfo(activePage = 2, nextPage = 2), sheet?.pageInfo)
+            assertEquals(false, sheet?.isLoadingMore)
         }
-        val viewModel = ForumThreadDetailViewModel(
-            repository = repository,
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
-
-        viewModel.openReplyCommentsSheet(2)
-        viewModel.loadMoreFloorComments()
-        runCurrent()
-        viewModel.dismissCommentsSheet()
-        viewModel.openReplyCommentsSheet(2)
-        viewModel.loadMoreFloorComments()
-        runCurrent()
-
-        assertEquals(
-            listOf(
-                FloorCommentRequest(tid = 42, pid = 4773820, page = 2),
-                FloorCommentRequest(tid = 42, pid = 4773820, page = 2)
-            ),
-            repository.floorCommentRequests
-        )
-
-        stalePageTwo.complete(
-            ForumCommentPageResult(
-                pid = 4773820,
-                comments = listOf(comment("stale page two reply comment")),
-                pageInfo = PageInfo(activePage = 2, nextPage = 2)
-            )
-        )
-        advanceUntilIdle()
-
-        assertEquals(listOf(comment("inline reply comment")), viewModel.uiState.value.commentSheet?.comments)
-        assertEquals(true, viewModel.uiState.value.commentSheet?.isLoadingMore)
-
-        currentPageTwo.complete(
-            ForumCommentPageResult(
-                pid = 4773820,
-                comments = listOf(comment("current page two reply comment")),
-                pageInfo = PageInfo(activePage = 2, nextPage = 2)
-            )
-        )
-        advanceUntilIdle()
-
-        val sheet = viewModel.uiState.value.commentSheet
-        assertEquals(
-            listOf(comment("inline reply comment"), comment("current page two reply comment")),
-            sheet?.comments
-        )
-        assertEquals(PageInfo(activePage = 2, nextPage = 2), sheet?.pageInfo)
-        assertEquals(false, sheet?.isLoadingMore)
-    }
 
     @Test
     fun `locateQuotedFloor merges jump page sorted descending without touching page info`() =
@@ -318,41 +327,46 @@ class ForumThreadDetailViewModelTest {
             val result = viewModel.locateQuotedFloor(100012)
 
             assertEquals(FloorLocateResult.Located, result)
-            assertEquals(listOf(100, 99, 12, 11), viewModel.uiState.value.detail?.replies?.map { it.floor })
+            assertEquals(
+                listOf(100, 99, 12, 11),
+                viewModel.uiState.value.detail?.replies?.map { it.floor })
             // 线性翻页链不被跳转合并改动
-            assertEquals(PageInfo(activePage = 1, nextPage = 1, referPages = listOf(1)),
-                viewModel.uiState.value.detail?.pageInfo)
+            assertEquals(
+                PageInfo(activePage = 1, nextPage = 1, referPages = listOf(1)),
+                viewModel.uiState.value.detail?.pageInfo
+            )
             assertEquals(listOf(100012), repository.floorJumpRequests)
             assertFalse(viewModel.uiState.value.isLocatingFloor)
         }
 
     @Test
-    fun `locateQuotedFloor toggles locating flag around repository call`() = runTest(testDispatcher) {
-        val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            deferredFloorJumpResult = CompletableDeferred()
+    fun `locateQuotedFloor toggles locating flag around repository call`() =
+        runTest(testDispatcher) {
+            val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
+                deferredFloorJumpResult = CompletableDeferred()
+            }
+            val viewModel = ForumThreadDetailViewModel(
+                repository = repository,
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
+            advanceUntilIdle()
+
+            val result = async { viewModel.locateQuotedFloor(100999) }
+            runCurrent()
+            assertTrue(viewModel.uiState.value.isLocatingFloor)
+
+            repository.deferredFloorJumpResult?.complete(
+                detail("Jump", ForumFloorOrder.REGULAR, replies = listOf(floorReply(3, 100999)))
+            )
+            assertEquals(FloorLocateResult.Located, result.await())
+            assertFalse(viewModel.uiState.value.isLocatingFloor)
+            assertEquals(listOf(2, 3), viewModel.uiState.value.detail?.replies?.map { it.floor })
         }
-        val viewModel = ForumThreadDetailViewModel(
-            repository = repository,
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
-
-        val result = async { viewModel.locateQuotedFloor(100999) }
-        runCurrent()
-        assertTrue(viewModel.uiState.value.isLocatingFloor)
-
-        repository.deferredFloorJumpResult?.complete(
-            detail("Jump", ForumFloorOrder.REGULAR, replies = listOf(floorReply(3, 100999)))
-        )
-        assertEquals(FloorLocateResult.Located, result.await())
-        assertFalse(viewModel.uiState.value.isLocatingFloor)
-        assertEquals(listOf(2, 3), viewModel.uiState.value.detail?.replies?.map { it.floor })
-    }
 
     @Test
     fun `locateQuotedFloor returns not found when jump page misses target`() =
@@ -399,7 +413,8 @@ class ForumThreadDetailViewModelTest {
     @Test
     fun `locateQuotedFloor skips repository under author filter`() = runTest(testDispatcher) {
         val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            floorJumpResult = detail("Jump", ForumFloorOrder.REGULAR, replies = listOf(floorReply(3, 100999)))
+            floorJumpResult =
+                detail("Jump", ForumFloorOrder.REGULAR, replies = listOf(floorReply(3, 100999)))
         }
         val viewModel = ForumThreadDetailViewModel(
             repository = repository,
@@ -480,42 +495,47 @@ class ForumThreadDetailViewModelTest {
         viewModel.loadGapFloors(belowFloor = 12)
         advanceUntilIdle()
 
-        assertEquals((100 downTo 11).toList(), viewModel.uiState.value.detail?.replies?.map { it.floor })
+        assertEquals(
+            (100 downTo 11).toList(),
+            viewModel.uiState.value.detail?.replies?.map { it.floor })
         assertEquals(listOf(2, 3), repository.detailPageRequests)
         assertEquals(null, viewModel.uiState.value.gapLoadingBelowFloor)
     }
 
     @Test
-    fun `loadGapFloors stops without loading when no more pages remain`() = runTest(testDispatcher) {
-        val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            initialReplies = listOf(
-                floorReply(100, 100100),
-                floorReply(99, 100099),
-                floorReply(12, 100012),
-                floorReply(11, 100011)
+    fun `loadGapFloors stops without loading when no more pages remain`() =
+        runTest(testDispatcher) {
+            val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
+                initialReplies = listOf(
+                    floorReply(100, 100100),
+                    floorReply(99, 100099),
+                    floorReply(12, 100012),
+                    floorReply(11, 100011)
+                )
+                initialNextPage = 1
+            }
+            val viewModel = ForumThreadDetailViewModel(
+                repository = repository,
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
             )
-            initialNextPage = 1
+            advanceUntilIdle()
+            viewModel.setFloorOrder(ForumFloorOrder.REVERSE)
+            advanceUntilIdle()
+
+            viewModel.loadGapFloors(belowFloor = 12)
+            advanceUntilIdle()
+
+            assertEquals(emptyList<Int>(), repository.detailPageRequests)
+            assertEquals(
+                listOf(100, 99, 12, 11),
+                viewModel.uiState.value.detail?.replies?.map { it.floor })
+            assertEquals(null, viewModel.uiState.value.gapLoadingBelowFloor)
         }
-        val viewModel = ForumThreadDetailViewModel(
-            repository = repository,
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
-        viewModel.setFloorOrder(ForumFloorOrder.REVERSE)
-        advanceUntilIdle()
-
-        viewModel.loadGapFloors(belowFloor = 12)
-        advanceUntilIdle()
-
-        assertEquals(emptyList<Int>(), repository.detailPageRequests)
-        assertEquals(listOf(100, 99, 12, 11), viewModel.uiState.value.detail?.replies?.map { it.floor })
-        assertEquals(null, viewModel.uiState.value.gapLoadingBelowFloor)
-    }
 
     @Test
     fun `loadGapFloors stops on page failure and keeps gap`() = runTest(testDispatcher) {
@@ -546,28 +566,31 @@ class ForumThreadDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf(2), repository.detailPageRequests)
-        assertEquals(listOf(100, 99, 12, 11), viewModel.uiState.value.detail?.replies?.map { it.floor })
+        assertEquals(
+            listOf(100, 99, 12, 11),
+            viewModel.uiState.value.detail?.replies?.map { it.floor })
         assertEquals(null, viewModel.uiState.value.gapLoadingBelowFloor)
         assertFalse(viewModel.uiState.value.isLoadingMore)
     }
 
     @Test
-    fun `findPostUrl resolves absolute redirect url against site config`() = runTest(testDispatcher) {
-        val viewModel = ForumThreadDetailViewModel(
-            repository = FakeForumDetailRepository(CompletableDeferred()),
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root/"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
+    fun `findPostUrl resolves absolute redirect url against site config`() =
+        runTest(testDispatcher) {
+            val viewModel = ForumThreadDetailViewModel(
+                repository = FakeForumDetailRepository(CompletableDeferred()),
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root/"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
 
-        assertEquals(
-            "https://forum.example.test/root/forum/forum.php?mod=redirect&goto=findpost&pid=4773820&ptid=42",
-            viewModel.findPostUrl(4773820)
-        )
-    }
+            assertEquals(
+                "https://forum.example.test/root/forum/forum.php?mod=redirect&goto=findpost&pid=4773820&ptid=42",
+                viewModel.findPostUrl(4773820)
+            )
+        }
 
     @Test
     fun `bottom bar gates reply entry by login state and group level`() = runTest(testDispatcher) {
@@ -603,124 +626,135 @@ class ForumThreadDetailViewModelTest {
     }
 
     @Test
-    fun `toggleFavorite success marks favorited, bumps count and ignores repeat`() = runTest(testDispatcher) {
-        val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            favoriteResult = Result.success(Unit)
+    fun `toggleFavorite success marks favorited, bumps count and ignores repeat`() =
+        runTest(testDispatcher) {
+            val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
+                favoriteResult = Result.success(Unit)
+            }
+            val viewModel = ForumThreadDetailViewModel(
+                repository = repository,
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
+            advanceUntilIdle()
+
+            viewModel.toggleFavorite()
+            advanceUntilIdle()
+            assertEquals(listOf(42 to ""), repository.favoriteRequests)
+            val state = viewModel.uiState.value
+            assertTrue(state.isFavorited)
+            assertFalse(state.isSubmittingAction)
+            assertEquals(1, state.detail?.favoriteCount)
+
+            // 已收藏后的重复点击只提示，不再发请求
+            viewModel.toggleFavorite()
+            advanceUntilIdle()
+            assertEquals(1, repository.favoriteRequests.size)
         }
-        val viewModel = ForumThreadDetailViewModel(
-            repository = repository,
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
-
-        viewModel.toggleFavorite()
-        advanceUntilIdle()
-        assertEquals(listOf(42 to ""), repository.favoriteRequests)
-        val state = viewModel.uiState.value
-        assertTrue(state.isFavorited)
-        assertFalse(state.isSubmittingAction)
-        assertEquals(1, state.detail?.favoriteCount)
-
-        // 已收藏后的重复点击只提示，不再发请求
-        viewModel.toggleFavorite()
-        advanceUntilIdle()
-        assertEquals(1, repository.favoriteRequests.size)
-    }
 
     @Test
-    fun `toggleFavorite failure surfaces server text and stays unfavorited`() = runTest(testDispatcher) {
-        val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            favoriteResult = Result.failure(IllegalStateException("您已收藏該主題"))
-        }
-        val viewModel = ForumThreadDetailViewModel(
-            repository = repository,
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
+    fun `toggleFavorite failure surfaces server text and stays unfavorited`() =
+        runTest(testDispatcher) {
+            val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
+                favoriteResult = Result.failure(IllegalStateException("您已收藏該主題"))
+            }
+            val viewModel = ForumThreadDetailViewModel(
+                repository = repository,
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
+            advanceUntilIdle()
 
-        viewModel.toggleFavorite()
-        advanceUntilIdle()
-        val state = viewModel.uiState.value
-        assertFalse(state.isFavorited)
-        assertFalse(state.isSubmittingAction)
-        assertEquals(0, state.detail?.favoriteCount)
-    }
+            viewModel.toggleFavorite()
+            advanceUntilIdle()
+            val state = viewModel.uiState.value
+            assertFalse(state.isFavorited)
+            assertFalse(state.isSubmittingAction)
+            assertEquals(0, state.detail?.favoriteCount)
+        }
 
     @Test
-    fun `favorite verification in flight holds optimistic state and locks concurrent taps`() = runTest(testDispatcher) {
-        val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            deferredFavorite = CompletableDeferred()
+    fun `favorite verification in flight holds optimistic state and locks concurrent taps`() =
+        runTest(testDispatcher) {
+            val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
+                deferredFavorite = CompletableDeferred()
+            }
+            val viewModel = ForumThreadDetailViewModel(
+                repository = repository,
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
+            advanceUntilIdle()
+
+            // 点击即乐观生效：收藏挂起校验期间已点亮、计数已 +1
+            viewModel.toggleFavorite()
+            runCurrent()
+            assertTrue(viewModel.uiState.value.isSubmittingAction)
+            assertTrue("乐观生效：校验未返回也已收藏", viewModel.uiState.value.isFavorited)
+            assertEquals(1, viewModel.uiState.value.detail?.favoriteCount)
+
+            // 校验期间（提交锁）并发点击被静默拦截，不重复发请求
+            viewModel.toggleFavorite()
+            runCurrent()
+            assertEquals(1, repository.favoriteRequests.size)
+
+            repository.deferredFavorite?.complete(Result.success(Unit))
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.isFavorited)
+            assertFalse(viewModel.uiState.value.isSubmittingAction)
+            assertEquals(
+                "成功静默确认，乐观计数即终态",
+                1,
+                viewModel.uiState.value.detail?.favoriteCount
+            )
         }
-        val viewModel = ForumThreadDetailViewModel(
-            repository = repository,
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
-
-        // 点击即乐观生效：收藏挂起校验期间已点亮、计数已 +1
-        viewModel.toggleFavorite()
-        runCurrent()
-        assertTrue(viewModel.uiState.value.isSubmittingAction)
-        assertTrue("乐观生效：校验未返回也已收藏", viewModel.uiState.value.isFavorited)
-        assertEquals(1, viewModel.uiState.value.detail?.favoriteCount)
-
-        // 校验期间（提交锁）并发点击被静默拦截，不重复发请求
-        viewModel.toggleFavorite()
-        runCurrent()
-        assertEquals(1, repository.favoriteRequests.size)
-
-        repository.deferredFavorite?.complete(Result.success(Unit))
-        advanceUntilIdle()
-        assertTrue(viewModel.uiState.value.isFavorited)
-        assertFalse(viewModel.uiState.value.isSubmittingAction)
-        assertEquals("成功静默确认，乐观计数即终态", 1, viewModel.uiState.value.detail?.favoriteCount)
-    }
 
     @Test
-    fun `logged-in user sees thread in local favorite mirror pre-marked as favorited`() = runTest(testDispatcher) {
-        val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
-            isFavoritedInDb = true
+    fun `logged-in user sees thread in local favorite mirror pre-marked as favorited`() =
+        runTest(testDispatcher) {
+            val repository = FakeForumDetailRepository(CompletableDeferred()).apply {
+                isFavoritedInDb = true
+            }
+            val viewModel = ForumThreadDetailViewModel(
+                repository = repository,
+                forumSettingsReader = FakeForumSettingsReader(),
+                loadedGifTracker = FakeLoadedGifTracker(),
+                gifCacheReader = FakeGifCacheReader(),
+                siteConfig = FakeSiteConfig("https://forum.example.test/root"),
+                navKey = RouteForumThreadDetail(42),
+                savedStateHandle = SavedStateHandle()
+            )
+            advanceUntilIdle()
+            // 匿名阶段不探测、不点亮
+            assertFalse(viewModel.uiState.value.isFavorited)
+
+            repository.loginState.value =
+                me.jbusdriver.modern.domain.model.ForumLoginState.LoggedIn(
+                    uid = 7,
+                    username = "tester"
+                )
+            advanceUntilIdle()
+            // 本地收藏库命中 → 直接预标记点亮，无需点击、无网络请求
+            assertTrue("本地收藏镜像命中应预点亮", viewModel.uiState.value.isFavorited)
+            assertTrue("未发任何写请求", repository.favoriteRequests.isEmpty())
+
+            // 预点亮后再点击 → 只提示已收藏，不重复提交
+            viewModel.toggleFavorite()
+            advanceUntilIdle()
+            assertTrue(repository.favoriteRequests.isEmpty())
         }
-        val viewModel = ForumThreadDetailViewModel(
-            repository = repository,
-            forumSettingsReader = FakeForumSettingsReader(),
-            loadedGifTracker = FakeLoadedGifTracker(),
-            gifCacheReader = FakeGifCacheReader(),
-            siteConfig = FakeSiteConfig("https://forum.example.test/root"),
-            navKey = RouteForumThreadDetail(42),
-            savedStateHandle = SavedStateHandle()
-        )
-        advanceUntilIdle()
-        // 匿名阶段不探测、不点亮
-        assertFalse(viewModel.uiState.value.isFavorited)
-
-        repository.loginState.value =
-            me.jbusdriver.modern.domain.model.ForumLoginState.LoggedIn(uid = 7, username = "tester")
-        advanceUntilIdle()
-        // 本地收藏库命中 → 直接预标记点亮，无需点击、无网络请求
-        assertTrue("本地收藏镜像命中应预点亮", viewModel.uiState.value.isFavorited)
-        assertTrue("未发任何写请求", repository.favoriteRequests.isEmpty())
-
-        // 预点亮后再点击 → 只提示已收藏，不重复提交
-        viewModel.toggleFavorite()
-        advanceUntilIdle()
-        assertTrue(repository.favoriteRequests.isEmpty())
-    }
 
     private class FakeForumDetailRepository(
         private val staleRefresh: CompletableDeferred<ForumThreadDetail>
@@ -729,15 +763,19 @@ class ForumThreadDetailViewModelTest {
         override val loginState = kotlinx.coroutines.flow.MutableStateFlow(
             me.jbusdriver.modern.domain.model.ForumLoginState.Anonymous as me.jbusdriver.modern.domain.model.ForumLoginState
         )
+
         override suspend fun refreshLoginState() = Unit
         override suspend fun tryRestoreCachedLoginState() = Unit
-        override suspend fun requestLoginChallenge() : me.jbusdriver.modern.domain.model.ForumLoginChallenge = error("unused")
+        override suspend fun requestLoginChallenge(): me.jbusdriver.modern.domain.model.ForumLoginChallenge =
+            error("unused")
+
         override suspend fun login(
             challenge: me.jbusdriver.modern.domain.model.ForumLoginChallenge,
             username: String,
             password: String,
             seccode: String
         ): Result<me.jbusdriver.modern.domain.model.ForumLoginState> = error("unused")
+
         override suspend fun logout() = Unit
 
         /** 帖子写操作脚本：可编程结果/挂起与请求记录。 */
@@ -754,16 +792,31 @@ class ForumThreadDetailViewModelTest {
         }
 
         override suspend fun isFavoritedThread(tid: Int): Boolean = isFavoritedInDb
-        override suspend fun loadUserProfile(uid: Int) : me.jbusdriver.modern.domain.model.ForumUserProfile = error("unused")
-        override fun observeUserProfile(uid: Int, forceRefresh: Boolean, revalidate: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserProfile>>()
-        override fun observeUserThreads(uid: Int, type: me.jbusdriver.modern.domain.model.ForumUserThreadType, page: Int, forceRefresh: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserThreadPageResult>>()
-        override fun observeUserFavorites(page: Int, forceRefresh: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumFavoritePageResult>>()
+        override suspend fun loadUserProfile(uid: Int): me.jbusdriver.modern.domain.model.ForumUserProfile =
+            error("unused")
+
+        override fun observeUserProfile(uid: Int, forceRefresh: Boolean, revalidate: Boolean) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserProfile>>()
+
+        override fun observeUserThreads(
+            uid: Int,
+            type: me.jbusdriver.modern.domain.model.ForumUserThreadType,
+            page: Int,
+            forceRefresh: Boolean
+        ) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserThreadPageResult>>()
+
+        override fun observeUserFavorites(page: Int, forceRefresh: Boolean) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumFavoritePageResult>>()
+
         override suspend fun loadUserThreads(
             uid: Int,
             type: me.jbusdriver.modern.domain.model.ForumUserThreadType,
             page: Int
-        ) : me.jbusdriver.modern.domain.model.ForumUserThreadPageResult = error("unused")
-        override suspend fun loadUserFavorites(page: Int) : me.jbusdriver.modern.domain.model.ForumFavoritePageResult = error("unused")
+        ): me.jbusdriver.modern.domain.model.ForumUserThreadPageResult = error("unused")
+
+        override suspend fun loadUserFavorites(page: Int): me.jbusdriver.modern.domain.model.ForumFavoritePageResult =
+            error("unused")
 
         /** 楼主 uid，用于模拟 authorid 过滤；与 [detail] 辅助函数的默认作者一致。 */
         private val threadAuthorUid: Int = 337947
@@ -776,7 +829,8 @@ class ForumThreadDetailViewModelTest {
             pageInfo = PageInfo(activePage = 2, nextPage = 2)
         )
         var floorCommentFailure: Throwable? = null
-        val deferredFloorCommentResults = mutableListOf<CompletableDeferred<ForumCommentPageResult>>()
+        val deferredFloorCommentResults =
+            mutableListOf<CompletableDeferred<ForumCommentPageResult>>()
         val floorCommentRequests = mutableListOf<FloorCommentRequest>()
 
         /** 引用楼层定位脚本：请求记录、可编程结果/失败/挂起。 */

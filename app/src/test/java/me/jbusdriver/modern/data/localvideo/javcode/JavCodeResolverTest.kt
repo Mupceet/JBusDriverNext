@@ -161,12 +161,18 @@ class JavCodeResolverTest {
 
     @Test
     fun site_caribbeancom() {
-        assertEquals("CARIBBEANCOM-123456_789", JavCodeResolver.resolve("caribbeancom 123456_789").code)
+        assertEquals(
+            "CARIBBEANCOM-123456_789",
+            JavCodeResolver.resolve("caribbeancom 123456_789").code
+        )
     }
 
     @Test
     fun site_pacopacomama() {
-        assertEquals("PACOPACOMAMA-123456_789", JavCodeResolver.resolve("pacopacomama-123456_789").code)
+        assertEquals(
+            "PACOPACOMAMA-123456_789",
+            JavCodeResolver.resolve("pacopacomama-123456_789").code
+        )
     }
 
     // ---- Legacy extractor fallback（分级 parser 无候选时兜底）----
@@ -239,7 +245,11 @@ class JavCodeResolverTest {
             for (code in sampleCodes(fileName)) {
                 val resolved = JavCodeResolver.resolve(code)
                 assertEquals("$fileName 形态被改写: $code", code.uppercase(), resolved.code)
-                assertEquals("$fileName 判定应为 confident: $code", MatchConfidence.CONFIDENT, resolved.confidence)
+                assertEquals(
+                    "$fileName 判定应为 confident: $code",
+                    MatchConfidence.CONFIDENT,
+                    resolved.confidence
+                )
             }
         }
     }

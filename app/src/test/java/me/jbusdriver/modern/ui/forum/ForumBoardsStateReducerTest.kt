@@ -46,7 +46,10 @@ class ForumBoardsStateReducerTest {
         val state = ForumBoardsUiState(isLoading = true)
 
         val result = state.applyBoardsFailure(
-            event = CachedLoadEvent.Failure(IllegalStateException("offline"), hadCachedValue = false),
+            event = CachedLoadEvent.Failure(
+                IllegalStateException("offline"),
+                hadCachedValue = false
+            ),
             hasContent = false
         )
 
@@ -57,7 +60,8 @@ class ForumBoardsStateReducerTest {
 
     @Test
     fun applyBoardsRefreshFailure_withContentKeepsContentWithoutError() {
-        val state = ForumBoardsUiState(groups = homeData(groups = 1).boardGroups, isRefreshing = true)
+        val state =
+            ForumBoardsUiState(groups = homeData(groups = 1).boardGroups, isRefreshing = true)
 
         val result = state.applyBoardsRefreshFailure()
 

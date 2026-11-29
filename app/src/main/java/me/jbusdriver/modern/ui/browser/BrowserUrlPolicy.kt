@@ -37,7 +37,11 @@ object BrowserUrlPolicy {
         runCatching { URI(url).host }.getOrNull()?.removePrefix("www.")
 
     /** 下载请求头三件套（Cookie/Referer/UA，缺省项过滤），否则多数站点会拒绝下载。 */
-    fun downloadHeaders(cookie: String?, referer: String?, userAgent: String?): Map<String, String> =
+    fun downloadHeaders(
+        cookie: String?,
+        referer: String?,
+        userAgent: String?
+    ): Map<String, String> =
         buildMap {
             cookie?.takeIf { it.isNotBlank() }?.let { put("Cookie", it) }
             referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }

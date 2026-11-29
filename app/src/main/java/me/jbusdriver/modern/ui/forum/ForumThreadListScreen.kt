@@ -5,10 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,12 +72,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.jbusdriver.modern.ui.components.AppAsyncImage
 import kotlinx.coroutines.launch
 import me.jbusdriver.R
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
 import me.jbusdriver.modern.domain.model.ForumThread
 import me.jbusdriver.modern.ui.RouteForumThreadList
+import me.jbusdriver.modern.ui.components.AppAsyncImage
 import me.jbusdriver.modern.ui.components.AppPullToRefreshBox
 import me.jbusdriver.modern.ui.components.EmptyStateView
 import me.jbusdriver.modern.ui.components.LoadingViewCentered
@@ -179,13 +179,15 @@ fun ForumThreadListScreen(
     ) { innerPadding ->
         // 内容穿透毛玻璃顶栏：不吃顶部 padding，顶高转交列表 contentPadding
         val contentTopPadding = innerPadding.calculateTopPadding()
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(
-                start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
-                end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
-                bottom = innerPadding.calculateBottomPadding()
-            )) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
+                    end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
+                    bottom = innerPadding.calculateBottomPadding()
+                )
+        ) {
             AppPullToRefreshBox(
                 isRefreshing = state.isRefreshing,
                 onRefresh = { viewModel.refresh() },
@@ -218,7 +220,12 @@ fun ForumThreadListScreen(
                                         FilterChip(
                                             selected = state.currentTypeId == null,
                                             onClick = { viewModel.filterByType(null) },
-                                            label = { Text(stringResource(R.string.all), fontSize = 12.sp) }
+                                            label = {
+                                                Text(
+                                                    stringResource(R.string.all),
+                                                    fontSize = 12.sp
+                                                )
+                                            }
                                         )
                                     }
                                     itemsIndexed(
@@ -279,6 +286,7 @@ fun ForumThreadListScreen(
                         state.isLoading -> LoadingViewCentered(
                             Modifier.padding(top = contentTopPadding)
                         )
+
                         else -> Column(modifier = Modifier.fillMaxSize()) {
                             // 空态保留固定 chips，避免结果为空时无法切回其他筛选
                             if (typeFilterChips != null) {
@@ -473,7 +481,9 @@ private fun ThreadCard(
                                 contentScale = ContentScale.Crop
                             )
                         } else {
-                            Spacer(modifier = Modifier.weight(1f).aspectRatio(80f / 55f))
+                            Spacer(modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(80f / 55f))
                         }
                     }
                 }

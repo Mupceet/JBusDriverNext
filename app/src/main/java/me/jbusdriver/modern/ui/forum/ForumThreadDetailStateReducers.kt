@@ -190,9 +190,9 @@ private fun mergeFreshRepliesPreservingOrder(
     for (reply in additions) {
         val insertAt = merged.indexOfFirst { current ->
             !current.isPinned && (
-                if (order == ForumFloorOrder.REVERSE) current.floor <= reply.floor
-                else current.floor >= reply.floor
-                )
+                    if (order == ForumFloorOrder.REVERSE) current.floor <= reply.floor
+                    else current.floor >= reply.floor
+                    )
         }
         merged.add(if (insertAt < 0) merged.size else insertAt, reply)
     }

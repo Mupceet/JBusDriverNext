@@ -1,8 +1,8 @@
 package me.jbusdriver.modern.ui.forum
 
 import androidx.lifecycle.SavedStateHandle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,10 +19,10 @@ import me.jbusdriver.R
 import me.jbusdriver.modern.core.cache.CacheEntry
 import me.jbusdriver.modern.core.cache.CacheSource
 import me.jbusdriver.modern.core.cache.CachedLoadEvent
+import me.jbusdriver.modern.data.repository.ForumRepository
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumSettingsReader
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
-import me.jbusdriver.modern.data.repository.ForumRepository
 import me.jbusdriver.modern.domain.model.ForumCommentPageResult
 import me.jbusdriver.modern.domain.model.ForumHomeData
 import me.jbusdriver.modern.domain.model.ForumThreadDetail
@@ -57,28 +57,49 @@ class ForumCacheRefreshViewModelTest {
         override val loginState = kotlinx.coroutines.flow.MutableStateFlow(
             me.jbusdriver.modern.domain.model.ForumLoginState.Anonymous
         )
+
         override suspend fun refreshLoginState() = Unit
         override suspend fun tryRestoreCachedLoginState() = Unit
-        override suspend fun requestLoginChallenge() : me.jbusdriver.modern.domain.model.ForumLoginChallenge = error("unused")
+        override suspend fun requestLoginChallenge(): me.jbusdriver.modern.domain.model.ForumLoginChallenge =
+            error("unused")
+
         override suspend fun login(
             challenge: me.jbusdriver.modern.domain.model.ForumLoginChallenge,
             username: String,
             password: String,
             seccode: String
         ): Result<me.jbusdriver.modern.domain.model.ForumLoginState> = error("unused")
+
         override suspend fun logout() = Unit
-        override suspend fun addFavoriteThread(tid: Int, actionUrl: String?): Result<Unit> = error("unused")
+        override suspend fun addFavoriteThread(tid: Int, actionUrl: String?): Result<Unit> =
+            error("unused")
+
         override suspend fun isFavoritedThread(tid: Int): Boolean = error("unused")
-        override suspend fun loadUserProfile(uid: Int) : me.jbusdriver.modern.domain.model.ForumUserProfile = error("unused")
-        override fun observeUserProfile(uid: Int, forceRefresh: Boolean, revalidate: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserProfile>>()
-        override fun observeUserThreads(uid: Int, type: me.jbusdriver.modern.domain.model.ForumUserThreadType, page: Int, forceRefresh: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserThreadPageResult>>()
-        override fun observeUserFavorites(page: Int, forceRefresh: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumFavoritePageResult>>()
+        override suspend fun loadUserProfile(uid: Int): me.jbusdriver.modern.domain.model.ForumUserProfile =
+            error("unused")
+
+        override fun observeUserProfile(uid: Int, forceRefresh: Boolean, revalidate: Boolean) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserProfile>>()
+
+        override fun observeUserThreads(
+            uid: Int,
+            type: me.jbusdriver.modern.domain.model.ForumUserThreadType,
+            page: Int,
+            forceRefresh: Boolean
+        ) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserThreadPageResult>>()
+
+        override fun observeUserFavorites(page: Int, forceRefresh: Boolean) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumFavoritePageResult>>()
+
         override suspend fun loadUserThreads(
             uid: Int,
             type: me.jbusdriver.modern.domain.model.ForumUserThreadType,
             page: Int
-        ) : me.jbusdriver.modern.domain.model.ForumUserThreadPageResult = error("unused")
-        override suspend fun loadUserFavorites(page: Int) : me.jbusdriver.modern.domain.model.ForumFavoritePageResult = error("unused")
+        ): me.jbusdriver.modern.domain.model.ForumUserThreadPageResult = error("unused")
+
+        override suspend fun loadUserFavorites(page: Int): me.jbusdriver.modern.domain.model.ForumFavoritePageResult =
+            error("unused")
 
         private var callIndex = 0
         override fun observeForumBoards(
@@ -162,7 +183,11 @@ class ForumCacheRefreshViewModelTest {
             emit(CachedLoadEvent.Cached(CacheEntry(cached, 1_000L, CacheSource.Disk, false)))
             emit(CachedLoadEvent.Fresh(CacheEntry(fresh, 2_000L, CacheSource.Network, false)))
         }))
-        val viewModel = ForumBoardsViewModel(repository, FakeForumSettingsReader(), me.jbusdriver.modern.data.repository.ForumAccountSignals())
+        val viewModel = ForumBoardsViewModel(
+            repository,
+            FakeForumSettingsReader(),
+            me.jbusdriver.modern.data.repository.ForumAccountSignals()
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -178,7 +203,11 @@ class ForumCacheRefreshViewModelTest {
             emit(CachedLoadEvent.Cached(CacheEntry(cached, 1_000L, CacheSource.Disk, true)))
             emit(CachedLoadEvent.Failure(IllegalStateException("offline"), hadCachedValue = true))
         }))
-        val viewModel = ForumBoardsViewModel(repository, FakeForumSettingsReader(), me.jbusdriver.modern.data.repository.ForumAccountSignals())
+        val viewModel = ForumBoardsViewModel(
+            repository,
+            FakeForumSettingsReader(),
+            me.jbusdriver.modern.data.repository.ForumAccountSignals()
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -192,7 +221,11 @@ class ForumCacheRefreshViewModelTest {
         val repository = FakeHomeRepository(mutableListOf(flow {
             emit(CachedLoadEvent.Failure(IllegalStateException("offline"), hadCachedValue = false))
         }))
-        val viewModel = ForumBoardsViewModel(repository, FakeForumSettingsReader(), me.jbusdriver.modern.data.repository.ForumAccountSignals())
+        val viewModel = ForumBoardsViewModel(
+            repository,
+            FakeForumSettingsReader(),
+            me.jbusdriver.modern.data.repository.ForumAccountSignals()
+        )
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -206,32 +239,36 @@ class ForumCacheRefreshViewModelTest {
         val refreshed = homeData(2)
         val repository = FakeHomeRepository(
             mutableListOf(
-            flow {
-                emit(
-                    CachedLoadEvent.Fresh(
-                        CacheEntry(
-                            initial,
-                            1_000L,
-                            CacheSource.Network,
-                            false
+                flow {
+                    emit(
+                        CachedLoadEvent.Fresh(
+                            CacheEntry(
+                                initial,
+                                1_000L,
+                                CacheSource.Network,
+                                false
+                            )
                         )
                     )
-                )
-            },
-            flow {
-                emit(
-                    CachedLoadEvent.Fresh(
-                        CacheEntry(
-                            refreshed,
-                            2_000L,
-                            CacheSource.Network,
-                            false
+                },
+                flow {
+                    emit(
+                        CachedLoadEvent.Fresh(
+                            CacheEntry(
+                                refreshed,
+                                2_000L,
+                                CacheSource.Network,
+                                false
+                            )
                         )
                     )
-                )
-            }
-        ))
-        val viewModel = ForumBoardsViewModel(repository, FakeForumSettingsReader(), me.jbusdriver.modern.data.repository.ForumAccountSignals())
+                }
+            ))
+        val viewModel = ForumBoardsViewModel(
+            repository,
+            FakeForumSettingsReader(),
+            me.jbusdriver.modern.data.repository.ForumAccountSignals()
+        )
         advanceUntilIdle()
 
         assertEquals(1, viewModel.uiState.value.groups.size)
@@ -272,7 +309,11 @@ class ForumCacheRefreshViewModelTest {
                 }
             )
         )
-        val viewModel = ForumBoardsViewModel(repository, FakeForumSettingsReader(), me.jbusdriver.modern.data.repository.ForumAccountSignals())
+        val viewModel = ForumBoardsViewModel(
+            repository,
+            FakeForumSettingsReader(),
+            me.jbusdriver.modern.data.repository.ForumAccountSignals()
+        )
         advanceUntilIdle()
         assertEquals(1, viewModel.uiState.value.groups.size)
 
@@ -300,28 +341,49 @@ class ForumCacheRefreshViewModelTest {
         override val loginState = kotlinx.coroutines.flow.MutableStateFlow(
             me.jbusdriver.modern.domain.model.ForumLoginState.Anonymous
         )
+
         override suspend fun refreshLoginState() = Unit
         override suspend fun tryRestoreCachedLoginState() = Unit
-        override suspend fun requestLoginChallenge() : me.jbusdriver.modern.domain.model.ForumLoginChallenge = error("unused")
+        override suspend fun requestLoginChallenge(): me.jbusdriver.modern.domain.model.ForumLoginChallenge =
+            error("unused")
+
         override suspend fun login(
             challenge: me.jbusdriver.modern.domain.model.ForumLoginChallenge,
             username: String,
             password: String,
             seccode: String
         ): Result<me.jbusdriver.modern.domain.model.ForumLoginState> = error("unused")
+
         override suspend fun logout() = Unit
-        override suspend fun addFavoriteThread(tid: Int, actionUrl: String?): Result<Unit> = error("unused")
+        override suspend fun addFavoriteThread(tid: Int, actionUrl: String?): Result<Unit> =
+            error("unused")
+
         override suspend fun isFavoritedThread(tid: Int): Boolean = error("unused")
-        override suspend fun loadUserProfile(uid: Int) : me.jbusdriver.modern.domain.model.ForumUserProfile = error("unused")
-        override fun observeUserProfile(uid: Int, forceRefresh: Boolean, revalidate: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserProfile>>()
-        override fun observeUserThreads(uid: Int, type: me.jbusdriver.modern.domain.model.ForumUserThreadType, page: Int, forceRefresh: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserThreadPageResult>>()
-        override fun observeUserFavorites(page: Int, forceRefresh: Boolean) = kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumFavoritePageResult>>()
+        override suspend fun loadUserProfile(uid: Int): me.jbusdriver.modern.domain.model.ForumUserProfile =
+            error("unused")
+
+        override fun observeUserProfile(uid: Int, forceRefresh: Boolean, revalidate: Boolean) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserProfile>>()
+
+        override fun observeUserThreads(
+            uid: Int,
+            type: me.jbusdriver.modern.domain.model.ForumUserThreadType,
+            page: Int,
+            forceRefresh: Boolean
+        ) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumUserThreadPageResult>>()
+
+        override fun observeUserFavorites(page: Int, forceRefresh: Boolean) =
+            kotlinx.coroutines.flow.emptyFlow<me.jbusdriver.modern.core.cache.CachedLoadEvent<me.jbusdriver.modern.domain.model.ForumFavoritePageResult>>()
+
         override suspend fun loadUserThreads(
             uid: Int,
             type: me.jbusdriver.modern.domain.model.ForumUserThreadType,
             page: Int
-        ) : me.jbusdriver.modern.domain.model.ForumUserThreadPageResult = error("unused")
-        override suspend fun loadUserFavorites(page: Int) : me.jbusdriver.modern.domain.model.ForumFavoritePageResult = error("unused")
+        ): me.jbusdriver.modern.domain.model.ForumUserThreadPageResult = error("unused")
+
+        override suspend fun loadUserFavorites(page: Int): me.jbusdriver.modern.domain.model.ForumFavoritePageResult =
+            error("unused")
 
         private var callIndex = 0
         override fun observeForumBoards(
@@ -428,7 +490,9 @@ class ForumCacheRefreshViewModelTest {
             emit(CachedLoadEvent.Fresh(CacheEntry(fresh, 2_000L, CacheSource.Network, false)))
         }))
         val viewModel = ForumThreadListViewModel(
-            repository, FakeForumSettingsReader(), me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
+            repository,
+            FakeForumSettingsReader(),
+            me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
             SavedStateHandle()
         )
         advanceUntilIdle()
@@ -444,30 +508,33 @@ class ForumCacheRefreshViewModelTest {
     }
 
     @Test
-    fun `thread list silently merges count-only fresh when away from top`() = runTest(testDispatcher) {
-        val cached = threadResult(3)
-        val fresh = threadResult(3, viewCount = 100, replyCount = 5)
-        val repository = FakeThreadListRepository(mutableListOf(flow {
-            emit(CachedLoadEvent.Cached(CacheEntry(cached, 1_000L, CacheSource.Disk, true)))
-            emit(CachedLoadEvent.Fresh(CacheEntry(fresh, 2_000L, CacheSource.Network, false)))
-        }))
-        val viewModel = ForumThreadListViewModel(
-            repository, FakeForumSettingsReader(), me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
-            SavedStateHandle()
-        )
-        advanceUntilIdle()
-        assertEquals(3, viewModel.uiState.value.threads.size)
+    fun `thread list silently merges count-only fresh when away from top`() =
+        runTest(testDispatcher) {
+            val cached = threadResult(3)
+            val fresh = threadResult(3, viewCount = 100, replyCount = 5)
+            val repository = FakeThreadListRepository(mutableListOf(flow {
+                emit(CachedLoadEvent.Cached(CacheEntry(cached, 1_000L, CacheSource.Disk, true)))
+                emit(CachedLoadEvent.Fresh(CacheEntry(fresh, 2_000L, CacheSource.Network, false)))
+            }))
+            val viewModel = ForumThreadListViewModel(
+                repository,
+                FakeForumSettingsReader(),
+                me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
+                SavedStateHandle()
+            )
+            advanceUntilIdle()
+            assertEquals(3, viewModel.uiState.value.threads.size)
 
-        viewModel.setAtTopForFreshUpdates(false)
-        viewModel.revalidate()
-        advanceUntilIdle()
+            viewModel.setAtTopForFreshUpdates(false)
+            viewModel.revalidate()
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        assertEquals(listOf(1, 2, 3), state.threads.map { it.tid })
-        assertTrue(state.threads.all { it.viewCount == 100 && it.replyCount == 5 })
-        assertNull(state.pendingFreshThreads)
-        assertFalse(state.isRevalidating)
-    }
+            val state = viewModel.uiState.value
+            assertEquals(listOf(1, 2, 3), state.threads.map { it.tid })
+            assertTrue(state.threads.all { it.viewCount == 100 && it.replyCount == 5 })
+            assertNull(state.pendingFreshThreads)
+            assertFalse(state.isRevalidating)
+        }
 
     @Test
     fun `thread list applies pending fresh immediately at top`() = runTest(testDispatcher) {
@@ -478,7 +545,9 @@ class ForumCacheRefreshViewModelTest {
             emit(CachedLoadEvent.Fresh(CacheEntry(fresh, 2_000L, CacheSource.Network, false)))
         }))
         val viewModel = ForumThreadListViewModel(
-            repository, FakeForumSettingsReader(), me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
+            repository,
+            FakeForumSettingsReader(),
+            me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
             SavedStateHandle()
         )
 
@@ -490,56 +559,59 @@ class ForumCacheRefreshViewModelTest {
     }
 
     @Test
-    fun `thread list stale refresh does not overwrite type filter switch`() = runTest(testDispatcher) {
-        val staleRefresh = CompletableDeferred<ForumThreadPageResult>()
-        val repository = FakeThreadListRepository(
-            mutableListOf(
-                flow {
-                    emit(
-                        CachedLoadEvent.Fresh(
-                            CacheEntry(threadResult(1), 1_000L, CacheSource.Network, false)
+    fun `thread list stale refresh does not overwrite type filter switch`() =
+        runTest(testDispatcher) {
+            val staleRefresh = CompletableDeferred<ForumThreadPageResult>()
+            val repository = FakeThreadListRepository(
+                mutableListOf(
+                    flow {
+                        emit(
+                            CachedLoadEvent.Fresh(
+                                CacheEntry(threadResult(1), 1_000L, CacheSource.Network, false)
+                            )
                         )
-                    )
-                },
-                flow {
-                    emit(
-                        CachedLoadEvent.Fresh(
-                            CacheEntry(staleRefresh.await(), 2_000L, CacheSource.Network, false)
+                    },
+                    flow {
+                        emit(
+                            CachedLoadEvent.Fresh(
+                                CacheEntry(staleRefresh.await(), 2_000L, CacheSource.Network, false)
+                            )
                         )
-                    )
-                },
-                flow {
-                    emit(
-                        CachedLoadEvent.Fresh(
-                            CacheEntry(threadResult(2), 3_000L, CacheSource.Network, false)
+                    },
+                    flow {
+                        emit(
+                            CachedLoadEvent.Fresh(
+                                CacheEntry(threadResult(2), 3_000L, CacheSource.Network, false)
+                            )
                         )
-                    )
-                }
+                    }
+                )
             )
-        )
-        val viewModel = ForumThreadListViewModel(
-            repository, FakeForumSettingsReader(), me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
-            SavedStateHandle()
-        )
-        advanceUntilIdle()
-        assertEquals(1, viewModel.uiState.value.threads.size)
+            val viewModel = ForumThreadListViewModel(
+                repository,
+                FakeForumSettingsReader(),
+                me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
+                SavedStateHandle()
+            )
+            advanceUntilIdle()
+            assertEquals(1, viewModel.uiState.value.threads.size)
 
-        viewModel.refresh()
-        runCurrent()
-        assertTrue(viewModel.uiState.value.isRefreshing)
+            viewModel.refresh()
+            runCurrent()
+            assertTrue(viewModel.uiState.value.isRefreshing)
 
-        viewModel.filterByType(3)
-        advanceUntilIdle()
-        assertEquals(3, viewModel.uiState.value.currentTypeId)
-        assertEquals(2, viewModel.uiState.value.threads.size)
+            viewModel.filterByType(3)
+            advanceUntilIdle()
+            assertEquals(3, viewModel.uiState.value.currentTypeId)
+            assertEquals(2, viewModel.uiState.value.threads.size)
 
-        staleRefresh.complete(threadResult(4))
-        advanceUntilIdle()
+            staleRefresh.complete(threadResult(4))
+            advanceUntilIdle()
 
-        assertEquals(3, viewModel.uiState.value.currentTypeId)
-        assertEquals(2, viewModel.uiState.value.threads.size)
-        assertFalse(viewModel.uiState.value.isRefreshing)
-    }
+            assertEquals(3, viewModel.uiState.value.currentTypeId)
+            assertEquals(2, viewModel.uiState.value.threads.size)
+            assertFalse(viewModel.uiState.value.isRefreshing)
+        }
 
     // --- Sensitive forum content filtering ---
 
@@ -585,25 +657,30 @@ class ForumCacheRefreshViewModelTest {
     )
 
     @Test
-    fun `home hides boards whose name hits sensitive keyword by default`() = runTest(testDispatcher) {
-        val repository = FakeHomeRepository(mutableListOf(flow {
-            emit(
-                CachedLoadEvent.Fresh(
-                    CacheEntry(
-                        homeDataWithBoards("性息專區", "福利討論區"),
-                        1_000L,
-                        CacheSource.Network,
-                        false
+    fun `home hides boards whose name hits sensitive keyword by default`() =
+        runTest(testDispatcher) {
+            val repository = FakeHomeRepository(mutableListOf(flow {
+                emit(
+                    CachedLoadEvent.Fresh(
+                        CacheEntry(
+                            homeDataWithBoards("性息專區", "福利討論區"),
+                            1_000L,
+                            CacheSource.Network,
+                            false
+                        )
                     )
                 )
+            }))
+            val viewModel = ForumBoardsViewModel(
+                repository,
+                FakeForumSettingsReader(),
+                me.jbusdriver.modern.data.repository.ForumAccountSignals()
             )
-        }))
-        val viewModel = ForumBoardsViewModel(repository, FakeForumSettingsReader(), me.jbusdriver.modern.data.repository.ForumAccountSignals())
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        val boards = viewModel.uiState.value.groups.single().boards
-        assertEquals(listOf("福利討論區"), boards.map { it.name })
-    }
+            val boards = viewModel.uiState.value.groups.single().boards
+            assertEquals(listOf("福利討論區"), boards.map { it.name })
+        }
 
     @Test
     fun `home drops group emptied by sensitive board filtering`() = runTest(testDispatcher) {
@@ -611,14 +688,24 @@ class ForumCacheRefreshViewModelTest {
             banners = emptyList(),
             summary = me.jbusdriver.modern.domain.model.ForumHomeSummary(),
             boardGroups = listOf(
-                me.jbusdriver.modern.domain.model.ForumBoardGroup("敏感組", listOf(board(1, "性息"))),
-                me.jbusdriver.modern.domain.model.ForumBoardGroup("正常組", listOf(board(2, "討論區")))
+                me.jbusdriver.modern.domain.model.ForumBoardGroup(
+                    "敏感組",
+                    listOf(board(1, "性息"))
+                ),
+                me.jbusdriver.modern.domain.model.ForumBoardGroup(
+                    "正常組",
+                    listOf(board(2, "討論區"))
+                )
             )
         )
         val repository = FakeHomeRepository(mutableListOf(flow {
             emit(CachedLoadEvent.Fresh(CacheEntry(data, 1_000L, CacheSource.Network, false)))
         }))
-        val viewModel = ForumBoardsViewModel(repository, FakeForumSettingsReader(), me.jbusdriver.modern.data.repository.ForumAccountSignals())
+        val viewModel = ForumBoardsViewModel(
+            repository,
+            FakeForumSettingsReader(),
+            me.jbusdriver.modern.data.repository.ForumAccountSignals()
+        )
         advanceUntilIdle()
 
         val groups = viewModel.uiState.value.groups
@@ -626,25 +713,44 @@ class ForumCacheRefreshViewModelTest {
     }
 
     @Test
-    fun `thread list hides sensitive threads and type chips by default`() = runTest(testDispatcher) {
-        val repository = FakeThreadListRepository(mutableListOf(flow {
-            emit(CachedLoadEvent.Fresh(CacheEntry(sensitiveThreadResult(), 1_000L, CacheSource.Network, false)))
-        }))
-        val viewModel = ForumThreadListViewModel(
-            repository, FakeForumSettingsReader(),
-            me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"), SavedStateHandle()
-        )
-        advanceUntilIdle()
+    fun `thread list hides sensitive threads and type chips by default`() =
+        runTest(testDispatcher) {
+            val repository = FakeThreadListRepository(mutableListOf(flow {
+                emit(
+                    CachedLoadEvent.Fresh(
+                        CacheEntry(
+                            sensitiveThreadResult(),
+                            1_000L,
+                            CacheSource.Network,
+                            false
+                        )
+                    )
+                )
+            }))
+            val viewModel = ForumThreadListViewModel(
+                repository, FakeForumSettingsReader(),
+                me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"), SavedStateHandle()
+            )
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        assertEquals(listOf(1, 3), state.threads.map { it.tid })
-        assertEquals(listOf(6), state.typeFilters.map { it.typeId })
-    }
+            val state = viewModel.uiState.value
+            assertEquals(listOf(1, 3), state.threads.map { it.tid })
+            assertEquals(listOf(6), state.typeFilters.map { it.typeId })
+        }
 
     @Test
     fun `thread list keeps sensitive content when setting enabled`() = runTest(testDispatcher) {
         val repository = FakeThreadListRepository(mutableListOf(flow {
-            emit(CachedLoadEvent.Fresh(CacheEntry(sensitiveThreadResult(), 1_000L, CacheSource.Network, false)))
+            emit(
+                CachedLoadEvent.Fresh(
+                    CacheEntry(
+                        sensitiveThreadResult(),
+                        1_000L,
+                        CacheSource.Network,
+                        false
+                    )
+                )
+            )
         }))
         val viewModel = ForumThreadListViewModel(
             repository, FakeForumSettingsReader(MutableStateFlow(true)),

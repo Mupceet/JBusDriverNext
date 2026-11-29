@@ -220,7 +220,7 @@ fun parseForumThreadDetail(doc: Document, baseUrl: String): ForumThreadDetail {
         val replyAvatars = replies.map { it.authorAvatar }.filter { it.isNotBlank() }
         KLog.d(
             "ForumParse detailUrl=${doc.location()} firstAvatar=$avatarSrc " +
-                "replyAvatars=$replyAvatars",
+                    "replyAvatars=$replyAvatars",
             "ForumParse"
         )
     }
@@ -248,7 +248,8 @@ fun parseForumThreadDetail(doc: Document, baseUrl: String): ForumThreadDetail {
         pid = firstPostPid,
         commentPageInfo = firstPostCommentPageInfo,
         authorGroup = authorGroup,
-        favoriteCount = favoriteLink?.selectFirst("#favoritenumber")?.text()?.trim()?.toIntOrNull() ?: 0,
+        favoriteCount = favoriteLink?.selectFirst("#favoritenumber")?.text()?.trim()?.toIntOrNull()
+            ?: 0,
         // 相对链接原样保留（含 formhash 令牌），提交时由仓库层补 baseUrl/forum/ 前缀
         favoriteActionUrl = favoriteLink?.attr("href")?.trim().orEmpty()
     )
@@ -320,7 +321,8 @@ private fun parseForumComments(root: Element?, baseUrl: String): List<Comment> =
         val authorElement = row.select(".psta a.xw1, .psti a.xi2, .psta a[href*=uid]")
             .firstOrNull { it.text().isNotBlank() }
         val author = authorElement?.text()?.trim().orEmpty()
-        val avatar = row.selectFirst(".psta img[src]")?.attr("src").orEmpty().wrapForumImage(baseUrl)
+        val avatar =
+            row.selectFirst(".psta img[src]")?.attr("src").orEmpty().wrapForumImage(baseUrl)
         val timeElement = body.selectFirst(".xg1")
             ?: body.selectFirst(".xg1 span[title]")
             ?: body.selectFirst(".xg1 span")

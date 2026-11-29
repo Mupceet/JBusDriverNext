@@ -106,7 +106,8 @@ class CollectCategoryViewModelTest {
 
     @Test
     fun exportRethrowsCancellationWithoutActionFailedEvent() = runTest(dispatcher) {
-        val gateway = FakeCollectionDocumentGateway(writeFailure = CancellationException("cancelled"))
+        val gateway =
+            FakeCollectionDocumentGateway(writeFailure = CancellationException("cancelled"))
         val repository = FakeCollectRepository(exportJson = "{}")
         val viewModel = CollectCategoryViewModel(repository, gateway, dispatcher)
         val events = mutableListOf<CollectActionEvent>()

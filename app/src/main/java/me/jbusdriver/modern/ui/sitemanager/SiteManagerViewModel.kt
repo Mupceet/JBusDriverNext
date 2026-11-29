@@ -9,11 +9,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.jbusdriver.R
@@ -144,10 +144,10 @@ class SiteManagerViewModel @Inject constructor(
     fun addAllPresetMirrors() {
         viewModelScope.launch {
             val knownNormalized = (
-                listOf(me.jbusdriver.modern.core.site.DEFAULT_SITE_URL) +
-                    store.customBaseUrls.first() +
-                    store.cachedMirrorUrls.first()
-                )
+                    listOf(me.jbusdriver.modern.core.site.DEFAULT_SITE_URL) +
+                            store.customBaseUrls.first() +
+                            store.cachedMirrorUrls.first()
+                    )
                 .map { normalizeBaseUrl(it) }
                 .toSet()
             var added = 0

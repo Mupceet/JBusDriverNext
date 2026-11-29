@@ -41,7 +41,10 @@ class GsonExtTest {
     @Test
     fun `date adapter parses epoch millis and iso timestamps`() {
         assertEquals(Date(1234L), GSON.fromJson<JsonFixture>("""{"createdAt":1234}""")?.createdAt)
-        assertEquals(Date(0L), GSON.fromJson<JsonFixture>("""{"createdAt":"1970-01-01T00:00:00Z"}""")?.createdAt)
+        assertEquals(
+            Date(0L),
+            GSON.fromJson<JsonFixture>("""{"createdAt":"1970-01-01T00:00:00Z"}""")?.createdAt
+        )
     }
 
     @Test

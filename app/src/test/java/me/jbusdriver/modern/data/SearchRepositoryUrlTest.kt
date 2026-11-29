@@ -1,10 +1,10 @@
 package me.jbusdriver.modern.data
 
-import me.jbusdriver.modern.data.repository.DefaultSearchRepository
 import kotlinx.coroutines.test.runTest
 import me.jbusdriver.modern.core.cache.CacheStore
 import me.jbusdriver.modern.core.http.HtmlClient
 import me.jbusdriver.modern.core.site.SiteConfig
+import me.jbusdriver.modern.data.repository.DefaultSearchRepository
 import me.jbusdriver.modern.domain.model.SearchType
 import okhttp3.OkHttpClient
 import org.jsoup.Jsoup
@@ -59,7 +59,8 @@ class SearchRepositoryUrlTest {
             siteConfig = fakeSiteConfig()
         )
 
-        val result = repository.searchMovies(SearchType.CENSORED, "abc", page = 2, forceRefresh = true)
+        val result =
+            repository.searchMovies(SearchType.CENSORED, "abc", page = 2, forceRefresh = true)
 
         assertEquals("Movie", result.movies.single().title)
         assertEquals("https://example.test/cover.jpg", result.movies.single().imageUrl)

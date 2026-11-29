@@ -30,10 +30,10 @@ object VideoCodeMatcher {
     private val tokenRegex =
         Regex(
             """\d{6}[-_]\d{2,4}""" +
-                """|\d{2,3}[kK](?![A-Za-z0-9])""" +
-                """|[A-Za-z][-_]\d{2,5}""" +
-                """|\d{1,4}[A-Za-z]{2,}[-_]\d{2,}""" +
-                """|[A-Za-z][A-Za-z0-9]{1,9}[-_]?[A-Za-z0-9-]*"""
+                    """|\d{2,3}[kK](?![A-Za-z0-9])""" +
+                    """|[A-Za-z][-_]\d{2,5}""" +
+                    """|\d{1,4}[A-Za-z]{2,}[-_]\d{2,}""" +
+                    """|[A-Za-z][A-Za-z0-9]{1,9}[-_]?[A-Za-z0-9-]*"""
         )
 
     // 番号必须含至少 2 位连续数字（序号段）。
@@ -70,7 +70,7 @@ object VideoCodeMatcher {
         val normalizedCode = normalizeSeparators(target)
         if (normalizedName == normalizedCode) return true
         return normalizedName.length > normalizedCode.length &&
-            normalizedName.startsWith(normalizedCode) &&
-            !normalizedName[normalizedCode.length].isLetterOrDigit()
+                normalizedName.startsWith(normalizedCode) &&
+                !normalizedName[normalizedCode.length].isLetterOrDigit()
     }
 }

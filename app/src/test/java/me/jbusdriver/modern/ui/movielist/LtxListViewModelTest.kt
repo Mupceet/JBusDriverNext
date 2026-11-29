@@ -18,6 +18,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import me.jbusdriver.R
 import me.jbusdriver.modern.core.GSON
+import me.jbusdriver.modern.core.http.LtxWebSession
+import me.jbusdriver.modern.core.http.LtxWebViewSession
 import me.jbusdriver.modern.core.site.SiteConfig
 import me.jbusdriver.modern.data.db.entity.LtxMovie
 import me.jbusdriver.modern.data.db.entity.LtxResolveState
@@ -32,8 +34,6 @@ import me.jbusdriver.modern.data.settings.LtxSettingsSource
 import me.jbusdriver.modern.domain.model.DeleteResult
 import me.jbusdriver.modern.domain.model.LocalVideo
 import me.jbusdriver.modern.domain.model.LocalVideoGroup
-import me.jbusdriver.modern.core.http.LtxWebSession
-import me.jbusdriver.modern.core.http.LtxWebViewSession
 import me.jbusdriver.modern.domain.model.LocalVideoSummary
 import me.jbusdriver.modern.domain.model.LtxEntry
 import me.jbusdriver.modern.domain.model.LtxLink
@@ -43,7 +43,6 @@ import me.jbusdriver.modern.test.FakeCollectionUiPrefs
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -70,7 +69,11 @@ class LtxListViewModelTest {
         /** 目录首页缓存（SWR stale 侧）；null = 无缓存。 */
         var cachedCatalog: LtxCatalogCache? = null
 
-        override suspend fun loadPage(query: LtxListQuery, snapshot: String?, offset: Int): LtxPage {
+        override suspend fun loadPage(
+            query: LtxListQuery,
+            snapshot: String?,
+            offset: Int
+        ): LtxPage {
             calls += PageCall(query, snapshot, offset)
             nextError?.let { nextError = null; throw it }
             val page = pageFactory?.invoke(query, snapshot, offset)
@@ -81,7 +84,9 @@ class LtxListViewModelTest {
         override suspend fun peekCachedPage(query: LtxListQuery): LtxCatalogCache? = cachedCatalog
         override suspend fun findByCode(code: String): LtxEntry? = null
         override val verificationRequests: MutableSharedFlow<Unit> = MutableSharedFlow()
-        override val sessionAdopted: MutableSharedFlow<Unit> = MutableSharedFlow(extraBufferCapacity = 1)
+        override val sessionAdopted: MutableSharedFlow<Unit> =
+            MutableSharedFlow(extraBufferCapacity = 1)
+
         override fun adoptWebSession(session: LtxWebSession) = Unit
         override fun adoptCryptoSession(session: LtxWebViewSession) = Unit
         override suspend fun currentOrigin(): String = "https://ltx.example.test"
@@ -108,6 +113,7 @@ class LtxListViewModelTest {
             snapshotsGate?.await()
             emitAll(rows)
         }
+
         override suspend fun findResolvedMovie(code: String, baseUrl: String): Movie? = null
     }
 
@@ -136,7 +142,14 @@ class LtxListViewModelTest {
         override fun observeShowUncollectedLocal() = flowOf(false)
         override suspend fun setShowUncollectedLocal(value: Boolean) {}
         override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-        override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+        override suspend fun snapshotMetadata(
+            code: String,
+            title: String,
+            imageUrl: String,
+            date: String,
+            censorType: String?
+        ) {
+        }
     }
 
     private fun entry(
@@ -149,7 +162,14 @@ class LtxListViewModelTest {
     ) = LtxEntry(
         code = code,
         links = if (withLink) {
-            listOf(LtxLink(LtxLinkType.ED2K, "ed2k://|file|$code|1|00000000000000000000000000000000|/", code, 1L))
+            listOf(
+                LtxLink(
+                    LtxLinkType.ED2K,
+                    "ed2k://|file|$code|1|00000000000000000000000000000000|/",
+                    code,
+                    1L
+                )
+            )
         } else {
             emptyList()
         },
@@ -166,7 +186,13 @@ class LtxListViewModelTest {
         snapshot: String? = "snap",
         updatedAt: Long = 42L,
         offset: Int = 0,
-    ) = LtxPage(entries = entries, total = total, snapshot = snapshot, updatedAtMillis = updatedAt, offset = offset)
+    ) = LtxPage(
+        entries = entries,
+        total = total,
+        snapshot = snapshot,
+        updatedAtMillis = updatedAt,
+        offset = offset
+    )
 
     private fun createViewModel(
         ltxRepo: LtxRepository = FakeLtxRepository(),
@@ -263,7 +289,13 @@ class LtxListViewModelTest {
                     resolveState = LtxResolveState.RESOLVED,
                     movieUrlPath = "/AAA-003",
                     movieJson = GSON.toJson(
-                        Movie(title = "R", imageUrl = "", code = "AAA-003", date = "2026-06-01", link = "/AAA-003")
+                        Movie(
+                            title = "R",
+                            imageUrl = "",
+                            code = "AAA-003",
+                            date = "2026-06-01",
+                            link = "/AAA-003"
+                        )
                     ),
                 )
             )
@@ -289,7 +321,11 @@ class LtxListViewModelTest {
                     page(entries = listOf(entry("AAA-001", isPending = true)), snapshot = "s0")
                 } else {
                     page(
-                        entries = listOf(entry("AAA-003"), entry("AAA-002"), entry("AAA-001", isPending = true)),
+                        entries = listOf(
+                            entry("AAA-003"),
+                            entry("AAA-002"),
+                            entry("AAA-001", isPending = true)
+                        ),
                         snapshot = "s0",
                     )
                 }
@@ -310,40 +346,53 @@ class LtxListViewModelTest {
     }
 
     @Test
-    fun updateSortFieldAndDirectionReloadWithServerSortAndPersistPreference() = runTest(testDispatcher) {
-        val prefs = FakeCollectionUiPrefs()
-        val repo = FakeLtxRepository().apply {
-            pageFactory = { query, _, _ ->
-                page(entries = listOf(entry("AAA-001"), entry("AAA-002"), entry("AAA-003")), snapshot = "s0")
+    fun updateSortFieldAndDirectionReloadWithServerSortAndPersistPreference() =
+        runTest(testDispatcher) {
+            val prefs = FakeCollectionUiPrefs()
+            val repo = FakeLtxRepository().apply {
+                pageFactory = { query, _, _ ->
+                    page(
+                        entries = listOf(entry("AAA-001"), entry("AAA-002"), entry("AAA-003")),
+                        snapshot = "s0"
+                    )
+                }
             }
+            val viewModel = createViewModel(ltxRepo = repo, prefs = prefs)
+            viewModel.start()
+            advanceUntilIdle()
+
+            viewModel.updateSortField(LtxSortField.CODE)
+            viewModel.updateSortDirection(LtxSortDirection.ASC)
+            advanceUntilIdle()
+
+            // 排序是服务端参数：重查第 0 页（复用会话快照），客户端不重排返回结果
+            assertEquals(3, repo.calls.size)
+            assertEquals("s0", repo.calls[1].snapshot)
+            assertEquals("code", repo.calls[1].query.sort.field)
+            assertEquals("desc", repo.calls[1].query.sort.dir)
+            assertEquals("asc", repo.calls[2].query.sort.dir)
+            assertEquals(
+                listOf("AAA-001", "AAA-002", "AAA-003"),
+                viewModel.uiState.value.items.map { it.code })
+            assertEquals("CODE", prefs.ltxSortField.value)
+            assertEquals("ASC", prefs.ltxSortDirection.value)
         }
-        val viewModel = createViewModel(ltxRepo = repo, prefs = prefs)
-        viewModel.start()
-        advanceUntilIdle()
-
-        viewModel.updateSortField(LtxSortField.CODE)
-        viewModel.updateSortDirection(LtxSortDirection.ASC)
-        advanceUntilIdle()
-
-        // 排序是服务端参数：重查第 0 页（复用会话快照），客户端不重排返回结果
-        assertEquals(3, repo.calls.size)
-        assertEquals("s0", repo.calls[1].snapshot)
-        assertEquals("code", repo.calls[1].query.sort.field)
-        assertEquals("desc", repo.calls[1].query.sort.dir)
-        assertEquals("asc", repo.calls[2].query.sort.dir)
-        assertEquals(listOf("AAA-001", "AAA-002", "AAA-003"), viewModel.uiState.value.items.map { it.code })
-        assertEquals("CODE", prefs.ltxSortField.value)
-        assertEquals("ASC", prefs.ltxSortDirection.value)
-    }
 
     @Test
     fun toggleResolveFilterIsLocalAndDoesNotRefetch() = runTest(testDispatcher) {
         val movieRepo = FakeLtxMovieRepository().apply {
-            rows.value = listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
+            rows.value =
+                listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
         }
         val repo = FakeLtxRepository().apply {
             pageFactory = { _, _, _ ->
-                page(entries = listOf(entry("AAA-003"), entry("AAA-002"), entry("AAA-001", isPending = true)), snapshot = "s0")
+                page(
+                    entries = listOf(
+                        entry("AAA-003"),
+                        entry("AAA-002"),
+                        entry("AAA-001", isPending = true)
+                    ), snapshot = "s0"
+                )
             }
         }
         val viewModel = createViewModel(ltxRepo = repo, movieRepo = movieRepo)
@@ -359,14 +408,24 @@ class LtxListViewModelTest {
 
         // 纯本地筛选：不发起网络重查，条目即时重算
         assertEquals(1, repo.calls.size)
-        assertEquals(listOf("AAA-003", "AAA-002", "AAA-001"), viewModel.uiState.value.items.map { it.code })
+        assertEquals(
+            listOf("AAA-003", "AAA-002", "AAA-001"),
+            viewModel.uiState.value.items.map { it.code })
         assertEquals(1, viewModel.uiState.value.activeFilterCount)
     }
 
     @Test
     fun resolveFilterToggleOffLastResetsToAll() = runTest(testDispatcher) {
         val repo = FakeLtxRepository().apply {
-            pageFactory = { _, _, _ -> page(entries = listOf(entry("AAA-003"), entry("AAA-002"), entry("AAA-001")), snapshot = "s0") }
+            pageFactory = { _, _, _ ->
+                page(
+                    entries = listOf(
+                        entry("AAA-003"),
+                        entry("AAA-002"),
+                        entry("AAA-001")
+                    ), snapshot = "s0"
+                )
+            }
         }
         val viewModel = createViewModel(ltxRepo = repo)
         viewModel.start()
@@ -390,10 +449,19 @@ class LtxListViewModelTest {
     fun resolveNowIsIdempotentAndSkipsTerminalStates() = runTest(testDispatcher) {
         val movieRepo = FakeLtxMovieRepository().apply {
             // AAA-002 站内未收录（终态，点击不应触发解析）
-            rows.value = listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
+            rows.value =
+                listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
         }
         val repo = FakeLtxRepository().apply {
-            pageFactory = { _, _, _ -> page(entries = listOf(entry("AAA-003"), entry("AAA-002"), entry("AAA-001")), snapshot = "s0") }
+            pageFactory = { _, _, _ ->
+                page(
+                    entries = listOf(
+                        entry("AAA-003"),
+                        entry("AAA-002"),
+                        entry("AAA-001")
+                    ), snapshot = "s0"
+                )
+            }
         }
         val viewModel = createViewModel(ltxRepo = repo, movieRepo = movieRepo)
         viewModel.start()
@@ -416,7 +484,12 @@ class LtxListViewModelTest {
         // 5 个未补全条目；gate 冻结 worker，途经先入队制造积压
         val repo = FakeLtxRepository().apply {
             pageFactory = { _, _, _ ->
-                page(entries = (1..5).map { entry("SCREEN-00$it", addedAtMillis = (6 - it).toLong()) }, snapshot = "s0")
+                page(entries = (1..5).map {
+                    entry(
+                        "SCREEN-00$it",
+                        addedAtMillis = (6 - it).toLong()
+                    )
+                }, snapshot = "s0")
             }
         }
         val pauseGate = CompletableDeferred<Unit>()
@@ -447,7 +520,8 @@ class LtxListViewModelTest {
         // 切排序 = 整表替换：旧列表的在途/排队补全任务应全部作废，
         // 新列表的补全由 UI 层停留窗口重新入队（单元测试不模拟 UI 层）
         val repo = FakeLtxRepository().apply {
-            pageFactory = { _, _, _ -> page(entries = (1..5).map { entry("SCREEN-00$it") }, snapshot = "s0") }
+            pageFactory =
+                { _, _, _ -> page(entries = (1..5).map { entry("SCREEN-00$it") }, snapshot = "s0") }
         }
         val pauseGate = CompletableDeferred<Unit>()
         val movieRepo = FakeLtxMovieRepository().apply { gate = pauseGate }
@@ -477,11 +551,15 @@ class LtxListViewModelTest {
         // 就绪后 recompute 刷新条目状态，停留窗口重新入队只收未补全条目。
         val repo = FakeLtxRepository().apply {
             pageFactory = { _, _, _ ->
-                page(entries = listOf(entry("AAA-003"), entry("AAA-002"), entry("AAA-001")), snapshot = "s0")
+                page(
+                    entries = listOf(entry("AAA-003"), entry("AAA-002"), entry("AAA-001")),
+                    snapshot = "s0"
+                )
             }
         }
         val movieRepo = FakeLtxMovieRepository().apply {
-            rows.value = listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
+            rows.value =
+                listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
             snapshotsGate = CompletableDeferred()
         }
         val viewModel = createViewModel(ltxRepo = repo, movieRepo = movieRepo)
@@ -501,12 +579,22 @@ class LtxListViewModelTest {
     }
 
     @Test
-    fun requestResolveSettledEnqueuesVisibleUnresolvedEntries() = runTest(testDispatcher) {        val movieRepo = FakeLtxMovieRepository().apply {
+    fun requestResolveSettledEnqueuesVisibleUnresolvedEntries() = runTest(testDispatcher) {
+        val movieRepo = FakeLtxMovieRepository().apply {
             // AAA-002 站内未收录（终态，停留补全应跳过）
-            rows.value = listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
+            rows.value =
+                listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
         }
         val repo = FakeLtxRepository().apply {
-            pageFactory = { _, _, _ -> page(entries = listOf(entry("AAA-003"), entry("AAA-002"), entry("AAA-001")), snapshot = "s0") }
+            pageFactory = { _, _, _ ->
+                page(
+                    entries = listOf(
+                        entry("AAA-003"),
+                        entry("AAA-002"),
+                        entry("AAA-001")
+                    ), snapshot = "s0"
+                )
+            }
         }
         val viewModel = createViewModel(ltxRepo = repo, movieRepo = movieRepo)
         viewModel.start()
@@ -523,7 +611,12 @@ class LtxListViewModelTest {
         // 5 个未补全条目；gate 冻结全部 worker 制造途经队列积压
         val repo = FakeLtxRepository().apply {
             pageFactory = { _, _, _ ->
-                page(entries = (1..5).map { entry("SCREEN-00$it", addedAtMillis = (6 - it).toLong()) }, snapshot = "s0")
+                page(entries = (1..5).map {
+                    entry(
+                        "SCREEN-00$it",
+                        addedAtMillis = (6 - it).toLong()
+                    )
+                }, snapshot = "s0")
             }
         }
         val pauseGate = CompletableDeferred<Unit>()
@@ -577,10 +670,19 @@ class LtxListViewModelTest {
     fun requestResolveVisibleSkipsTerminalStates() = runTest(testDispatcher) {
         val movieRepo = FakeLtxMovieRepository().apply {
             // AAA-002 站内未收录（终态，途经入队应跳过）
-            rows.value = listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
+            rows.value =
+                listOf(LtxMovie(code = "AAA-002", resolveState = LtxResolveState.NOT_FOUND))
         }
         val repo = FakeLtxRepository().apply {
-            pageFactory = { _, _, _ -> page(entries = listOf(entry("AAA-003"), entry("AAA-002"), entry("AAA-001")), snapshot = "s0") }
+            pageFactory = { _, _, _ ->
+                page(
+                    entries = listOf(
+                        entry("AAA-003"),
+                        entry("AAA-002"),
+                        entry("AAA-001")
+                    ), snapshot = "s0"
+                )
+            }
         }
         val viewModel = createViewModel(ltxRepo = repo, movieRepo = movieRepo)
         viewModel.start()
@@ -599,11 +701,21 @@ class LtxListViewModelTest {
             pageFactory = { _, _, offset ->
                 if (offset == 0) {
                     // 40 行（≥自动补页阈值）+ 总数 150：不触发自动补页，留手动滚动触发
-                    page(entries = (1..40).map { entry("ROW-%03d".format(it)) }, total = 150, snapshot = "s0")
+                    page(
+                        entries = (1..40).map { entry("ROW-%03d".format(it)) },
+                        total = 150,
+                        snapshot = "s0"
+                    )
                 } else {
                     // 第二页含与第一页重复的 ROW-001（快照同码双行分处两页的情形）
                     page(
-                        entries = listOf(entry("ROW-001")) + (41..80).map { entry("ROW-%03d".format(it)) },
+                        entries = listOf(entry("ROW-001")) + (41..80).map {
+                            entry(
+                                "ROW-%03d".format(
+                                    it
+                                )
+                            )
+                        },
                         total = 150,
                         snapshot = "s0",
                         offset = offset,
@@ -637,9 +749,18 @@ class LtxListViewModelTest {
         val repo = FakeLtxRepository().apply {
             pageFactory = { _, _, offset ->
                 if (offset == 0) {
-                    page(entries = (1..40).map { entry("ROW-%03d".format(it)) }, total = 80, snapshot = "s0")
+                    page(
+                        entries = (1..40).map { entry("ROW-%03d".format(it)) },
+                        total = 80,
+                        snapshot = "s0"
+                    )
                 } else {
-                    page(entries = (41..80).map { entry("ROW-%03d".format(it)) }, total = 80, snapshot = "s0", offset = offset)
+                    page(
+                        entries = (41..80).map { entry("ROW-%03d".format(it)) },
+                        total = 80,
+                        snapshot = "s0",
+                        offset = offset
+                    )
                 }
             }
         }
@@ -664,7 +785,10 @@ class LtxListViewModelTest {
             pageFactory = { _, snapshot, _ ->
                 if (snapshot == "s0") throw LtxSnapshotExpiredException()
                 // 首查（snapshot=null）建快照 s0；重查（丢快照）服务端返回新快照
-                page(entries = listOf(entry("AAA-001"), entry("AAA-002")), snapshot = snapshot ?: "s0")
+                page(
+                    entries = listOf(entry("AAA-001"), entry("AAA-002")),
+                    snapshot = snapshot ?: "s0"
+                )
             }
         }
         val viewModel = createViewModel(ltxRepo = repo)
@@ -694,7 +818,11 @@ class LtxListViewModelTest {
                     throw LtxSnapshotExpiredException()
                 }
                 if (offset == 0) {
-                    page(entries = (1..40).map { entry("ROW-%03d".format(it)) }, total = 150, snapshot = "s0")
+                    page(
+                        entries = (1..40).map { entry("ROW-%03d".format(it)) },
+                        total = 150,
+                        snapshot = "s0"
+                    )
                 } else {
                     page(
                         entries = (41..80).map { entry("ROW-%03d".format(it)) },
@@ -733,7 +861,11 @@ class LtxListViewModelTest {
         val repo = FakeLtxRepository().apply {
             pageFactory = { _, _, offset ->
                 if (offset == 0) {
-                    page(entries = (1..40).map { entry("ROW-%03d".format(it)) }, total = 150, snapshot = "s0")
+                    page(
+                        entries = (1..40).map { entry("ROW-%03d".format(it)) },
+                        total = 150,
+                        snapshot = "s0"
+                    )
                 } else {
                     throw IOException("network error")
                 }
@@ -779,7 +911,8 @@ class LtxListViewModelTest {
     @Test
     fun protocolUpgradeFailureShowsProtocolError() = runTest(testDispatcher) {
         val repo = FakeLtxRepository().apply {
-            nextError = me.jbusdriver.modern.data.ltx.LtxProtocolException("https://ltx.example.test")
+            nextError =
+                me.jbusdriver.modern.data.ltx.LtxProtocolException("https://ltx.example.test")
         }
         val viewModel = createViewModel(ltxRepo = repo)
         viewModel.start()
@@ -854,7 +987,12 @@ class LtxListViewModelTest {
             )
             pageFactory = { _, _, offset ->
                 // 翻页走网络（缓存页快照为 null → 服务端新建快照）
-                page(entries = listOf(entry("ROW-$offset")), total = 150, snapshot = "fresh", offset = offset)
+                page(
+                    entries = listOf(entry("ROW-$offset")),
+                    total = 150,
+                    snapshot = "fresh",
+                    offset = offset
+                )
             }
         }
         val viewModel = createViewModel(ltxRepo = repo)
@@ -882,7 +1020,12 @@ class LtxListViewModelTest {
                 storedAtMillis = System.currentTimeMillis() - LTX_CATALOG_CACHE_FRESH_MILLIS - 1,
             )
             pageFactory = { _, _, _ ->
-                page(entries = listOf(entry("NET-001"), entry("NET-002")), total = 2, snapshot = "s9", updatedAt = 99L)
+                page(
+                    entries = listOf(entry("NET-001"), entry("NET-002")),
+                    total = 2,
+                    snapshot = "s9",
+                    updatedAt = 99L
+                )
             }
         }
         val viewModel = createViewModel(ltxRepo = repo)

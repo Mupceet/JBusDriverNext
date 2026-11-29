@@ -68,7 +68,8 @@ object NetClient {
             // The existmag header (set by fetchHtmlResponse via existMagCookieValue) carries the
             // desired cookie value; requests that don't set it default to magnet-only.
             val existMagValue = request.header(EXIST_MAG_COOKIE) ?: existMagCookieValue(false)
-            val mergedCookies = mergeControlledCookie(existingCookies, EXIST_MAG_COOKIE, existMagValue)
+            val mergedCookies =
+                mergeControlledCookie(existingCookies, EXIST_MAG_COOKIE, existMagValue)
             val prepared = request.newBuilder()
                 .header("User-Agent", USER_AGENT)
                 .header("Cookie", mergedCookies)

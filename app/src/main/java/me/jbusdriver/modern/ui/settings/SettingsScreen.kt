@@ -3,7 +3,6 @@ package me.jbusdriver.modern.ui.settings
 import android.os.Build
 import android.text.format.Formatter
 import android.widget.Toast
-import me.jbusdriver.modern.core.copy
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -11,8 +10,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -69,13 +68,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import me.jbusdriver.BuildConfig
 import me.jbusdriver.R
+import me.jbusdriver.modern.core.copy
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
-import me.jbusdriver.modern.data.settings.MovieLoadMode
 import me.jbusdriver.modern.data.settings.MovieListStyle
+import me.jbusdriver.modern.data.settings.MovieLoadMode
 import me.jbusdriver.modern.data.settings.ThemeMode
-import me.jbusdriver.modern.domain.model.LocalVideoSummary
 import me.jbusdriver.modern.domain.model.LocalVideo
+import me.jbusdriver.modern.domain.model.LocalVideoSummary
 import me.jbusdriver.modern.ui.components.SelectableDropdownItem
 import me.jbusdriver.modern.ui.components.hazeSourceContent
 import me.jbusdriver.modern.ui.components.hazeTopBar
@@ -357,7 +357,10 @@ private fun AppearanceCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(R.string.theme_mode), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.theme_mode),
+                    style = MaterialTheme.typography.bodyLarge
+                )
                 Box {
                     Text(
                         themeModeLabel(themeMode),
@@ -402,7 +405,9 @@ private fun AppearanceCard(
 
             // Forum sub-options — lightly indented under the forum toggle when enabled
             AnimatedVisibility(visible = showForumTab) {
-                Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp)) {
+                Column(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp)) {
                     SwitchRow("自動載入動圖", autoLoadGifs, onAutoLoadGifsChange)
                     SwitchRow("論壇賬號", forumAccountEnabled, onForumAccountEnabledChange)
                     FloorOrderRow(forumFloorOrder, onForumFloorOrderChange)
@@ -946,7 +951,9 @@ private fun LocalVideoCard(
             // 已排除的本地视频（长按未收藏卡片 → 排除；此处可恢复）
             if (excludedVideos.isNotEmpty()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -967,7 +974,9 @@ private fun LocalVideoCard(
                             LazyColumn {
                                 items(excludedVideos, key = { it.uri }) { video ->
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Column(Modifier.weight(1f)) {

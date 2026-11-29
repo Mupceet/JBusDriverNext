@@ -63,9 +63,9 @@ class DefaultAppUpdateRepository @Inject constructor(
         val downloadUrl = requireNotNull(asset.browserDownloadUrl) {
             "Release asset without browser_download_url"
         }
-            AppUpdateInfo(
-                versionName = tagName.removePrefix("v").removePrefix("V"),
-                releaseNotes = releaseNotesMarkdown(release.body),
+        AppUpdateInfo(
+            versionName = tagName.removePrefix("v").removePrefix("V"),
+            releaseNotes = releaseNotesMarkdown(release.body),
             downloadUrl = resolveDownloadUrl(downloadUrl),
             fileName = asset.name,
             fileSizeBytes = asset.size ?: 0L,

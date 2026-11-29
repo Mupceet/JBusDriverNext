@@ -136,6 +136,7 @@ class LinkMovieListViewModel @AssistedInject constructor(
 
     /** 列表类型，如 "actress" 表示女优关联影片 */
     private var listType: String = ""
+
     /** 分页/顶部开关/请求代际的状态机 */
     private val swr = PagedSwrStateHolder<ListRequestIdentity>()
     private var firstPageJob: Job? = null
@@ -161,7 +162,12 @@ class LinkMovieListViewModel @AssistedInject constructor(
      * @param avatarUrl 头像 URL（保留参数，当前未使用）
      * @param defaultShowAll 是否显示全部影片（含无磁力链接的影片），作为该链接的初始筛选值
      */
-    fun setLink(url: String, type: String = "", avatarUrl: String = "", defaultShowAll: Boolean = false) {
+    fun setLink(
+        url: String,
+        type: String = "",
+        avatarUrl: String = "",
+        defaultShowAll: Boolean = false
+    ) {
         if (linkUrl == url && _uiState.value.movies.isNotEmpty()) return
         linkUrl = url
         listType = type
@@ -180,11 +186,11 @@ class LinkMovieListViewModel @AssistedInject constructor(
         val state = _uiState.value
         if (state.showAll == showAll) return
         val shouldReload = linkUrl.isNotBlank() && (
-            state.movies.isNotEmpty() ||
-                state.isLoading ||
-                state.isRefreshing ||
-                state.isRevalidating
-            )
+                state.movies.isNotEmpty() ||
+                        state.isLoading ||
+                        state.isRefreshing ||
+                        state.isRevalidating
+                )
         if (shouldReload) firstPageJob?.cancel()
         _uiState.update {
             it.copy(
@@ -338,11 +344,11 @@ class LinkMovieListViewModel @AssistedInject constructor(
                             )
                             if (reduction.outcome == FreshRevalidateOutcome.ApplyImmediately) {
                                 swr.pages.startFirstPage()
-                        }
-                        _uiState.value = reduction.state
-                        if (reduction.outcome == FreshRevalidateOutcome.StorePending) {
-                            _messages.emit(UserMessage(R.string.new_data_available))
-                        }
+                            }
+                            _uiState.value = reduction.state
+                            if (reduction.outcome == FreshRevalidateOutcome.StorePending) {
+                                _messages.emit(UserMessage(R.string.new_data_available))
+                            }
                         }
 
                         is CachedLoadEvent.Failure -> {
@@ -387,29 +393,29 @@ class LinkMovieListViewModel @AssistedInject constructor(
                         is CachedLoadEvent.Cached -> Unit
                         is CachedLoadEvent.Fresh -> {
                             _uiState.update {
-                            it.copy(
-                                movies = event.entry.value.movies.map { m -> m.toUiModel() },
-                                pageInfo = event.entry.value.pageInfo,
-                                isLoading = false,
-                                isRefreshing = false,
-                                filterInfo = event.entry.value.filterInfo
-                            )
+                                it.copy(
+                                    movies = event.entry.value.movies.map { m -> m.toUiModel() },
+                                    pageInfo = event.entry.value.pageInfo,
+                                    isLoading = false,
+                                    isRefreshing = false,
+                                    filterInfo = event.entry.value.filterInfo
+                                )
                             }
                         }
 
-                    is CachedLoadEvent.Failure -> {
-                        val hadContent = _uiState.value.movies.isNotEmpty()
-                        _uiState.update {
-                            it.copy(
-                                isLoading = false,
-                                isRefreshing = false,
-                                error = if (it.movies.isEmpty()) R.string.load_failed else it.error
-                            )
+                        is CachedLoadEvent.Failure -> {
+                            val hadContent = _uiState.value.movies.isNotEmpty()
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    isRefreshing = false,
+                                    error = if (it.movies.isEmpty()) R.string.load_failed else it.error
+                                )
+                            }
+                            if (hadContent) {
+                                _messages.emit(UserMessage(R.string.refresh_failed))
+                            }
                         }
-                        if (hadContent) {
-                            _messages.emit(UserMessage(R.string.refresh_failed))
-                        }
-                    }
                     }
                 }
         }

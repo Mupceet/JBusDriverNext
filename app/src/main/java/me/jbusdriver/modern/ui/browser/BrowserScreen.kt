@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
-import androidx.core.net.toUri
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -61,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -176,7 +176,8 @@ fun BrowserScreen(
             val status = runCatching { webView.probeStatusAwait(spec.probeUrl) }
                 .getOrNull()?.status
             if (status != null && status in spec.acceptStatuses) {
-                val ready = spec.postGate?.let { runCatching { it(status, webView) }.getOrNull() } ?: true
+                val ready =
+                    spec.postGate?.let { runCatching { it(status, webView) }.getOrNull() } ?: true
                 if (ready) {
                     val session = webView.currentWebSession(spec.probeUrl)
                     if (session != null) {
@@ -297,8 +298,8 @@ fun BrowserScreen(
                 }
 
                 (result.type == WebView.HitTestResult.IMAGE_TYPE ||
-                    result.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) &&
-                    !hitUrl.isNullOrBlank() -> {
+                        result.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) &&
+                        !hitUrl.isNullOrBlank() -> {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     longPressTarget = LongPressTarget.Image(hitUrl)
                     true

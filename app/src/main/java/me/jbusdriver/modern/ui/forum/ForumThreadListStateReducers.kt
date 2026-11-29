@@ -6,7 +6,6 @@ import me.jbusdriver.modern.core.cache.CachedLoadEvent
 import me.jbusdriver.modern.core.cache.FreshRevalidateOutcome
 import me.jbusdriver.modern.core.cache.mergeFirstPage
 import me.jbusdriver.modern.domain.model.ForumThreadPageResult
-import me.jbusdriver.modern.domain.model.hasNext
 
 internal data class ForumThreadListFreshReduction(
     val state: ForumThreadListUiState,
@@ -71,6 +70,7 @@ private inline fun ForumThreadListUiState.applyFreshEntry(
         // 静默就地刷新，不弹"有新数据"提示，也不打断已滚动的列表。
         threads.take(fresh.threads.size).map { it.tid } == fresh.threads.map { it.tid } ->
             FreshRevalidateOutcome.ApplyInPlace
+
         else -> FreshRevalidateOutcome.StorePending
     }
     return when (outcome) {

@@ -1,12 +1,13 @@
 package me.jbusdriver.modern.data.repository
 
+import android.webkit.CookieManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import me.jbusdriver.modern.KLog
@@ -15,21 +16,21 @@ import me.jbusdriver.modern.core.cache.CachedLoadEvent
 import me.jbusdriver.modern.core.cache.ForumCacheTtl
 import me.jbusdriver.modern.core.cache.firstCachedOrFresh
 import me.jbusdriver.modern.core.cache.observeCached
-import me.jbusdriver.modern.core.site.SiteConfig
-import me.jbusdriver.modern.data.parser.parseDiscuzMessage
-import me.jbusdriver.modern.data.parser.parseForumFloorComments
-import me.jbusdriver.modern.data.parser.parseForumHomeData
-import me.jbusdriver.modern.data.parser.parseForumThreadDetail
-import me.jbusdriver.modern.data.parser.parseForumThreads
-import me.jbusdriver.modern.data.parser.parseLoginForm
-import me.jbusdriver.modern.data.parser.parseForumLoginState
-import me.jbusdriver.modern.data.parser.parseForumUserProfile
-import me.jbusdriver.modern.data.parser.parseUserFavorites
-import me.jbusdriver.modern.data.parser.parseUserThreadList
 import me.jbusdriver.modern.core.http.BrowserCookiePersister
 import me.jbusdriver.modern.core.http.BrowserSessionClient
 import me.jbusdriver.modern.core.http.ForumAuthCookieCleaner
 import me.jbusdriver.modern.core.http.NetClient
+import me.jbusdriver.modern.core.site.SiteConfig
+import me.jbusdriver.modern.data.parser.parseDiscuzMessage
+import me.jbusdriver.modern.data.parser.parseForumFloorComments
+import me.jbusdriver.modern.data.parser.parseForumHomeData
+import me.jbusdriver.modern.data.parser.parseForumLoginState
+import me.jbusdriver.modern.data.parser.parseForumThreadDetail
+import me.jbusdriver.modern.data.parser.parseForumThreads
+import me.jbusdriver.modern.data.parser.parseForumUserProfile
+import me.jbusdriver.modern.data.parser.parseLoginForm
+import me.jbusdriver.modern.data.parser.parseUserFavorites
+import me.jbusdriver.modern.data.parser.parseUserThreadList
 import me.jbusdriver.modern.data.settings.ForumAccountCache
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
@@ -48,7 +49,6 @@ import me.jbusdriver.modern.domain.model.ForumUserThreadPageResult
 import me.jbusdriver.modern.domain.model.ForumUserThreadType
 import okhttp3.FormBody
 import okhttp3.Request
-import android.webkit.CookieManager
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -126,7 +126,10 @@ interface ForumRepository {
     ): Flow<CachedLoadEvent<ForumUserThreadPageResult>>
 
     /** 我的收藏列表 SWR 流；下拉刷新用 forceRefresh 跳过缓存。 */
-    fun observeUserFavorites(page: Int, forceRefresh: Boolean = false): Flow<CachedLoadEvent<ForumFavoritePageResult>>
+    fun observeUserFavorites(
+        page: Int,
+        forceRefresh: Boolean = false
+    ): Flow<CachedLoadEvent<ForumFavoritePageResult>>
 
     suspend fun loadForumBoards(forceRefresh: Boolean = false): ForumHomeData
     suspend fun loadThreads(
@@ -252,7 +255,8 @@ class DefaultForumRepository @Inject constructor(
         val doc = fetchForumDocument(loginUrl)
         val form = parseLoginForm(doc)
             ?: throw IllegalStateException("登錄頁解析失敗，請稍後重試或改用網頁登入")
-        val imageUrl = "$baseUrl/forum/misc.php?mod=seccode&update=${System.currentTimeMillis()}&idhash=${form.seccodeHash}"
+        val imageUrl =
+            "$baseUrl/forum/misc.php?mod=seccode&update=${System.currentTimeMillis()}&idhash=${form.seccodeHash}"
         val bytes = withContext(Dispatchers.IO) {
             NetClient.glideOkHttpClient.newCall(
                 Request.Builder().url(imageUrl).header("Referer", loginUrl).build()
@@ -306,7 +310,11 @@ class DefaultForumRepository @Inject constructor(
             Result.success(state)
         } else {
             forumLogE("[Forum] login rejected, response head: ${responseText.take(200)}")
-            Result.failure(IllegalStateException(parseDiscuzMessage(responseText) ?: "登錄失敗，請檢查帳號密碼與驗證碼"))
+            Result.failure(
+                IllegalStateException(
+                    parseDiscuzMessage(responseText) ?: "登錄失敗，請檢查帳號密碼與驗證碼"
+                )
+            )
         }
     }
 
@@ -409,7 +417,8 @@ class DefaultForumRepository @Inject constructor(
     ): Flow<CachedLoadEvent<ForumUserProfile>> = flow {
         siteConfig.awaitReady()
         val baseUrl = siteConfig.baseUrl
-        val url = if (uid > 0) "$baseUrl/forum/home.php?mod=space&uid=$uid" else "$baseUrl/forum/home.php?mod=space"
+        val url =
+            if (uid > 0) "$baseUrl/forum/home.php?mod=space&uid=$uid" else "$baseUrl/forum/home.php?mod=space"
         forumLogD("[Forum] observeUserProfile: url=$url")
         emitAll(
             cacheStore.observeCached(
@@ -434,7 +443,8 @@ class DefaultForumRepository @Inject constructor(
     ): Flow<CachedLoadEvent<ForumUserThreadPageResult>> = flow {
         siteConfig.awaitReady()
         val baseUrl = siteConfig.baseUrl
-        val url = "$baseUrl/forum/home.php?mod=space&uid=$uid&do=thread&view=me&type=${type.param}&from=space&page=$page"
+        val url =
+            "$baseUrl/forum/home.php?mod=space&uid=$uid&do=thread&view=me&type=${type.param}&from=space&page=$page"
         forumLogD("[Forum] observeUserThreads: url=$url")
         emitAll(
             cacheStore.observeCached(
@@ -450,7 +460,10 @@ class DefaultForumRepository @Inject constructor(
         )
     }
 
-    override fun observeUserFavorites(page: Int, forceRefresh: Boolean): Flow<CachedLoadEvent<ForumFavoritePageResult>> = flow {
+    override fun observeUserFavorites(
+        page: Int,
+        forceRefresh: Boolean
+    ): Flow<CachedLoadEvent<ForumFavoritePageResult>> = flow {
         siteConfig.awaitReady()
         val baseUrl = siteConfig.baseUrl
         val url = "$baseUrl/forum/home.php?mod=space&do=favorite&view=me&type=thread&page=$page"
@@ -644,7 +657,8 @@ class DefaultForumRepository @Inject constructor(
     ): ForumCommentPageResult {
         siteConfig.awaitReady()
         val baseUrl = siteConfig.baseUrl
-        val url = "$baseUrl/forum/forum.php?mod=misc&action=commentmore&tid=$tid&pid=$pid&page=$page&inajax=1&ajaxtarget=comment_$pid"
+        val url =
+            "$baseUrl/forum/forum.php?mod=misc&action=commentmore&tid=$tid&pid=$pid&page=$page&inajax=1&ajaxtarget=comment_$pid"
         val referer = "$baseUrl/forum/forum.php?mod=viewthread&tid=$tid"
         forumLogD("[Forum] loadFloorComments: url=$url")
         return cacheStore.observeCached(
@@ -669,7 +683,8 @@ class DefaultForumRepository @Inject constructor(
         page: Int,
         typeId: Int?,
         threadOrder: ForumThreadOrder
-    ): String = "${forumCachePrefix(baseUrl)}:threads:$fid:$page:${typeId ?: "all"}:${threadOrder.cacheValue}"
+    ): String =
+        "${forumCachePrefix(baseUrl)}:threads:$fid:$page:${typeId ?: "all"}:${threadOrder.cacheValue}"
 
     private fun forumDetailCacheKey(
         baseUrl: String,
@@ -678,7 +693,8 @@ class DefaultForumRepository @Inject constructor(
         floorOrder: ForumFloorOrder,
         authorUid: Int?
     ): String {
-        val base = "${forumCachePrefix(baseUrl)}:detail:v3:$tid:$page:${floorOrder.name.lowercase()}"
+        val base =
+            "${forumCachePrefix(baseUrl)}:detail:v3:$tid:$page:${floorOrder.name.lowercase()}"
         return if (authorUid != null && authorUid > 0) "$base:author$authorUid" else base
     }
 

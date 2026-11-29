@@ -1,5 +1,8 @@
 package me.jbusdriver.modern.data.localvideo.javcode
 
+import me.jbusdriver.modern.data.localvideo.javcode.CodeScoringEngine.AMBIGUITY_GAP
+
+
 /**
  * 打分引擎：聚合各级 parser 的候选，按"来源基础分 + 已知前缀加成 + 多源一致加成"打分，
  * 只有唯一高分候选（与次高差距 >= [AMBIGUITY_GAP]）才判定为 confident 并自动选定番号，
@@ -26,7 +29,7 @@ object CodeScoringEngine {
         val best = ranked.first()
         val second = ranked.getOrNull(1)
         val confident = best.first >= CONFIDENT_THRESHOLD &&
-            (second == null || best.first - second.first >= AMBIGUITY_GAP)
+                (second == null || best.first - second.first >= AMBIGUITY_GAP)
         return if (confident) CodeResolution(best.second, MatchConfidence.CONFIDENT)
         else CodeResolution.NONE
     }

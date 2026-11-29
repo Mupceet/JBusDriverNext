@@ -110,7 +110,8 @@ class LtxChallengeTest {
     @Test
     fun `migrated json is not a human verification challenge`() {
         // 旧域 410 迁移公告
-        val json = """{"error":"原站已迁移至 https://ltxlib.dpdns.org/，旧版接口已停用","reason":"migrated","url":"https://ltxlib.dpdns.org/"}"""
+        val json =
+            """{"error":"原站已迁移至 https://ltxlib.dpdns.org/，旧版接口已停用","reason":"migrated","url":"https://ltxlib.dpdns.org/"}"""
         assertFalse(isLtxCloudflareChallenge(json))
     }
 

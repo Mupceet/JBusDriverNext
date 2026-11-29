@@ -65,7 +65,8 @@ class MovieDetailRepositoryTest {
         val urls = mutableListOf<String>()
         var fetchCount = 0
 
-        override suspend fun fetchHtml(url: String, showAll: Boolean, referer: String?): String = html
+        override suspend fun fetchHtml(url: String, showAll: Boolean, referer: String?): String =
+            html
 
         override suspend fun fetchDocument(url: String, showAll: Boolean): Document {
             fetchCount++

@@ -14,7 +14,10 @@ class WebViewHelperTest {
 
     @Test
     fun `unescape js string handles unicode escapes and leaves malformed escapes intact`() {
-        assertEquals("Alice 字 \\u12GZ", WebViewHelper.unescapeJsString(""""Alice \u5b57 \u12GZ""""))
+        assertEquals(
+            "Alice 字 \\u12GZ",
+            WebViewHelper.unescapeJsString(""""Alice \u5b57 \u12GZ"""")
+        )
     }
 
     @Test

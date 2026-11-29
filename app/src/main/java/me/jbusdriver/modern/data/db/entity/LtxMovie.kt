@@ -8,8 +8,10 @@ import androidx.room.PrimaryKey
 object LtxResolveState {
     /** 尚未在站内解析过（或上次解析失败，可重试）。 */
     const val UNRESOLVED = "UNRESOLVED"
+
     /** 已解析为站内影片，持有 Movie 快照。 */
     const val RESOLVED = "RESOLVED"
+
     /** 站内搜索无精确匹配（终态，不重试）。 */
     const val NOT_FOUND = "NOT_FOUND"
 }

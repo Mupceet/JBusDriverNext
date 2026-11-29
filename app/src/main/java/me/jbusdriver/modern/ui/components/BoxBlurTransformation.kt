@@ -5,7 +5,6 @@ import androidx.core.graphics.scale
 import coil.size.Size
 import coil.transform.Transformation
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -103,7 +102,7 @@ private fun blurAxis(
         for (x in 0..last) {
             dst[base + x * step] =
                 ((sumA / window) shl 24) or ((sumR / window) shl 16) or
-                    ((sumG / window) shl 8) or (sumB / window)
+                        ((sumG / window) shl 8) or (sumB / window)
             if (x < last) {
                 // 窗口右移一格：移出最左的采样，移入最右的下一格（越界处夹取到边缘）
                 val leaving = src[base + (x - radius).coerceIn(0, last) * step]

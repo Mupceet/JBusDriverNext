@@ -67,7 +67,14 @@ class MovieListViewModelTest {
         override fun observeShowUncollectedLocal() = flowOf(false)
         override suspend fun setShowUncollectedLocal(value: Boolean) {}
         override suspend fun deleteVideos(ids: List<Int>) = DeleteResult(0, 0)
-        override suspend fun snapshotMetadata(code: String, title: String, imageUrl: String, date: String, censorType: String?) {}
+        override suspend fun snapshotMetadata(
+            code: String,
+            title: String,
+            imageUrl: String,
+            date: String,
+            censorType: String?
+        ) {
+        }
     }
 
     private fun fullFakeRepo(
@@ -256,7 +263,16 @@ class MovieListViewModelTest {
                 revalidate: Boolean,
                 nowMillis: () -> Long
             ): Flow<CachedLoadEvent<MoviePageResult>> = flow {
-                emit(CachedLoadEvent.Fresh(CacheEntry(response.await(), 1L, CacheSource.Network, false)))
+                emit(
+                    CachedLoadEvent.Fresh(
+                        CacheEntry(
+                            response.await(),
+                            1L,
+                            CacheSource.Network,
+                            false
+                        )
+                    )
+                )
             }
 
             override suspend fun loadPage(
@@ -266,7 +282,11 @@ class MovieListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -279,7 +299,10 @@ class MovieListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         viewModel = MovieListViewModel(repository, stubLocalVideoRepo)
@@ -411,7 +434,11 @@ class MovieListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -424,7 +451,10 @@ class MovieListViewModelTest {
                 forceRefresh: Boolean
             ) = MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         viewModel = MovieListViewModel(repository, stubLocalVideoRepo)
@@ -554,7 +584,11 @@ class MovieListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -568,7 +602,10 @@ class MovieListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         viewModel = MovieListViewModel(repository, stubLocalVideoRepo)
@@ -588,7 +625,15 @@ class MovieListViewModelTest {
         oldRefresh.complete(
             MoviePageResult(
                 PageInfo(1, 2, listOf(1, 2)),
-                listOf(Movie("Stale Refresh", "http://img.jpg", "OLD-001", "2024-01-03", "http://old"))
+                listOf(
+                    Movie(
+                        "Stale Refresh",
+                        "http://img.jpg",
+                        "OLD-001",
+                        "2024-01-03",
+                        "http://old"
+                    )
+                )
             )
         )
         advanceUntilIdle()
@@ -642,7 +687,11 @@ class MovieListViewModelTest {
                 }
             }
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -656,7 +705,10 @@ class MovieListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         viewModel = MovieListViewModel(repository, stubLocalVideoRepo)
@@ -676,7 +728,15 @@ class MovieListViewModelTest {
         oldLoadMore.complete(
             MoviePageResult(
                 PageInfo(2, 3, listOf(1, 2, 3)),
-                listOf(Movie("Stale Page 2", "http://img.jpg", "OLD-002", "2024-01-03", "http://old2"))
+                listOf(
+                    Movie(
+                        "Stale Page 2",
+                        "http://img.jpg",
+                        "OLD-002",
+                        "2024-01-03",
+                        "http://old2"
+                    )
+                )
             )
         )
         advanceUntilIdle()
@@ -722,7 +782,11 @@ class MovieListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActresses(type: DataSourceType, page: Int, forceRefresh: Boolean) =
+            override suspend fun loadActresses(
+                type: DataSourceType,
+                page: Int,
+                forceRefresh: Boolean
+            ) =
                 emptyList<ActressInfo>() to PageInfo()
 
             override suspend fun loadGenreCategories(type: DataSourceType, forceRefresh: Boolean) =
@@ -736,7 +800,10 @@ class MovieListViewModelTest {
             ) =
                 MoviePageResult(PageInfo(), emptyList())
 
-            override suspend fun loadActressDetail(url: String, forceRefresh: Boolean): ActressDetail? =
+            override suspend fun loadActressDetail(
+                url: String,
+                forceRefresh: Boolean
+            ): ActressDetail? =
                 null
         }
         viewModel = MovieListViewModel(repository, stubLocalVideoRepo)
@@ -756,7 +823,15 @@ class MovieListViewModelTest {
         oldRevalidate.complete(
             MoviePageResult(
                 PageInfo(1, 2, listOf(1, 2)),
-                listOf(Movie("Stale Revalidate", "http://img.jpg", "OLD-003", "2024-01-03", "http://old3"))
+                listOf(
+                    Movie(
+                        "Stale Revalidate",
+                        "http://img.jpg",
+                        "OLD-003",
+                        "2024-01-03",
+                        "http://old3"
+                    )
+                )
             )
         )
         advanceUntilIdle()

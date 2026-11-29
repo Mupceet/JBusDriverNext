@@ -18,7 +18,10 @@ class ForumThreadParserFixtureTest {
         )
 
         assertTrue("threads should not be empty", result.threads.isNotEmpty())
-        assertTrue("fid=36 first page has 30 threads, got ${result.threads.size}", result.threads.size >= 20)
+        assertTrue(
+            "fid=36 first page has 30 threads, got ${result.threads.size}",
+            result.threads.size >= 20
+        )
         result.threads.forEach {
             assertTrue("tid invalid: $it", it.tid > 0)
             assertTrue("title blank: $it", it.title.isNotBlank())

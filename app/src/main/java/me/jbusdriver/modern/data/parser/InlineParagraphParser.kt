@@ -35,6 +35,7 @@ internal class InlineParagraphParser(private val baseUrl: String = "") {
                         isLink = true,
                         linkUrl = node.attr("href").wrapForumLink(baseUrl)
                     )
+
                     "font", "span" -> style.copy(
                         color = node.inlineColor() ?: style.color,
                         size = node.inlineSize(style.size)

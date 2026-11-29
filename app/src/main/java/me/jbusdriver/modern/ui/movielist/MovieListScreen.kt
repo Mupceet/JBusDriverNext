@@ -1,7 +1,6 @@
 package me.jbusdriver.modern.ui.movielist
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,9 +21,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -192,35 +191,35 @@ fun MovieListScreen(
                 )
             }
 
-                else -> {
-                    Box(Modifier.fillMaxSize()) {
-                        val filterBar: (@Composable () -> Unit)? = state.filterInfo?.let { info ->
-                            {
-                                MovieFilterBar(
-                                    magnetCount = info.magnetCount,
-                                    totalCount = info.totalCount,
-                                    showAll = state.showAll,
-                                    onToggle = onToggleShowAll
-                                )
-                            }
+            else -> {
+                Box(Modifier.fillMaxSize()) {
+                    val filterBar: (@Composable () -> Unit)? = state.filterInfo?.let { info ->
+                        {
+                            MovieFilterBar(
+                                magnetCount = info.magnetCount,
+                                totalCount = info.totalCount,
+                                showAll = state.showAll,
+                                onToggle = onToggleShowAll
+                            )
                         }
-                        MovieList(
-                            movies = state.movies,
-                            hasMore = state.hasMore,
-                            isLoadingMore = state.isLoadingMore,
-                            onLoadMore = onLoadMore,
-                            onMovieClick = onMovieClick,
-                            isGrid = isGrid,
-                            compact = compact,
-                            isCollected = isCollected,
-                            onToggleCollect = onToggleCollect,
-                            isDownloaded = { it.code.uppercase() in downloadedCodes },
-                            header = filterBar,
-                            gridState = gridState,
-                            listState = listState,
-                            contentPaddingTop = contentPaddingTop,
-                            contentPaddingBottom = contentPaddingBottom
-                        )
+                    }
+                    MovieList(
+                        movies = state.movies,
+                        hasMore = state.hasMore,
+                        isLoadingMore = state.isLoadingMore,
+                        onLoadMore = onLoadMore,
+                        onMovieClick = onMovieClick,
+                        isGrid = isGrid,
+                        compact = compact,
+                        isCollected = isCollected,
+                        onToggleCollect = onToggleCollect,
+                        isDownloaded = { it.code.uppercase() in downloadedCodes },
+                        header = filterBar,
+                        gridState = gridState,
+                        listState = listState,
+                        contentPaddingTop = contentPaddingTop,
+                        contentPaddingBottom = contentPaddingBottom
+                    )
 
                     if (state.isRevalidating && state.movies.isNotEmpty()) {
                         LinearProgressIndicator(
