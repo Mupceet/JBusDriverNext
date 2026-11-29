@@ -59,7 +59,7 @@ Claude Code reads `CLAUDE.md`, which imports this file with `@AGENTS.md`.
 ./gradlew assemble
 ```
 
-The project uses Kotlin DSL (`build.gradle.kts`) with a version catalog at `gradle/libs.versions.toml`. AGP 9.2.1 provides built-in Kotlin compilation — no separate `kotlin-android` plugin. KSP is used for annotation processing (Room compiler, Hilt compiler).
+The project uses Kotlin DSL (`build.gradle.kts`) with a version catalog at `gradle/libs.versions.toml`. AGP 9.4.1 provides built-in Kotlin compilation — no separate `kotlin-android` plugin. KSP is used for annotation processing (Room compiler, Hilt compiler).
 
 ## Architecture
 
@@ -225,21 +225,21 @@ Routes are `@Serializable NavKey` objects defined in `NavigationKeys.kt`.
 | Async | Kotlin Coroutines |
 | Network | OkHttp 5.4.0 |
 | HTML Parsing | Jsoup 1.22.2 |
-| Database | Room 2.8.4 (KSP) |
+| Database | Room 2.8.5 (KSP) |
 | Image Loading | Coil 2.7.0 |
 | Image Zoom | Telephoto 0.19.0 |
 | Animation | Lottie Compose 6.7.1 |
 | JSON | Gson 2.14.0 |
 | Serialization | kotlinx-serialization (pinned to 1.8.1; used for Nav3 route keys) |
-| Navigation | Navigation 3 (1.1.4) |
-| Preferences | DataStore Preferences 1.2.1 |
+| Navigation | Navigation 3 (1.2.2) |
+| Preferences | DataStore Preferences 1.3.0 |
 | Storage Access | DocumentFile 1.1.0 |
 | Debug | LeakCanary 2.14 (debugOnly) |
 
 ## Project Configuration
 
 - **Package**: `me.jbusdriver` (namespace) / `me.jbus` (applicationId)
-- **Compile SDK**: 37
+- **Compile SDK**: 37.1 (`compileSdk = 37` + `compileSdkMinor = 1`)
 - **Min SDK**: 28 / **Target SDK**: not pinned (uses compileSdk)
 - **Java target**: 17
 - **ProGuard**: enabled for release (`isMinifyEnabled` + `isShrinkResources`)
