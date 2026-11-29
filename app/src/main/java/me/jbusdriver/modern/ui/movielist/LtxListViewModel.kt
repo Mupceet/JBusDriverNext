@@ -63,7 +63,7 @@ class LtxListViewModel @Inject constructor(
     private val uiPrefsStore: CollectionUiPrefs,
     private val siteConfig: SiteConfig,
     private val localVideoRepository: LocalVideoRepository,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LtxListUiState())

@@ -22,7 +22,7 @@ data class ImageActionMessage(
 @HiltViewModel
 class ImageActionsViewModel @Inject constructor(
     private val imageMediaGateway: ImageMediaGateway,
-    @IoDispatcher private val dispatcher: CoroutineDispatcher
+    @param:IoDispatcher private val dispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     private val _messages = MutableSharedFlow<ImageActionMessage>(

@@ -1,5 +1,6 @@
 package me.jbusdriver.modern.ui.browser
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -44,24 +45,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import me.jbusdriver.R
 import me.jbusdriver.modern.core.http.LtxWebSession
 import me.jbusdriver.modern.core.http.WebViewHelper.currentWebSession
@@ -122,7 +125,8 @@ fun BrowserScreen(
     val webView = viewModel.webView
     val hazeState = rememberAppHazeState()
     val haptics = LocalHapticFeedback.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val copyScope = rememberCoroutineScope()
 
     val fallbackTitle = stringResource(R.string.browser_title)
     var pageTitle by remember {
@@ -138,7 +142,7 @@ fun BrowserScreen(
     val noHandlerMessage = stringResource(R.string.no_handler)
     val loadFailedMessage = stringResource(R.string.load_failed)
     val copyLink: (String) -> Unit = { link ->
-        clipboard.setText(AnnotatedString(link))
+        copyScope.launch { clipboard.setClipEntry(ClipData.newPlainText(null, link).toClipEntry()) }
         Toast.makeText(context, copiedLinkMessage, Toast.LENGTH_SHORT).show()
     }
     val openInSystemBrowser: (String) -> Unit = { link ->

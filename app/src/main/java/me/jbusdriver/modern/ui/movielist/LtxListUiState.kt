@@ -17,7 +17,7 @@ import me.jbusdriver.modern.ui.toUiModel
  *
  * 入庫時間 = LTX 库 added_at；評分 = 站点加权展示分；發行時間 = 库内 date。
  */
-enum class LtxSortField(@StringRes val labelRes: Int) {
+enum class LtxSortField(@param:StringRes val labelRes: Int) {
     ADDED(R.string.ltx_sort_field_added),
     SCORE(R.string.ltx_sort_field_score),
     DATE(R.string.ltx_sort_field_date),
@@ -33,7 +33,7 @@ enum class LtxSortField(@StringRes val labelRes: Int) {
 }
 
 /** LTX 列表排序方向：倒序（降序）为默认（服务端排序）。 */
-enum class LtxSortDirection(@StringRes val labelRes: Int) {
+enum class LtxSortDirection(@param:StringRes val labelRes: Int) {
     DESC(R.string.sort_dir_desc),
     ASC(R.string.sort_dir_asc);
 
@@ -47,7 +47,7 @@ enum class LtxSortDirection(@StringRes val labelRes: Int) {
 }
 
 /** LTX 链接确认状态筛选（服务端筛选：切换即以新参数重查第 0 页）。 */
-enum class LtxStatusFilter(@StringRes val labelRes: Int) {
+enum class LtxStatusFilter(@param:StringRes val labelRes: Int) {
     ALL(R.string.ltx_status_all),
     CONFIRMED(R.string.ltx_status_confirmed),
     PENDING(R.string.ltx_pending);
@@ -67,7 +67,7 @@ enum class LtxStatusFilter(@StringRes val labelRes: Int) {
  * 三态由同一份补全快照状态推导：[RESOLVED] 已收錄 / [NOT_FOUND] 未收錄 /
  * [UNRESOLVED] 未檢測（未补全，收录状态未知）。多选集合为空时由调用方回退为全选。
  */
-enum class LtxResolveFilter(@StringRes val labelRes: Int) {
+enum class LtxResolveFilter(@param:StringRes val labelRes: Int) {
     RESOLVED(R.string.ltx_site_included),
     NOT_FOUND(R.string.ltx_site_not_found),
     UNRESOLVED(R.string.ltx_resolve_unchecked);

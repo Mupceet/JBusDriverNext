@@ -172,7 +172,7 @@ private val Context.appSettingsDataStore by preferencesDataStore("app_settings")
 
 @Singleton
 class AppSettingsStore @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val mirrorScanner: MirrorScanner
 ) : AppSettingsContract {
 

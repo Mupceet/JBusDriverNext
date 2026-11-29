@@ -48,7 +48,7 @@ interface LtxMovieRepository {
 
 @Singleton
 class DefaultLtxMovieRepository @Inject constructor(
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val ltxMovieDao: LtxMovieDao,
     private val searchRepository: SearchRepository,
 ) : LtxMovieRepository {

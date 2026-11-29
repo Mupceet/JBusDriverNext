@@ -475,7 +475,7 @@ fun JBusNavigation(
                     // 浏览器关闭（返回/系统手势均会退出组合）即通知论坛侧自动校准登录态：
                     // 叠加层返回不触发 ON_RESUME，须靠此信号（ForumAccountSignals）
                     val signalsVm: me.jbusdriver.modern.ui.forum.account.ForumAccountSignalsViewModel =
-                        androidx.hilt.navigation.compose.hiltViewModel()
+                        hiltViewModel()
                     androidx.compose.runtime.DisposableEffect(Unit) {
                         onDispose { signalsVm.signals.notifyWebLoginClosed() }
                     }

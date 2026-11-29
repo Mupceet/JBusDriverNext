@@ -83,7 +83,7 @@ internal fun deriveSiteEntries(
 class SiteManagerViewModel @Inject constructor(
     private val store: SiteSettingsSource,
     private val siteConfig: SiteConfig,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     /** 保存自定义网址后的可达性探测（仅提示）；测试可替换以避免真实网络。 */

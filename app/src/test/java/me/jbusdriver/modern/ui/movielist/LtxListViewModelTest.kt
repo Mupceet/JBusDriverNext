@@ -246,9 +246,9 @@ class LtxListViewModelTest {
         // 已补全条目携带重建 URL 的快照
         val resolved = state.items.first()
         assertEquals(LtxResolveState.RESOLVED, resolved.resolveState)
-        assertNotNull(resolved.movie)
-        assertEquals("https://javbus.example.test/AAA-003", resolved.movie!!.link)
-        assertEquals("https://javbus.example.test/pics/aaa3.jpg", resolved.movie!!.imageUrl)
+        val movie = requireNotNull(resolved.movie) { "resolved item should carry snapshot" }
+        assertEquals("https://javbus.example.test/AAA-003", movie.link)
+        assertEquals("https://javbus.example.test/pics/aaa3.jpg", movie.imageUrl)
         // 未补全条目无快照、状态为 UNRESOLVED
         assertNull(state.items[1].movie)
         assertEquals(LtxResolveState.UNRESOLVED, state.items[1].resolveState)

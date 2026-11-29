@@ -187,7 +187,7 @@ fun MovieListScreen(
 
             state.error != null && state.movies.isEmpty() -> {
                 ErrorView(
-                    message = stringResource(state.error ?: R.string.load_failed),
+                    message = stringResource(state.error),
                     onRetry = onRetry
                 )
             }

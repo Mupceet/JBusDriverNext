@@ -49,7 +49,7 @@ interface AppUpdateRepository {
 
 @Singleton
 class DefaultAppUpdateRepository @Inject constructor(
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : AppUpdateRepository {
 
     override suspend fun checkForUpdate(): AppUpdateInfo? = withContext(ioDispatcher) {
@@ -108,7 +108,7 @@ class DefaultAppUpdateRepository @Inject constructor(
             if (!response.isSuccessful) {
                 throw IOException("HTTP ${response.code} from $url")
             }
-            return response.body?.string() ?: throw IOException("Empty body from $url")
+            return response.body.string()
         }
     }
 

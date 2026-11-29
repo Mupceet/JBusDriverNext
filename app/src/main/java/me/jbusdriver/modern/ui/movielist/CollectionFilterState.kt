@@ -17,7 +17,7 @@ enum class LocalVideoFilter { ALL, DOWNLOADED, NOT_DOWNLOADED }
 /**
  * 排序內容（依據的欄位），篩選彈窗排序下拉顯示文本見 [labelRes]。
  */
-enum class SortField(@StringRes val labelRes: Int) {
+enum class SortField(@param:StringRes val labelRes: Int) {
     COLLECT(R.string.collect_time),
     PUBLISH(R.string.sort_field_publish),
     CODE(R.string.sort_field_code)
@@ -26,7 +26,7 @@ enum class SortField(@StringRes val labelRes: Int) {
 /**
  * 排序順序，篩選彈窗排序下拉顯示文本見 [labelRes]。
  */
-enum class SortDirection(@StringRes val labelRes: Int) {
+enum class SortDirection(@param:StringRes val labelRes: Int) {
     DESC(R.string.sort_dir_desc),
     ASC(R.string.sort_dir_asc)
 }

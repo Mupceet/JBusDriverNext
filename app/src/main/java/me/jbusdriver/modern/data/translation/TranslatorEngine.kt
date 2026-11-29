@@ -55,7 +55,7 @@ private fun execute(url: String): String {
         Request.Builder().url(url).header("User-Agent", TRANSLATION_USER_AGENT).build()
     ).execute().use { response ->
         if (!response.isSuccessful) throw TranslationHttpException(response.code)
-        return response.body?.string() ?: error("empty body")
+        return response.body.string()
     }
 }
 
@@ -70,7 +70,7 @@ internal fun postForm(
     headers.forEach { (name, value) -> builder.header(name, value) }
     TranslationHttp.client.newCall(builder.build()).execute().use { response ->
         if (!response.isSuccessful) throw TranslationHttpException(response.code)
-        return response.body?.string() ?: error("empty body")
+        return response.body.string()
     }
 }
 
@@ -82,7 +82,7 @@ internal fun postJson(url: String, payload: String, headers: Map<String, String>
     headers.forEach { (name, value) -> builder.header(name, value) }
     TranslationHttp.client.newCall(builder.build()).execute().use { response ->
         if (!response.isSuccessful) throw TranslationHttpException(response.code)
-        return response.body?.string() ?: error("empty body")
+        return response.body.string()
     }
 }
 

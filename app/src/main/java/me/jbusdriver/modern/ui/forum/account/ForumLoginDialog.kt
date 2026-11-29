@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,7 +34,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,7 +55,8 @@ fun ForumLoginDialog(
     onRefreshCaptcha: () -> Unit
 ) {
     var username by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    // 密码走 state 型 SecureTextField（旧 VisualTransformation 系 TextField 已弃用）
+    val passwordState = rememberTextFieldState()
     var seccode by rememberSaveable { mutableStateOf("") }
 
     AlertDialog(
@@ -82,12 +84,9 @@ fun ForumLoginDialog(
                     singleLine = true,
                     enabled = !state.isSubmitting
                 )
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
+                OutlinedSecureTextField(
+                    state = passwordState,
                     label = { Text(stringResource(R.string.forum_login_password)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
                     enabled = !state.isSubmitting
                 )
                 Row(
@@ -108,9 +107,9 @@ fun ForumLoginDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSubmit(username, password, seccode) },
+                onClick = { onSubmit(username, passwordState.text.toString(), seccode) },
                 enabled = !state.isSubmitting && state.challenge != null &&
-                    username.isNotBlank() && password.isNotBlank() && seccode.isNotBlank()
+                    username.isNotBlank() && passwordState.text.isNotBlank() && seccode.isNotBlank()
             ) {
                 Text(
                     stringResource(

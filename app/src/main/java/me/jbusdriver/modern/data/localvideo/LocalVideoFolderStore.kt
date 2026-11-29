@@ -28,7 +28,7 @@ private val Context.localVideoDataStore by preferencesDataStore("local_video")
  */
 @Singleton
 class LocalVideoFolderStore @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) {
     private val dataStore = context.localVideoDataStore
 

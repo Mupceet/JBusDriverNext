@@ -33,7 +33,7 @@ sealed interface CollectActionEvent {
 class CollectCategoryViewModel @Inject constructor(
     private val repository: CollectRepository,
     private val documentGateway: CollectionDocumentGateway,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     private val _isBusy = MutableStateFlow(false)

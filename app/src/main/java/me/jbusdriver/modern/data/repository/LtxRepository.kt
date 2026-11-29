@@ -144,7 +144,7 @@ data class LtxCatalogCacheDto(
 
 @Singleton
 class DefaultLtxRepository @Inject constructor(
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val cacheStore: CacheStore,
     private val settings: LtxSettingsSource,
     private val webGateway: LtxWebViewGateway,
@@ -408,7 +408,7 @@ class DefaultLtxRepository @Inject constructor(
             .post(bodyJson.toRequestBody(null))
             .build()
         httpClient.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
+            val body = response.body.string()
             val challenged = isLtxCloudflareChallenge(body)
             KLog.t(TAG).i(
                 "LTX session negotiate: http=${response.code} len=${body.length} " +
@@ -447,7 +447,7 @@ class DefaultLtxRepository @Inject constructor(
             .browserLikeHeaders(url)
             .build()
         httpClient.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
+            val body = response.body.string()
             val challenged = isLtxCloudflareChallenge(body)
             KLog.t(TAG).i(
                 "LTX crypto response: method=$method http=${response.code} type=${response.header("Content-Type")} " +
@@ -533,7 +533,7 @@ class DefaultLtxRepository @Inject constructor(
             .apply { session?.let { header("Cookie", it.cookieHeader) } }
             .build()
         httpClient.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
+            val body = response.body.string()
             val challenged = isLtxCloudflareChallenge(body)
             // 410 迁移公告仅按状态码+公告体联合判定，普通响应里的特征词不触发
             val migratedUrl = if (response.code == 410) parseLtxMigratedBaseUrl(body) else null

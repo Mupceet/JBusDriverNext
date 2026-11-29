@@ -33,7 +33,7 @@ private val VIDEO_EXTENSIONS = setOf(
 
 /** 基于 SAF DocumentFile 的递归枚举实现。 */
 class DocumentFileVideoFileSource @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val folderStore: LocalVideoFolderStore,
 ) : LocalVideoFileSource {
 

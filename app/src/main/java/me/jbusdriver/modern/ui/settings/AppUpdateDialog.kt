@@ -134,7 +134,7 @@ private fun UpdateVersionRow(label: String, version: String, emphasized: Boolean
  */
 @Singleton
 class AppUpdateDownloader @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

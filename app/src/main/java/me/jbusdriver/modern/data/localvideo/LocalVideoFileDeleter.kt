@@ -21,7 +21,7 @@ interface LocalVideoFileDeleter {
 
 /** 基于 DocumentsContract 的删除实现，凭 tree 持久权限直接删子文档。 */
 class DocumentFileVideoFileDeleter @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) : LocalVideoFileDeleter {
 
     override suspend fun delete(uri: String): DeleteFileResult = withContext(Dispatchers.IO) {
