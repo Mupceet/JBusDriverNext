@@ -22,6 +22,24 @@ fun String.wrapForumImage(baseUrl: String): String = when {
     else -> baseUrl.trimEnd('/') + "/forum/" + this
 }
 
+/**
+ * 详情大图 URL 的列表展示候选序列：有码缩略图 → 无码缩略图 → 原大图。
+ *
+ * 站点详情页 `.bigImage` 的 href 指向 `/pics/cover/…_b.jpg` 大图（左右双联宽图，
+ * 直接裁切展示不完整）；缩略图路径有码为 `/thumb/`、无码为 `/thumbs/`，仅凭 URL
+ * 无法提前感知影片类型，故生成两档缩略图候选交由展示层依次尝试，全部失败回退
+ * 原大图（居中兜底）。非大图 URL 只返回自身，`_b` 只在扩展名前去除。
+ */
+fun String.toThumbCoverCandidates(): List<String> {
+    if (isBlank() || !contains("/cover/")) return listOf(this)
+    return listOf(
+        replace("/cover/", "/thumb/"),
+        replace("/cover/", "/thumbs/")
+    )
+        .map { it.replace(Regex("_b(?=\\.[^./]+$)"), "") }
+        .distinct() + this
+}
+
 fun String.wrapForumLink(baseUrl: String): String = when {
     isBlank() -> ""
     startsWith("http") -> this

@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -172,14 +171,13 @@ private fun MovieItemContent(movie: MovieUiModel, isDownloaded: Boolean) {
                 .aspectRatio(3f / 4f)
                 .clip(RoundedCornerShape(4.dp))
         ) {
-            AppAsyncImage(
+            MovieCoverImage(
                 model = movie.imageUrl,
                 contentDescription = movie.title,
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f },
-                contentScale = ContentScale.Crop
+                    .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f }
             )
             if (isDownloaded) {
                 DownloadedBadge(Modifier.align(Alignment.TopStart))
@@ -335,14 +333,13 @@ private fun MovieGridItemContent(movie: MovieUiModel, isDownloaded: Boolean) {
                 .fillMaxWidth()
                 .aspectRatio(3f / 4f)
         ) {
-            AppAsyncImage(
+            MovieCoverImage(
                 model = movie.imageUrl,
                 contentDescription = movie.title,
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f },
-                contentScale = ContentScale.Crop
+                    .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f }
             )
             if (isDownloaded) {
                 DownloadedBadge(Modifier.align(Alignment.TopStart))
@@ -427,15 +424,14 @@ fun CompactMovieItem(
                 .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppAsyncImage(
+            MovieCoverImage(
                 model = movie.imageUrl,
                 contentDescription = movie.title,
                 modifier = Modifier
                     .width(52.dp)
                     .height(70.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentScale = ContentScale.Crop
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
             )
 
             Spacer(modifier = Modifier.width(10.dp))

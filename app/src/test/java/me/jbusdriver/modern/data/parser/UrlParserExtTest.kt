@@ -54,6 +54,47 @@ class UrlParserExtTest {
     }
 
     @Test
+    fun `toThumbCoverCandidates lists thumb thumbs then original for big cover`() {
+        assertEquals(
+            listOf(
+                "/pics/thumb/abp-123.jpg",
+                "/pics/thumbs/abp-123.jpg",
+                "/pics/cover/abp-123_b.jpg"
+            ),
+            "/pics/cover/abp-123_b.jpg".toThumbCoverCandidates()
+        )
+    }
+
+    @Test
+    fun `toThumbCoverCandidates strips suffix marker only before extension`() {
+        assertEquals(
+            listOf(
+                "https://www.javbus.com/pics/thumb/ab_b-123.jpg",
+                "https://www.javbus.com/pics/thumbs/ab_b-123.jpg",
+                "https://www.javbus.com/pics/cover/ab_b-123_b.jpg"
+            ),
+            "https://www.javbus.com/pics/cover/ab_b-123_b.jpg".toThumbCoverCandidates()
+        )
+        assertEquals(
+            listOf(
+                "/pics/thumb/x.jpeg",
+                "/pics/thumbs/x.jpeg",
+                "/pics/cover/x_b.jpeg"
+            ),
+            "/pics/cover/x_b.jpeg".toThumbCoverCandidates()
+        )
+    }
+
+    @Test
+    fun `toThumbCoverCandidates returns single candidate for non big cover urls`() {
+        assertEquals(
+            listOf("/pics/thumb/abp-123.jpg"),
+            "/pics/thumb/abp-123.jpg".toThumbCoverCandidates()
+        )
+        assertEquals(listOf(""), "".toThumbCoverCandidates())
+    }
+
+    @Test
     fun `extractFloorTarget parses findpost redirect with ptid`() {
         assertEquals(
             FloorTarget(threadId = 12345, postId = 67890),

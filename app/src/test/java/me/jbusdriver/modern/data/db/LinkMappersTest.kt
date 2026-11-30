@@ -99,4 +99,23 @@ class LinkMappersTest {
 
         assertNull(history.toILinkOrNull())
     }
+
+    @Test
+    fun `movie restore keeps big cover url for display fallback chain`() {
+        // 收藏存详情大图（有码/无码缩略图段名不同无法存库时确定），
+        // 读库只做 host 重解析，路径改写由展示层 MovieCoverImage 按候选回退处理
+        val movie = Movie(
+            title = "Movie",
+            imageUrl = "https://example.test/pics/cover/abp-123_b.jpg",
+            code = "ABC-001",
+            date = "2026-06-19",
+            link = "https://example.test/movies/ABC-001"
+        )
+        val item = movie.convertDBItem(categoryId = 99)
+        assertTrue(item.jsonStr.contains(""""imageUrl":"/pics/cover/abp-123_b.jpg""""))
+
+        val restored = item.toILink("https://mirror.test") as Movie
+
+        assertEquals("https://mirror.test/pics/cover/abp-123_b.jpg", restored.imageUrl)
+    }
 }

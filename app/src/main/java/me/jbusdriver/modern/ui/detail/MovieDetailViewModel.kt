@@ -327,6 +327,8 @@ class MovieDetailViewModel @Inject constructor(
 private fun MovieDetailUiModel.toCollectionMovie(link: String): Movie =
     Movie(
         title = title,
+        // 收藏存详情大图；缩略图路径有码/无码不同（thumb/thumbs）无法存库时确定，
+        // 展示层按候选序列回退加载
         imageUrl = cover,
         code = headers.firstOrNull()?.value ?: "",
         date = headers.firstOrNull { it.name == "發行日期" || it.name == "日期" || it.name == "发行日期" }?.value

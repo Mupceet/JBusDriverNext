@@ -157,6 +157,7 @@ private fun restoreUrlFields(link: ILink, baseUrl: String): ILink {
     return when (link) {
         is Movie -> link.copy(
             link = link.link.wrapImage(baseUrl),
+            // 大图 URL 原样保留，列表展示由 MovieCoverImage 按候选序列回退加载
             imageUrl = link.imageUrl.wrapImage(baseUrl)
         )
 
