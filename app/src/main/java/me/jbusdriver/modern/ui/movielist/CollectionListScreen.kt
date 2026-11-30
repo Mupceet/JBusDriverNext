@@ -100,6 +100,7 @@ fun CollectionListScreen(
                     isCollected = { true },
                     onToggleCollect = { viewModel.removeMovie(it) },
                     isDownloaded = { it.code.uppercase() in downloadedCodes },
+                    onCoverResolved = { movie, url -> viewModel.lockMovieCover(movie, url) },
                     isGrid = isGrid,
                     contentPaddingTop = contentPaddingTop,
                     contentPaddingBottom = contentPaddingBottom,

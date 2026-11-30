@@ -69,6 +69,10 @@ interface LinkItemDao {
     @Query("UPDATE t_link SET categoryId = :categoryId WHERE dbType = :dbType AND key = :key")
     suspend fun updateCategoryByKey(dbType: Int, key: String, categoryId: Int): Int
 
+    /** 按 (dbType, key) 查询单条收藏项（如写回锁定封面 lockedCover 前读取整行）。 */
+    @Query("SELECT * FROM t_link WHERE dbType = :dbType AND key = :key")
+    suspend fun getByKey(dbType: Int, key: String): LinkItem?
+
     /**
      * 检查指定 key 是否已收藏
      *

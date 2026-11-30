@@ -118,4 +118,50 @@ class LinkMappersTest {
 
         assertEquals("https://mirror.test/pics/cover/abp-123_b.jpg", restored.imageUrl)
     }
+
+    @Test
+    fun `locked cover strips on save and restores with base url`() {
+        // 锁定封面与 imageUrl 同规：入库去 host 只存 path，读库按当前站点还原（跨镜像可用）
+        val movie = Movie(
+            title = "Movie",
+            imageUrl = "https://example.test/pics/cover/abp-123_b.jpg",
+            code = "ABC-001",
+            date = "2026-06-19",
+            link = "https://example.test/movies/ABC-001",
+            lockedCover = "https://example.test/pics/thumbs/abp-123.jpg"
+        )
+        val item = movie.convertDBItem(categoryId = 3)
+        assertTrue(item.jsonStr.contains(""""lockedCover":"/pics/thumbs/abp-123.jpg""""))
+
+        val restored = item.toILink("https://mirror.test") as Movie
+
+        assertEquals("https://mirror.test/pics/thumbs/abp-123.jpg", restored.lockedCover)
+    }
+
+    @Test
+    fun `withLockedCover writes path into json and keeps row intact`() {
+        val item = Movie(
+            title = "Movie",
+            imageUrl = "https://example.test/pics/cover/abp-123_b.jpg",
+            code = "ABC-001",
+            date = "2026-06-19",
+            link = "https://example.test/movies/ABC-001"
+        ).convertDBItem(categoryId = 3)
+
+        val updated = item.withLockedCover("/pics/thumbs/abp-123.jpg")!!
+
+        assertEquals(item.id, updated.id)
+        assertEquals(item.key, updated.key)
+        assertEquals(item.categoryId, updated.categoryId)
+        assertTrue(updated.jsonStr.contains(""""lockedCover":"/pics/thumbs/abp-123.jpg""""))
+        // 旧字段不被破坏
+        assertTrue(updated.jsonStr.contains(""""imageUrl":"/pics/cover/abp-123_b.jpg""""))
+    }
+
+    @Test
+    fun `withLockedCover returns null for corrupt json`() {
+        val corrupt = LinkItem(dbType = MovieDBType, key = "/bad", jsonStr = "{")
+
+        assertNull(corrupt.withLockedCover("/pics/thumbs/x.jpg"))
+    }
 }

@@ -176,6 +176,9 @@ class CollectionBackupCodecTest {
         val items: MutableList<LinkItem> = mutableListOf()
     ) : LinkItemDao {
 
+        override suspend fun getByKey(dbType: Int, key: String): LinkItem? =
+            items.firstOrNull { it.dbType == dbType && it.key == key }
+
         override suspend fun insert(link: LinkItem): Long {
             if (items.any { it.dbType == link.dbType && it.key == link.key }) return -1
             items += link.copy(id = items.size + 1)

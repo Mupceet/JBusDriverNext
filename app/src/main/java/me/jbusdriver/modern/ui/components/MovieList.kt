@@ -50,6 +50,12 @@ fun MovieList(
     isCollected: ((MovieUiModel) -> Boolean)? = null,
     onToggleCollect: ((MovieUiModel) -> Unit)? = null,
     isDownloaded: ((MovieUiModel) -> Boolean)? = null,
+    /**
+     * 封面候选解析成功回调（仅作用于主列表 [movies]，不作用于 [footerMovies]——
+     * 未收藏本地视频无收藏行可写回）。收藏页接线后 MovieCoverImage 首次命中的
+     * 候选 URL 会经此回传，由调用方持久化为锁定封面；null 时纯展示无写回。
+     */
+    onCoverResolved: ((MovieUiModel, String) -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
     footerHeader: (@Composable () -> Unit)? = null,
     footerMovies: List<MovieUiModel> = emptyList(),
@@ -110,7 +116,10 @@ fun MovieList(
                         movie = movie,
                         onClick = { onMovieClick(movie, null) },
                         isDownloaded = isDownloaded?.invoke(movie) == true,
-                        longPressMenu = movieLongPressMenu
+                        longPressMenu = movieLongPressMenu,
+                        onCoverResolved = onCoverResolved?.let { callback ->
+                            { url: String -> callback(movie, url) }
+                        }
                     )
                 }
                 if (isLoadingMore) {
@@ -204,14 +213,20 @@ fun MovieList(
                             isCollected = isCollected?.invoke(movie) == true,
                             onToggleCollect = if (onToggleCollect != null) {
                                 { onToggleCollect(movie) }
-                            } else null
+                            } else null,
+                            onCoverResolved = onCoverResolved?.let { callback ->
+                                { url: String -> callback(movie, url) }
+                            }
                         )
                     } else {
                         MovieItem(
                             movie = movie,
                             onClick = { onMovieClick(movie, null) },
                             isDownloaded = isDownloaded?.invoke(movie) == true,
-                            longPressMenu = movieLongPressMenu
+                            longPressMenu = movieLongPressMenu,
+                            onCoverResolved = onCoverResolved?.let { callback ->
+                                { url: String -> callback(movie, url) }
+                            }
                         )
                     }
                 }

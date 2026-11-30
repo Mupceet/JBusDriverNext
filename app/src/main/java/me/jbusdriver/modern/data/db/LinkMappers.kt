@@ -118,6 +118,18 @@ private fun ILink.defaultCategoryId(): Int = when (this) {
 }
 
 /**
+ * 把已解析的锁定封面写入该收藏行的 Movie JSON（[Movie.lockedCover]），返回更新后的行。
+ *
+ * [coverPath] 须为去 host 的 path 形式（与 imageUrl 入库同规）；仅内存改写 jsonStr，
+ * 落库由调用方执行 [LinkItemDao.update]。行类型须为 MovieDBType（调用方保证），
+ * JSON 损坏时返回 null。
+ */
+fun LinkItem.withLockedCover(coverPath: String): LinkItem? = runCatching {
+    val movie = GSON.fromJson<Movie>(jsonStr) ?: return null
+    copy(jsonStr = movie.copy(lockedCover = coverPath).toJsonString())
+}.getOrNull()
+
+/**
  * 根据 [type] 将 JSON 字符串反序列化为对应的 [ILink] 实现。
  *
  * @param type 数据类型标识
@@ -139,7 +151,8 @@ private fun stripUrlFields(link: ILink): ILink {
     return when (link) {
         is Movie -> link.copy(
             link = link.link.stripToPath(),
-            imageUrl = link.imageUrl.stripToPath()
+            imageUrl = link.imageUrl.stripToPath(),
+            lockedCover = link.lockedCover?.stripToPath()
         )
 
         is ActressInfo -> link.copy(
@@ -157,8 +170,10 @@ private fun restoreUrlFields(link: ILink, baseUrl: String): ILink {
     return when (link) {
         is Movie -> link.copy(
             link = link.link.wrapImage(baseUrl),
-            // 大图 URL 原样保留，列表展示由 MovieCoverImage 按候选序列回退加载
-            imageUrl = link.imageUrl.wrapImage(baseUrl)
+            // 大图 URL 原样保留，列表展示由 MovieCoverImage 按候选序列回退加载；
+            // 已解析的 lockedCover 优先级高于候选链首项（见 MovieCoverImage）
+            imageUrl = link.imageUrl.wrapImage(baseUrl),
+            lockedCover = link.lockedCover?.wrapImage(baseUrl)
         )
 
         is ActressInfo -> link.copy(

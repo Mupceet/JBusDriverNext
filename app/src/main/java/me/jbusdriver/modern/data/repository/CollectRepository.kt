@@ -11,6 +11,7 @@ import me.jbusdriver.modern.data.db.convertDBItem
 import me.jbusdriver.modern.data.db.dao.LinkItemDao
 import me.jbusdriver.modern.data.db.entity.LinkItem
 import me.jbusdriver.modern.data.db.toILink
+import me.jbusdriver.modern.data.db.withLockedCover
 import me.jbusdriver.modern.domain.model.ActressInfo
 import me.jbusdriver.modern.domain.model.Movie
 import javax.inject.Inject
@@ -54,6 +55,18 @@ interface CollectRepository {
      * 生产实现见 [DefaultCollectRepository.updateMovieCategory]。
      */
     suspend fun updateMovieCategory(key: String, categoryId: Int): Boolean = false
+
+    /**
+     * 写入已收藏影片的锁定封面（列表封面回退链首次解析成功后由收藏页回写）。
+     *
+     * @param key 影片去重 key（即 `movie.link.urlPath`）
+     * @param coverPath 最终命中的封面 URL，入库前去 host 只存 path（与 imageUrl 同规）
+     * @return 是否命中并更新了至少一行
+     *
+     * 默认实现为空操作（返回 false），仅用于让测试桩/伪实现免于逐一实现；
+     * 生产实现见 [DefaultCollectRepository.updateMovieCover]。
+     */
+    suspend fun updateMovieCover(key: String, coverPath: String): Boolean = false
 
     /** 检查演员是否已收藏 */
     suspend fun isActressCollected(actress: ActressInfo): Boolean
@@ -151,6 +164,18 @@ class DefaultCollectRepository @Inject constructor(
     override suspend fun updateMovieCategory(key: String, categoryId: Int): Boolean {
         return withContext(Dispatchers.IO) {
             linkDao.updateCategoryByKey(MovieDBType, key, categoryId) > 0
+        }
+    }
+
+    override suspend fun updateMovieCover(key: String, coverPath: String): Boolean {
+        if (coverPath.isBlank()) return false
+        return withContext(Dispatchers.IO) {
+            // 读-改-写 jsonStr 需要事务，避免与改分类等并发写互相覆盖
+            transactionRunner.withTransaction {
+                val row = linkDao.getByKey(MovieDBType, key) ?: return@withTransaction false
+                val updated = row.withLockedCover(coverPath) ?: return@withTransaction false
+                linkDao.update(updated) > 0
+            }
         }
     }
 

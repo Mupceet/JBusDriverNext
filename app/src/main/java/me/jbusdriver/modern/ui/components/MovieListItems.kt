@@ -98,6 +98,8 @@ fun MovieItem(
      * 不提供（null）时卡片仅响应点击，行为不变。
      */
     longPressMenu: (@Composable (MovieUiModel, () -> Unit) -> Unit)? = null,
+    /** 封面候选加载成功时回报最终 URL，供收藏页写回锁定封面；见 [MovieCoverImage]。 */
+    onCoverResolved: ((String) -> Unit)? = null,
 ) {
     if (longPressMenu == null) {
         Card(
@@ -107,7 +109,7 @@ fun MovieItem(
                 .padding(vertical = 4.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
-            MovieItemContent(movie, isDownloaded)
+            MovieItemContent(movie, isDownloaded, onCoverResolved)
         }
         return
     }
@@ -136,7 +138,7 @@ fun MovieItem(
                 },
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
-            MovieItemContent(movie, isDownloaded)
+            MovieItemContent(movie, isDownloaded, onCoverResolved)
         }
 
         // 将菜单锚点放到长按位置：一个 0 尺寸的 Box 作为 DropdownMenu 的父级，
@@ -159,7 +161,11 @@ fun MovieItem(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MovieItemContent(movie: MovieUiModel, isDownloaded: Boolean) {
+private fun MovieItemContent(
+    movie: MovieUiModel,
+    isDownloaded: Boolean,
+    onCoverResolved: ((String) -> Unit)? = null,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -177,7 +183,9 @@ private fun MovieItemContent(movie: MovieUiModel, isDownloaded: Boolean) {
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f }
+                    .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f },
+                lockedCover = movie.lockedCover,
+                onResolved = onCoverResolved
             )
             if (isDownloaded) {
                 DownloadedBadge(Modifier.align(Alignment.TopStart))
@@ -264,6 +272,8 @@ fun MovieGridItem(
     isDownloaded: Boolean = false,
     /** 见 [MovieItem.longPressMenu]。 */
     longPressMenu: (@Composable (MovieUiModel, () -> Unit) -> Unit)? = null,
+    /** 见 [MovieItem.onCoverResolved]。 */
+    onCoverResolved: ((String) -> Unit)? = null,
 ) {
     if (longPressMenu == null) {
         Card(
@@ -274,7 +284,7 @@ fun MovieGridItem(
                 .padding(vertical = 4.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
-            MovieGridItemContent(movie, isDownloaded)
+            MovieGridItemContent(movie, isDownloaded, onCoverResolved)
         }
         return
     }
@@ -304,7 +314,7 @@ fun MovieGridItem(
                 },
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
-            MovieGridItemContent(movie, isDownloaded)
+            MovieGridItemContent(movie, isDownloaded, onCoverResolved)
         }
 
         // 将菜单锚点放到长按位置：一个 0 尺寸的 Box 作为 DropdownMenu 的父级，
@@ -326,7 +336,11 @@ fun MovieGridItem(
 }
 
 @Composable
-private fun MovieGridItemContent(movie: MovieUiModel, isDownloaded: Boolean) {
+private fun MovieGridItemContent(
+    movie: MovieUiModel,
+    isDownloaded: Boolean,
+    onCoverResolved: ((String) -> Unit)? = null,
+) {
     Column {
         Box(
             modifier = Modifier
@@ -339,7 +353,9 @@ private fun MovieGridItemContent(movie: MovieUiModel, isDownloaded: Boolean) {
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f }
+                    .graphicsLayer { scaleX = 1.05f; scaleY = 1.05f },
+                lockedCover = movie.lockedCover,
+                onResolved = onCoverResolved
             )
             if (isDownloaded) {
                 DownloadedBadge(Modifier.align(Alignment.TopStart))
@@ -408,7 +424,9 @@ fun CompactMovieItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isCollected: Boolean = false,
-    onToggleCollect: (() -> Unit)? = null
+    onToggleCollect: (() -> Unit)? = null,
+    /** 见 [MovieItem.onCoverResolved]。 */
+    onCoverResolved: ((String) -> Unit)? = null
 ) {
     Card(
         onClick = onClick,
@@ -431,7 +449,9 @@ fun CompactMovieItem(
                     .width(52.dp)
                     .height(70.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                lockedCover = movie.lockedCover,
+                onResolved = onCoverResolved
             )
 
             Spacer(modifier = Modifier.width(10.dp))

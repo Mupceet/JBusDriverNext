@@ -338,6 +338,9 @@ class CollectRepositoryTest {
     ) : LinkItemDao {
         val items = mutableListOf<LinkItem>()
 
+        override suspend fun getByKey(dbType: Int, key: String): LinkItem? =
+            items.firstOrNull { it.dbType == dbType && it.key == key }
+
         override suspend fun insert(link: LinkItem): Long {
             check(transactionRunner.inTransaction) { "insert must run in transaction" }
             if (items.any { it.dbType == link.dbType && it.key == link.key }) return -1
@@ -406,6 +409,9 @@ class CollectRepositoryTest {
 
     private class SimpleLinkItemDao : LinkItemDao {
         val items = mutableListOf<LinkItem>()
+
+        override suspend fun getByKey(dbType: Int, key: String): LinkItem? =
+            items.firstOrNull { it.dbType == dbType && it.key == key }
 
         override suspend fun insert(link: LinkItem): Long {
             if (items.any { it.dbType == link.dbType && it.key == link.key }) return -1
@@ -478,6 +484,9 @@ class CollectRepositoryTest {
         private val failOnKey: String
     ) : LinkItemDao {
         val items = mutableListOf<LinkItem>()
+
+        override suspend fun getByKey(dbType: Int, key: String): LinkItem? =
+            items.firstOrNull { it.dbType == dbType && it.key == key }
 
         override suspend fun insert(link: LinkItem): Long {
             check(transactionRunner.inTransaction) { "insert must run in transaction" }

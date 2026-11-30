@@ -35,6 +35,12 @@ data class MovieUiModel(
     val categoryId: Int = 1,
     /** 未收藏本地视频卡片携带的本地视频（用于直接播放/长按排除）。 */
     val localVideos: List<LocalVideo> = emptyList(),
+    /**
+     * 已解析锁定的列表封面（绝对 URL，读取时已按当前站点还原；null=尚未解析）。
+     * 仅收藏数据可能携带；[me.jbusdriver.modern.ui.components.MovieCoverImage]
+     * 优先加载它，首次成功后经收藏页写回。
+     */
+    val lockedCover: String? = null,
 )
 
 /** 电影详情页的 UI 模型 */
@@ -80,7 +86,8 @@ data class MagnetUiModel(val name: String, val size: String, val date: String, v
 // region Domain → UI 转换扩展
 
 /** Movie domain model → UI model */
-fun Movie.toUiModel() = MovieUiModel(title, imageUrl, code, date, link, tags.orEmpty())
+fun Movie.toUiModel() =
+    MovieUiModel(title, imageUrl, code, date, link, tags.orEmpty(), lockedCover = lockedCover)
 
 /** 该收藏影片是否为无码（categoryId == [UncensoredMovieCategory].id == 3）。与收藏页 filterByCensor 同一规则。 */
 val MovieUiModel.isUncensoredCollected: Boolean

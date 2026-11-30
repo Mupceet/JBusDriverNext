@@ -103,6 +103,12 @@ class CollectionListViewModel @Inject constructor(
     /** 未筛选的原始影片数据 */
     private var allMovies: List<MovieUiModel> = emptyList()
 
+    /**
+     * 本会话已成功写库的锁定封面（收藏 key → path），配合 UI 模型的 lockedCover
+     * 对成功回调去重，避免缓存命中反复写库；重新 loadCollection 后以库值为准。
+     */
+    private val lockedCoverWritten = mutableMapOf<String, String>()
+
     /** 未筛选的原始演员数据 */
     private var allActresses: List<ActressUiModel> = emptyList()
     private var currentDbType: Int = MovieDBType
@@ -256,6 +262,36 @@ class CollectionListViewModel @Inject constructor(
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 KLog.e("setMovieCategory failed", e)
+            }
+        }
+    }
+
+    /**
+     * 封面候选解析成功的写回入口（[me.jbusdriver.modern.ui.components.MovieCoverImage]
+     * 经 [me.jbusdriver.modern.ui.components.MovieList] 的 onCoverResolved 回传）。
+     *
+     * 把首次命中的最终封面持久化为 [Movie.lockedCover]，此后每次渲染（含冷启动）直连
+     * 锁定 URL，不再对错误候选做 404 重试。缓存命中会反复回调，按已存值两级去重
+     * （UI 模型的 lockedCover + 会话内写库记录），相同则不写库；当前画面已是命中结果，
+     * 写库成功也无需刷新列表。
+     */
+    fun lockMovieCover(movie: MovieUiModel, resolvedUrl: String) {
+        val key = movie.link.urlPath
+        if (key.isBlank()) return
+        val coverPath = resolvedUrl.stripToPath()
+        if (coverPath.isBlank()) return
+        if (coverPath == movie.lockedCover?.stripToPath() || lockedCoverWritten[key] == coverPath) {
+            return
+        }
+        viewModelScope.launch {
+            try {
+                if (collectRepository.updateMovieCover(key, coverPath)) {
+                    lockedCoverWritten[key] = coverPath
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                // 写库失败不打扰用户：下次解析成功会再次尝试
+                KLog.e("lockMovieCover failed", e)
             }
         }
     }

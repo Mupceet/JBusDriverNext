@@ -30,6 +30,16 @@ data class Movie(
     val date: String,
     @SerializedName("detailUrl") override val link: String,
     val tags: List<String>? = listOf(),
+    /**
+     * 已解析锁定的列表封面（入库时去 host 只存 path，与 [imageUrl] 同规；null=尚未解析）。
+     *
+     * 收藏快照存详情大图，列表展示由 MovieCoverImage 按候选链回退加载（有码/无码缩略图
+     * 仅凭 URL 无法区分，先猜有码）；某候选加载成功后把最终命中的 URL 写回本字段，
+     * 后续渲染直接加载锁定 URL，免去每次重组对错误候选的 404 重试与占位闪动。
+     * 旧收藏 JSON 缺该字段，Gson 反序列化即为 null，天然兼容；锁定 URL 失效时
+     * 回退链重跑并重写本字段（自愈）。
+     */
+    val lockedCover: String? = null,
 ) : ILink
 
 /**
