@@ -12,6 +12,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -199,89 +200,117 @@ fun SettingsScreen(
                     end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
                     bottom = innerPadding.calculateBottomPadding()
                 )
-                .padding(horizontal = 14.dp)
+                .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState())
                 // 内容穿透毛玻璃顶栏：顶高放在 scroll 之后,随内容滚动提供首项让位
-                .padding(top = innerPadding.calculateTopPadding()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(top = innerPadding.calculateTopPadding())
         ) {
-            // === Appearance Card ===
-            AppearanceCard(
-                themeMode = themeMode,
-                dynamicColor = dynamicColor,
-                showMovieTab = showMovieTab,
-                showActressTab = showActressTab,
-                showForumTab = showForumTab,
-                autoLoadGifs = autoLoadGifs,
-                forumAccountEnabled = forumAccountEnabled,
-                forumFloorOrder = forumFloorOrder,
-                threadSortOrder = threadSortOrder,
-                threadTimeRange = threadTimeRange,
-                movieListStyle = movieListStyle,
-                movieLoadMode = movieLoadMode,
-                onThemeModeChange = { scope.launch { store.setThemeMode(it) } },
-                onDynamicColorChange = { scope.launch { store.setDynamicColor(it) } },
-                onShowMovieTabChange = { scope.launch { store.setShowMovieTab(it) } },
-                onShowActressTabChange = { scope.launch { store.setShowActressTab(it) } },
-                onShowForumTabChange = { scope.launch { store.setShowForumTab(it) } },
-                onShowForumTabLongClick = viewModel::toggleSensitiveForumContent,
-                onAutoLoadGifsChange = { scope.launch { store.setAutoLoadGifs(it) } },
-                onForumAccountEnabledChange = viewModel::setForumAccountEnabled,
-                onForumFloorOrderChange = { scope.launch { store.setForumFloorOrder(it) } },
-                onThreadSortOrderChange = { scope.launch { store.setThreadSortOrder(it) } },
-                onThreadTimeRangeChange = { scope.launch { store.setThreadTimeRange(it) } },
-                onMovieListStyleChange = { scope.launch { store.setMovieListStyle(it) } },
-                onMovieLoadModeChange = { scope.launch { store.setMovieLoadMode(it) } }
-            )
+            // === Appearance ===
+            SettingsSection(
+                icon = R.drawable.settings_24px,
+                title = stringResource(R.string.settings_section_appearance)
+            ) {
+                AppearanceCard(
+                    themeMode = themeMode,
+                    dynamicColor = dynamicColor,
+                    showMovieTab = showMovieTab,
+                    showActressTab = showActressTab,
+                    showForumTab = showForumTab,
+                    movieListStyle = movieListStyle,
+                    movieLoadMode = movieLoadMode,
+                    onThemeModeChange = { scope.launch { store.setThemeMode(it) } },
+                    onDynamicColorChange = { scope.launch { store.setDynamicColor(it) } },
+                    onShowMovieTabChange = { scope.launch { store.setShowMovieTab(it) } },
+                    onShowActressTabChange = { scope.launch { store.setShowActressTab(it) } },
+                    onShowForumTabChange = { scope.launch { store.setShowForumTab(it) } },
+                    onShowForumTabLongClick = viewModel::toggleSensitiveForumContent,
+                    onMovieListStyleChange = { scope.launch { store.setMovieListStyle(it) } },
+                    onMovieLoadModeChange = { scope.launch { store.setMovieLoadMode(it) } }
+                )
+            }
 
-            // === Network Card（含 LTX 資料庫设置） ===
-            NetworkCard(
-                selectedBaseUrl = selectedBaseUrl,
-                ltxEnabled = ltxEnabled,
-                ltxBaseUrl = ltxBaseUrl,
-                onLtxEnabledChange = { viewModel.setLtxEnabled(it) },
-                onLtxBaseUrlSave = { viewModel.setLtxBaseUrl(it) },
-                onOpenSiteManager = onOpenSiteManager
-            )
+            // === Forum — 非外观类论坛功能设置，跟随论坛 tab 显隐：关论坛 tab 时整节隐藏 ===
+            AnimatedVisibility(visible = showForumTab) {
+                SettingsSection(
+                    icon = R.drawable.forum_24px,
+                    title = stringResource(R.string.forum_settings)
+                ) {
+                    ForumSettingsCard(
+                        autoLoadGifs = autoLoadGifs,
+                        forumAccountEnabled = forumAccountEnabled,
+                        forumFloorOrder = forumFloorOrder,
+                        threadSortOrder = threadSortOrder,
+                        threadTimeRange = threadTimeRange,
+                        onAutoLoadGifsChange = { scope.launch { store.setAutoLoadGifs(it) } },
+                        onForumAccountEnabledChange = viewModel::setForumAccountEnabled,
+                        onForumFloorOrderChange = { scope.launch { store.setForumFloorOrder(it) } },
+                        onThreadSortOrderChange = { scope.launch { store.setThreadSortOrder(it) } },
+                        onThreadTimeRangeChange = { scope.launch { store.setThreadTimeRange(it) } }
+                    )
+                }
+            }
 
-            // === Translation Card ===
-            TranslationSettingsCard(
-                translateByDefault = translateByDefault,
-                provider = translationProvider,
-                targetLang = translationTargetLang,
-                effectiveTargetLang = effectiveTranslationTarget,
-                youdaoAppKey = youdaoAppKey,
-                youdaoAppSecret = youdaoAppSecret,
-                libreBaseUrl = libreBaseUrl,
-                libreApiKey = libreApiKey,
-                deeplAuthKey = deeplAuthKey,
-                microsoftKey = microsoftKey,
-                microsoftRegion = microsoftRegion,
-                testRunning = translationTestRunning,
-                onTranslateByDefaultChange = { viewModel.setTranslateByDefault(it) },
-                onProviderChange = { viewModel.setTranslationProvider(it) },
-                onTargetLangChange = { viewModel.setTranslationTargetLang(it) },
-                onSaveYoudao = { k, s -> viewModel.setYoudaoCredentials(k, s) },
-                onSaveLibre = { u, k -> viewModel.setLibreCredentials(u, k) },
-                onSaveDeepl = { viewModel.setDeeplAuthKey(it) },
-                onSaveMicrosoft = { k, r -> viewModel.setMicrosoftCredentials(k, r) },
-                onTest = { viewModel.testTranslation(it) }
-            )
+            // === Network（含 LTX 資料庫设置） ===
+            SettingsSection(
+                icon = R.drawable.public_24px,
+                title = stringResource(R.string.select_url)
+            ) {
+                NetworkCard(
+                    selectedBaseUrl = selectedBaseUrl,
+                    ltxEnabled = ltxEnabled,
+                    ltxBaseUrl = ltxBaseUrl,
+                    onLtxEnabledChange = { viewModel.setLtxEnabled(it) },
+                    onLtxBaseUrlSave = { viewModel.setLtxBaseUrl(it) },
+                    onOpenSiteManager = onOpenSiteManager
+                )
+            }
 
-            // === Local Video Card ===
+            // === Translation ===
+            SettingsSection(
+                icon = R.drawable.translate_24px,
+                title = stringResource(R.string.settings_translation_section)
+            ) {
+                TranslationSettingsCard(
+                    translateByDefault = translateByDefault,
+                    provider = translationProvider,
+                    targetLang = translationTargetLang,
+                    effectiveTargetLang = effectiveTranslationTarget,
+                    youdaoAppKey = youdaoAppKey,
+                    youdaoAppSecret = youdaoAppSecret,
+                    libreBaseUrl = libreBaseUrl,
+                    libreApiKey = libreApiKey,
+                    deeplAuthKey = deeplAuthKey,
+                    microsoftKey = microsoftKey,
+                    microsoftRegion = microsoftRegion,
+                    testRunning = translationTestRunning,
+                    onTranslateByDefaultChange = { viewModel.setTranslateByDefault(it) },
+                    onProviderChange = { viewModel.setTranslationProvider(it) },
+                    onTargetLangChange = { viewModel.setTranslationTargetLang(it) },
+                    onSaveYoudao = { k, s -> viewModel.setYoudaoCredentials(k, s) },
+                    onSaveLibre = { u, k -> viewModel.setLibreCredentials(u, k) },
+                    onSaveDeepl = { viewModel.setDeeplAuthKey(it) },
+                    onSaveMicrosoft = { k, r -> viewModel.setMicrosoftCredentials(k, r) },
+                    onTest = { viewModel.testTranslation(it) }
+                )
+            }
+
+            // === Local Video ===
             val showUncollectedLocal by viewModel.showUncollectedLocal.collectAsStateWithLifecycle()
-            LocalVideoCard(
-                summary = localVideoSummary,
-                showUncollectedLocal = showUncollectedLocal,
-                excludedVideos = excludedVideos,
-                onRestoreExcluded = { viewModel.restoreExcludedVideos(it) },
-                onRestoreAllExcluded = { viewModel.restoreAllExcludedVideos() },
-                onToggleShowUncollectedLocal = { viewModel.setShowUncollectedLocal(it) },
-                onPickFolder = { pickFolderLauncher.launch(null) },
-                onClearFolder = { viewModel.clearLocalVideoFolder() },
-            )
-
-            Spacer(Modifier.height(8.dp))
+            SettingsSection(
+                icon = R.drawable.folder_24px,
+                title = stringResource(R.string.local_video)
+            ) {
+                LocalVideoCard(
+                    summary = localVideoSummary,
+                    showUncollectedLocal = showUncollectedLocal,
+                    excludedVideos = excludedVideos,
+                    onRestoreExcluded = { viewModel.restoreExcludedVideos(it) },
+                    onRestoreAllExcluded = { viewModel.restoreAllExcludedVideos() },
+                    onToggleShowUncollectedLocal = { viewModel.setShowUncollectedLocal(it) },
+                    onPickFolder = { pickFolderLauncher.launch(null) },
+                    onClearFolder = { viewModel.clearLocalVideoFolder() },
+                )
+            }
         }
     }
 
@@ -295,6 +324,63 @@ fun SettingsScreen(
     }
 }
 
+/**
+ * 设置页分区：M3 标准样式，小号次级色标题在卡片之外，卡片内只放行项目。
+ * 标题与卡片间距收紧（6dp）。
+ *
+ * 分区间距（12dp）放在分区自身底部 padding 而非父级 spacedBy：論壇分区随 tab 显隐包在
+ * AnimatedVisibility 里，若间距由父级 spacedBy 提供，收起动画结束后节点移除的瞬间会
+ * 残留一次 12dp 的间距跳变；放进分区内部则随收起动画一起平滑消失。
+ */
+@Composable
+private fun SettingsSection(
+    icon: Int,
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier.padding(bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            // labelLarge 默认 Medium(500)：与 16sp 行标题拉开字号差即可分层，加粗到 600
+            // 会形成"更小更重压更大更轻"的倒挂，并与行内 14sp 值文字抢层级
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        content()
+    }
+}
+
+/**
+ * 设置分组容器:M3 分组列表标准(Pixel 设置风格)——色调面 surfaceContainerLow、16dp 圆角、
+ * 无阴影无描边;分区标题由 [SettingsSection] 承载在容器之外,容器内只放行项目。
+ */
+@Composable
+internal fun SettingsGroupContainer(content: @Composable () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        content()
+    }
+}
+
 //region Appearance Card
 
 @Composable
@@ -304,11 +390,6 @@ private fun AppearanceCard(
     showMovieTab: Boolean,
     showActressTab: Boolean,
     showForumTab: Boolean,
-    autoLoadGifs: Boolean,
-    forumAccountEnabled: Boolean,
-    forumFloorOrder: ForumFloorOrder,
-    threadSortOrder: ForumThreadOrder,
-    threadTimeRange: ForumThreadTimeRange,
     movieListStyle: MovieListStyle,
     movieLoadMode: MovieLoadMode,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -317,49 +398,18 @@ private fun AppearanceCard(
     onShowActressTabChange: (Boolean) -> Unit,
     onShowForumTabChange: (Boolean) -> Unit,
     onShowForumTabLongClick: () -> Unit,
-    onAutoLoadGifsChange: (Boolean) -> Unit,
-    onForumAccountEnabledChange: (Boolean) -> Unit,
-    onForumFloorOrderChange: (ForumFloorOrder) -> Unit,
-    onThreadSortOrderChange: (ForumThreadOrder) -> Unit,
-    onThreadTimeRangeChange: (ForumThreadTimeRange) -> Unit,
     onMovieListStyleChange: (MovieListStyle) -> Unit,
     onMovieLoadModeChange: (MovieLoadMode) -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
-    ) {
-        Column(modifier = Modifier.padding(vertical = 14.dp)) {
-            // Header
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painterResource(R.drawable.settings_24px),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "外觀",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Spacer(Modifier.height(16.dp))
-
+    SettingsGroupContainer {
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
             // Theme mode — full-width clickable, content padded
             var themeExpanded by remember { mutableStateOf(false) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { themeExpanded = true }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -401,26 +451,49 @@ private fun AppearanceCard(
             DynamicColorRow(dynamicColor, onDynamicColorChange)
 
             // Movie tab
-            SwitchRow("顯示影片", showMovieTab, onShowMovieTabChange)
+            SwitchRow(stringResource(R.string.show_movie_tab), showMovieTab, onShowMovieTabChange)
 
             // Actress tab
-            SwitchRow("顯示演員", showActressTab, onShowActressTabChange)
+            SwitchRow(stringResource(R.string.show_actress_tab), showActressTab, onShowActressTabChange)
 
             // Forum tab — 长按为隐藏开关：切换敏感分类（性息等）的显示
-            SwitchRow("顯示論壇", showForumTab, onShowForumTabChange, onShowForumTabLongClick)
+            SwitchRow(
+                stringResource(R.string.show_forum_tab),
+                showForumTab,
+                onShowForumTabChange,
+                onShowForumTabLongClick
+            )
+        }
+    }
+}
 
-            // Forum sub-options — lightly indented under the forum toggle when enabled
-            AnimatedVisibility(visible = showForumTab) {
-                Column(modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp)) {
-                    SwitchRow("自動載入動圖", autoLoadGifs, onAutoLoadGifsChange)
-                    SwitchRow("論壇賬號", forumAccountEnabled, onForumAccountEnabledChange)
-                    FloorOrderRow(forumFloorOrder, onForumFloorOrderChange)
-                    ThreadSortOrderRow(threadSortOrder, onThreadSortOrderChange)
-                    ThreadTimeRangeRow(threadTimeRange, onThreadTimeRangeChange)
-                }
-            }
+//region Forum Card
+
+/** 论坛功能设置卡：非外观类论坛配置，随论坛 tab 显隐（整节由调用方 AnimatedVisibility 控制）。 */
+@Composable
+private fun ForumSettingsCard(
+    autoLoadGifs: Boolean,
+    forumAccountEnabled: Boolean,
+    forumFloorOrder: ForumFloorOrder,
+    threadSortOrder: ForumThreadOrder,
+    threadTimeRange: ForumThreadTimeRange,
+    onAutoLoadGifsChange: (Boolean) -> Unit,
+    onForumAccountEnabledChange: (Boolean) -> Unit,
+    onForumFloorOrderChange: (ForumFloorOrder) -> Unit,
+    onThreadSortOrderChange: (ForumThreadOrder) -> Unit,
+    onThreadTimeRangeChange: (ForumThreadTimeRange) -> Unit
+) {
+    SettingsGroupContainer {
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
+            SwitchRow(stringResource(R.string.auto_load_gif), autoLoadGifs, onAutoLoadGifsChange)
+            SwitchRow(
+                stringResource(R.string.forum_account_switch),
+                forumAccountEnabled,
+                onForumAccountEnabledChange
+            )
+            FloorOrderRow(forumFloorOrder, onForumFloorOrderChange)
+            ThreadSortOrderRow(threadSortOrder, onThreadSortOrderChange)
+            ThreadTimeRangeRow(threadTimeRange, onThreadTimeRangeChange)
         }
     }
 }
@@ -446,7 +519,7 @@ internal fun SwitchRow(
                     Modifier.clickable { onCheckedChange(!checked) }
                 }
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -477,7 +550,7 @@ private fun DynamicColorRow(
                     Modifier.clickable { onDynamicColorChange(!dynamicColor) }
                 else Modifier
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -486,13 +559,13 @@ private fun DynamicColorRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "動態顏色",
+                    stringResource(R.string.dynamic_color),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = if (supportsDynamicColor) Modifier else Modifier.alpha(0.38f)
                 )
                 if (!supportsDynamicColor) {
                     Text(
-                        "需要 Android 12+",
+                        stringResource(R.string.dynamic_color_android12_required),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.alpha(0.6f)
@@ -519,7 +592,7 @@ private fun FloorOrderRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { floorExpanded = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -559,7 +632,7 @@ private fun MovieListStyleRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { styleExpanded = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -599,7 +672,7 @@ private fun MovieLoadModeRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { modeExpanded = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -629,15 +702,17 @@ private fun MovieLoadModeRow(
     }
 }
 
-private fun themeModeLabel(mode: ThemeMode) = when (mode) {
-    ThemeMode.SYSTEM -> "遵循系統"
-    ThemeMode.LIGHT -> "亮色主題"
-    ThemeMode.DARK -> "暗色主題"
+@Composable
+private fun themeModeLabel(mode: ThemeMode): String = when (mode) {
+    ThemeMode.SYSTEM -> stringResource(R.string.theme_mode_system)
+    ThemeMode.LIGHT -> stringResource(R.string.theme_mode_light)
+    ThemeMode.DARK -> stringResource(R.string.theme_mode_dark)
 }
 
-private fun floorOrderLabel(order: ForumFloorOrder) = when (order) {
-    ForumFloorOrder.REGULAR -> "升序"
-    ForumFloorOrder.REVERSE -> "降序"
+@Composable
+private fun floorOrderLabel(order: ForumFloorOrder): String = when (order) {
+    ForumFloorOrder.REGULAR -> stringResource(R.string.floor_order_regular)
+    ForumFloorOrder.REVERSE -> stringResource(R.string.floor_order_reverse)
 }
 
 @Composable
@@ -650,7 +725,7 @@ private fun ThreadSortOrderRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { sortExpanded = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -690,7 +765,7 @@ private fun ThreadTimeRangeRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { rangeExpanded = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -770,34 +845,9 @@ private fun NetworkCard(
     onOpenSiteManager: () -> Unit
 ) {
     var showLtxUrlDialog by remember { mutableStateOf(false) }
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
-    ) {
+    SettingsGroupContainer {
         // 水平边距由各行自行设置，保证可点击行的涟漪铺满整行
-        Column(modifier = Modifier.padding(vertical = 14.dp)) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painterResource(R.drawable.public_24px),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.select_url),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
             // 当前站点：点击进入站点管理页；长按复制网址
             val context = LocalContext.current
             val copiedText = stringResource(R.string.copied)
@@ -811,7 +861,7 @@ private fun NetworkCard(
                             Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
                         }
                     )
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
@@ -848,7 +898,7 @@ private fun NetworkCard(
                                 Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
                             }
                         )
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column {
@@ -918,40 +968,14 @@ private fun LocalVideoCard(
         summary.linkedCount,
     )
     var showExcludedDialog by remember { mutableStateOf(false) }
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
-    ) {
-        Column(modifier = Modifier.padding(vertical = 14.dp)) {
-            // Header
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painterResource(R.drawable.folder_24px),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.local_video),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-
-            Spacer(Modifier.height(16.dp))
-
+    SettingsGroupContainer {
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
             // 当前文件夹（点击选择/更换）— 整行可点，水波纹横向填满
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onPickFolder)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1011,7 +1035,7 @@ private fun LocalVideoCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 4.dp),
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

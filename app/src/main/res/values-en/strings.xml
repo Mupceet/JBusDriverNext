@@ -201,7 +201,17 @@
     <string name="thread_order">Thread sort order</string>
     <string name="thread_order_with_time_range">Thread sort order (reply time range: %1$s)</string>
     <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
     <string name="theme_mode">Theme mode</string>
+    <string name="theme_mode_system">Follow system</string>
+    <string name="theme_mode_light">Light theme</string>
+    <string name="theme_mode_dark">Dark theme</string>
+    <string name="dynamic_color">Dynamic color</string>
+    <string name="dynamic_color_android12_required">Requires Android 12+</string>
+    <string name="show_movie_tab">Show movie tab</string>
+    <string name="show_actress_tab">Show actress tab</string>
+    <string name="show_forum_tab">Show forum tab</string>
+    <string name="forum_account_switch">Forum account</string>
     <string name="movie_list_style">Movie list style</string>
     <string name="select_url">Select URL</string>
     <string name="rescan">Rescan</string>

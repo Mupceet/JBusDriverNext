@@ -197,7 +197,17 @@
     <string name="thread_order">主題排序</string>
     <string name="thread_order_with_time_range">主題排序（回帖時間範圍：%1$s）</string>
     <string name="settings_title">設置</string>
+    <string name="settings_section_appearance">外觀</string>
     <string name="theme_mode">主題模式</string>
+    <string name="theme_mode_system">遵循系統</string>
+    <string name="theme_mode_light">亮色主題</string>
+    <string name="theme_mode_dark">暗色主題</string>
+    <string name="dynamic_color">動態顏色</string>
+    <string name="dynamic_color_android12_required">需要 Android 12+</string>
+    <string name="show_movie_tab">顯示影片</string>
+    <string name="show_actress_tab">顯示演員</string>
+    <string name="show_forum_tab">顯示論壇</string>
+    <string name="forum_account_switch">論壇賬號</string>
     <string name="movie_list_style">影片列表樣式</string>
     <string name="select_url">選擇網址</string>
     <string name="rescan">重新掃描</string>

@@ -70,32 +70,8 @@ internal fun TranslationSettingsCard(
     onSaveMicrosoft: (key: String, region: String) -> Unit,
     onTest: (TranslatorConfig) -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
-    ) {
-        Column {
-            // Header — 与其他设置卡片一致:主色图标 + 半粗标题
-            Row(
-                modifier = Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painterResource(R.drawable.translate_24px),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_translation_section),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+    SettingsGroupContainer {
+        Column(modifier = Modifier.padding(top = 6.dp, bottom = 14.dp)) {
             SwitchRow(
                 label = stringResource(R.string.settings_translation_default),
                 checked = translateByDefault,
@@ -164,7 +140,7 @@ private fun ProviderRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { expanded = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -407,7 +383,7 @@ private fun TargetLangRow(targetLang: String, onTargetLangChange: (String) -> Un
         modifier = Modifier
             .fillMaxWidth()
             .clickable { expanded = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
