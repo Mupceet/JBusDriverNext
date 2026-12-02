@@ -89,6 +89,13 @@
     <string name="thread_order_heats">Hot topics</string>
     <string name="thread_order_replies">Most replies</string>
     <string name="thread_order_views">Most viewed</string>
+    <string name="time_range">Time range</string>
+    <string name="time_range_all">All time</string>
+    <string name="time_range_one_day">1 day</string>
+    <string name="time_range_two_days">2 days</string>
+    <string name="time_range_one_week">1 week</string>
+    <string name="time_range_one_month">1 month</string>
+    <string name="time_range_three_months">3 months</string>
     <string name="reply_filter_all">All comments</string>
     <string name="reply_filter_author">OP only</string>
     <string name="comment">Reviews</string>
@@ -191,6 +198,7 @@
     <string name="auto_load_gif_desc">Load GIF images in forum posts automatically</string>
     <string name="floor_order">Floor browsing order</string>
     <string name="thread_order">Thread sort order</string>
+    <string name="thread_order_with_time_range">Thread sort order (time range: %1$s)</string>
     <string name="settings_title">Settings</string>
     <string name="theme_mode">Theme mode</string>
     <string name="movie_list_style">Movie list style</string>

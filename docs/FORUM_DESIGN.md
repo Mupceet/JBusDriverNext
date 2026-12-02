@@ -34,7 +34,7 @@
 | 5 | formhash | 登录页与帖子页对**游客也下发**（同会话稳定，实测多页一致）；论坛首页不下发。符合参考文档"动态提取、不硬编码"的要求 |
 | 6 | 游客搜索 | **允许**：`GET search.php?mod=forum&srchtxt={kw}&searchsubmit=yes` → 302 至 `searchid` 结果页（实测生成 searchid=1987 并正常渲染结果列表/无结果提示） |
 | 7 | 帖子页（游客） | 每页约 20 楼（实测 21 个 `post_*` 容器，含评分面板等非楼层节点）；fastpost 回帖表单对游客可见：`action=forum.php?mod=post&action=reply&fid={fid}&tid={tid}&replysubmit=yes&infloat=yes&handlekey=fastpost`，字段 `formhash / usesig / subject / message`。游客提交是否被服务端拒绝**未实测**（避免产生真实写操作） |
-| 8 | 版块筛选全集 | `filter=typeid&typeid=` / `filter=sortid` / `filter=digest&digest=1`(精华) / `filter=specialtype&specialtype=reward`(悬赏) + `orderby=lastpost\|heats\|replies\|views\|dateline` + `filter=dateline&dateline=86400/172800/604800/2592000/7948800`(时间范围)。当前 App 已使用 typeid + 5 种 orderby；**digest / dateline 范围 / specialtype 未使用**（见 F1-4） |
+| 8 | 版块筛选全集 | `filter=typeid&typeid=` / `filter=sortid` / `filter=digest&digest=1`(精华) / `filter=specialtype&specialtype=reward`(悬赏) + `orderby=lastpost\|heats\|replies\|views\|dateline` + `filter=dateline&dateline=86400/172800/604800/2592000/7948800`(时间范围)。当前 App 已使用 typeid + 5 种 orderby + dateline 时间范围（全部/一天/两天/一周/一个月/三个月，见 F1-4）；**digest / specialtype 未使用** |
 | 9 | 其它可见入口 | `forum.php?mod=guide&view=sofa`（新帖导引，标准 X3.4 另有 new/hotdigest 视图）、`forum.php?mod=announcement&id=`（公告）、`home.php?mod=space&uid=`（用户空间）、`home.php?mod=space&do=favorite&view=me`（收藏，需登录） |
 | 10 | 站点结构 | 综合交流区：老司機福利討論區 / 求福利帶帶我(fid=36) / 網站建議阿哩哩；会员 63 万+，在线 4 千+ |
 
@@ -157,7 +157,7 @@
 | F1-1 | **论坛搜索**（价值最高） | 入口：论坛首页搜索图标 → 复用现有搜索交互模式；协议：`GET search.php?mod=forum&srchtxt={kw}&searchsubmit=yes` → 302 `searchid` 结果页（已实测游客可用）。注意：① searchid 是服务端搜索缓存，短时间内翻页有效，缓存 key 应含关键词；② Discuz 有搜索频率限制（防刷），需节流 + 429/冷却提示；③ 结果列表结构需采一份真实 fixture | 新 Parser + Repository 方法 + 新 Screen/VM |
 | F1-2 | 新帖导引 | `forum.php?mod=guide&view=sofa|new|hotdigest` 聚合"最新发布/最新回复/热门/精华"，复用 `ThreadCard` 与现有列表 SWR 骨架 | Parser + 列表复用 |
 | F1-3 | 公告 | 首页公告条 + `forum.php?mod=announcement&id=` 详情页 | Parser + UI |
-| F1-4 | 版块筛选补全 | 精华 `digest=1`、时间范围 `filter=dateline&dateline=`（今天/本周/本月）、悬赏 `specialtype=reward`；挂到现有 FilterChip 行与 `ThreadSortMenu` | `ForumThreadOrder`/URL 构造 + 缓存 key 扩展 |
+| F1-4 | 版块筛选补全 | 精华 `digest=1`、时间范围 `filter=dateline&dateline=`、悬赏 `specialtype=reward`。**时间范围已实现**（排序图标下拉内 3×2 时间网格：全部/一天/两天/一周/一个月/三个月；设置页「時間範圍」配置默認值；`ForumThreadTimeRange` + URL/缓存 key 扩展）。注意：`forum_forumdisplay.php` 只在 `filter` 非空时解析 query 里的 `dateline`，且 `lastpostmore` 按**最后回复时间**过滤；无分类过滤时需补 `filter=dateline`，有 `filter=typeid` 时 `dateline` 也会一并生效。**精华/悬赏未实现** | 排序菜单 UI + 设置页默認值 + `ForumThreadOrder`/URL 构造 + 缓存 key 扩展 |
 | F1-5 | 内容节点补齐 | `div.blockcode` 代码块（含复制按钮）、附件 `dl.tattl`（大小/下载，下载走系统浏览器）、剧透 spoiler、投票只读渲染；`ContentBlock` 扩展 + Gson adapter 新类型 tag + 旧缓存兼容（沿用现有 legacy-tag 读取模式） | Parser + 模型 + 渲染 |
 | F1-6 | 签名开关 | 当前 `.sign` 一律丢弃（`InlineStyle.kt`）；加设置项"显示签名"（默认关，保持现状） | Parser + Settings |
 | F1-7 | 用户空间只读页 | `home.php?mod=space&uid=` → 头像/用户组/TA 的主题；作者名可点进入。游客态已验证可见（§2.5），登录/游客两版 fixture 已存 | 新 Parser/Screen |

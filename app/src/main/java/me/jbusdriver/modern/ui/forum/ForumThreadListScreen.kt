@@ -20,14 +20,18 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -75,6 +80,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import me.jbusdriver.R
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
+import me.jbusdriver.modern.data.settings.ForumThreadTimeRange
 import me.jbusdriver.modern.domain.model.ForumThread
 import me.jbusdriver.modern.ui.RouteForumThreadList
 import me.jbusdriver.modern.ui.components.AppAsyncImage
@@ -169,7 +175,9 @@ fun ForumThreadListScreen(
                 actions = {
                     ThreadSortMenu(
                         currentOrder = state.currentThreadOrder,
-                        onOrderChange = { viewModel.setThreadOrder(it) }
+                        currentTimeRange = state.currentTimeRange,
+                        onOrderChange = { viewModel.setThreadOrder(it) },
+                        onTimeRangeChange = { viewModel.setTimeRange(it) }
                     )
                 }
             )
@@ -327,15 +335,33 @@ fun ForumThreadListScreen(
 @Composable
 private fun ThreadSortMenu(
     currentOrder: ForumThreadOrder,
-    onOrderChange: (ForumThreadOrder) -> Unit
+    currentTimeRange: ForumThreadTimeRange,
+    onOrderChange: (ForumThreadOrder) -> Unit,
+    onTimeRangeChange: (ForumThreadTimeRange) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
+        val timeRangeActive = currentTimeRange != ForumThreadTimeRange.ALL
         IconButton(onClick = { expanded = true }) {
-            Icon(
-                painterResource(R.drawable.sort_24px),
-                contentDescription = stringResource(R.string.thread_order)
-            )
+            BadgedBox(
+                badge = {
+                    if (timeRangeActive) {
+                        Badge(containerColor = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            ) {
+                Icon(
+                    painterResource(R.drawable.sort_24px),
+                    contentDescription = if (timeRangeActive) {
+                        stringResource(
+                            R.string.thread_order_with_time_range,
+                            timeRangeLabel(currentTimeRange)
+                        )
+                    } else {
+                        stringResource(R.string.thread_order)
+                    }
+                )
+            }
         }
         DropdownMenu(
             expanded = expanded,
@@ -351,7 +377,75 @@ private fun ThreadSortMenu(
                     }
                 )
             }
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            // 时间范围左右并列成 3×2 网格：六个选项一眼可选，不必再展开二级列表
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                ForumThreadTimeRange.entries.chunked(3).forEach { rowRanges ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        rowRanges.forEach { range ->
+                            TimeRangeCell(
+                                label = timeRangeLabel(range),
+                                selected = range == currentTimeRange,
+                                onClick = {
+                                    onTimeRangeChange(range)
+                                    expanded = false
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+/** 排序菜单里的时间范围格子：选中态用 secondaryContainer 高亮，未选中为浅色底。 */
+@Composable
+private fun TimeRangeCell(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                }
+            )
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = { if (!selected) onClick() }
+            )
+            .padding(horizontal = 4.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = if (selected) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        )
     }
 }
 
@@ -362,6 +456,16 @@ private fun threadOrderLabel(order: ForumThreadOrder): String = when (order) {
     ForumThreadOrder.HEATS -> stringResource(R.string.thread_order_heats)
     ForumThreadOrder.REPLIES -> stringResource(R.string.thread_order_replies)
     ForumThreadOrder.VIEWS -> stringResource(R.string.thread_order_views)
+}
+
+@Composable
+private fun timeRangeLabel(range: ForumThreadTimeRange): String = when (range) {
+    ForumThreadTimeRange.ALL -> stringResource(R.string.time_range_all)
+    ForumThreadTimeRange.ONE_DAY -> stringResource(R.string.time_range_one_day)
+    ForumThreadTimeRange.TWO_DAYS -> stringResource(R.string.time_range_two_days)
+    ForumThreadTimeRange.ONE_WEEK -> stringResource(R.string.time_range_one_week)
+    ForumThreadTimeRange.ONE_MONTH -> stringResource(R.string.time_range_one_month)
+    ForumThreadTimeRange.THREE_MONTHS -> stringResource(R.string.time_range_three_months)
 }
 
 @Composable

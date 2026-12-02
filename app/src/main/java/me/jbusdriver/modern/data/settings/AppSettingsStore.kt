@@ -50,6 +50,9 @@ interface ForumSettingsReader {
     val forumAccountEnabled: StateFlow<Boolean>
     suspend fun currentForumFloorOrder(): ForumFloorOrder
     suspend fun currentThreadSortOrder(): ForumThreadOrder
+
+    /** 主題列表默認時間範圍（「全部時間」保持站點默認，不做 dateline 過濾）。 */
+    suspend fun currentThreadTimeRange(): ForumThreadTimeRange
 }
 
 /** Narrow read/write interface for movie list display consumers (UiPrefsViewModel). */
@@ -136,6 +139,7 @@ interface AppSettingsContract : ThemeSettingsReader, ForumSettingsReader, MovieL
     val showForumTab: StateFlow<Boolean>
     val forumFloorOrder: StateFlow<ForumFloorOrder>
     val threadSortOrder: StateFlow<ForumThreadOrder>
+    val threadTimeRange: StateFlow<ForumThreadTimeRange>
 
     // Translation
     val translationProvider: StateFlow<TranslationProvider>
@@ -162,6 +166,7 @@ interface AppSettingsContract : ThemeSettingsReader, ForumSettingsReader, MovieL
     suspend fun setForumAccountEnabled(enabled: Boolean)
     suspend fun setForumFloorOrder(order: ForumFloorOrder)
     suspend fun setThreadSortOrder(order: ForumThreadOrder)
+    suspend fun setThreadTimeRange(range: ForumThreadTimeRange)
     suspend fun setTranslateByDefault(enabled: Boolean)
     suspend fun setTranslationProvider(provider: TranslationProvider)
     suspend fun setTranslationTargetLang(code: String)
@@ -240,12 +245,19 @@ class AppSettingsStore @Inject constructor(
         KEY_THREAD_SORT_ORDER,
         ForumThreadOrder.LASTPOST
     ) { ForumThreadOrder.fromPreferenceValue(it) }
+    override val threadTimeRange: StateFlow<ForumThreadTimeRange> = mapped(
+        KEY_THREAD_TIME_RANGE,
+        ForumThreadTimeRange.ALL
+    ) { ForumThreadTimeRange.fromPreferenceValue(it) }
 
     override suspend fun currentForumFloorOrder(): ForumFloorOrder =
         ForumFloorOrder.fromPreferenceValue(dataStore.data.first()[KEY_FORUM_FLOOR_ORDER])
 
     override suspend fun currentThreadSortOrder(): ForumThreadOrder =
         ForumThreadOrder.fromPreferenceValue(dataStore.data.first()[KEY_THREAD_SORT_ORDER])
+
+    override suspend fun currentThreadTimeRange(): ForumThreadTimeRange =
+        ForumThreadTimeRange.fromPreferenceValue(dataStore.data.first()[KEY_THREAD_TIME_RANGE])
 
     override suspend fun setAutoLoadGifs(enabled: Boolean) = put(KEY_AUTO_LOAD_GIFS, enabled)
     override suspend fun setShowSensitiveForumContent(enabled: Boolean) =
@@ -259,6 +271,9 @@ class AppSettingsStore @Inject constructor(
 
     override suspend fun setThreadSortOrder(order: ForumThreadOrder) =
         put(KEY_THREAD_SORT_ORDER, order.preferenceValue)
+
+    override suspend fun setThreadTimeRange(range: ForumThreadTimeRange) =
+        put(KEY_THREAD_TIME_RANGE, range.preferenceValue)
     // endregion
 
     // region Network (SiteSettingsSource)
@@ -422,6 +437,7 @@ class AppSettingsStore @Inject constructor(
         private val KEY_FORUM_ACCOUNT_ENABLED = booleanPreferencesKey("forum_account_enabled")
         private val KEY_FORUM_FLOOR_ORDER = stringPreferencesKey("forum_floor_order")
         private val KEY_THREAD_SORT_ORDER = stringPreferencesKey("forum_thread_sort_order")
+        private val KEY_THREAD_TIME_RANGE = stringPreferencesKey("forum_thread_time_range")
         private val KEY_MOVIE_LIST_STYLE = stringPreferencesKey("movie_list_style")
         private val KEY_MOVIE_LOAD_MODE = stringPreferencesKey("movie_load_mode")
         private val KEY_SELECTED_BASE_URL = stringPreferencesKey("selected_base_url")

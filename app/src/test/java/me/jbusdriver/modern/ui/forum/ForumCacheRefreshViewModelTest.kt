@@ -23,6 +23,7 @@ import me.jbusdriver.modern.data.repository.ForumRepository
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumSettingsReader
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
+import me.jbusdriver.modern.data.settings.ForumThreadTimeRange
 import me.jbusdriver.modern.domain.model.ForumCommentPageResult
 import me.jbusdriver.modern.domain.model.ForumHomeData
 import me.jbusdriver.modern.domain.model.ForumThreadDetail
@@ -115,6 +116,7 @@ class ForumCacheRefreshViewModelTest {
             page: Int,
             typeId: Int?,
             threadOrder: ForumThreadOrder,
+            timeRange: ForumThreadTimeRange,
             forceRefresh: Boolean,
             revalidate: Boolean,
             nowMillis: () -> Long
@@ -138,6 +140,7 @@ class ForumCacheRefreshViewModelTest {
             page: Int,
             typeId: Int?,
             threadOrder: ForumThreadOrder,
+            timeRange: ForumThreadTimeRange,
             forceRefresh: Boolean
         ): ForumThreadPageResult = error("not used")
 
@@ -337,6 +340,9 @@ class ForumCacheRefreshViewModelTest {
     private class FakeThreadListRepository(
         private val flows: MutableList<Flow<CachedLoadEvent<ForumThreadPageResult>>>
     ) : ForumRepository {
+        /** 记录每次 observeThreads 传入的时间范围，验证切换后按新参数取数。 */
+        val observedTimeRanges = mutableListOf<ForumThreadTimeRange>()
+
         // 账号能力桩：本测试不覆盖登录/用户空间
         override val loginState = kotlinx.coroutines.flow.MutableStateFlow(
             me.jbusdriver.modern.domain.model.ForumLoginState.Anonymous
@@ -397,10 +403,12 @@ class ForumCacheRefreshViewModelTest {
             page: Int,
             typeId: Int?,
             threadOrder: ForumThreadOrder,
+            timeRange: ForumThreadTimeRange,
             forceRefresh: Boolean,
             revalidate: Boolean,
             nowMillis: () -> Long
         ): Flow<CachedLoadEvent<ForumThreadPageResult>> {
+            observedTimeRanges += timeRange
             return if (callIndex < flows.size) flows[callIndex++] else flows.last()
         }
 
@@ -422,6 +430,7 @@ class ForumCacheRefreshViewModelTest {
             page: Int,
             typeId: Int?,
             threadOrder: ForumThreadOrder,
+            timeRange: ForumThreadTimeRange,
             forceRefresh: Boolean
         ): ForumThreadPageResult = error("not used")
 
@@ -449,13 +458,15 @@ class ForumCacheRefreshViewModelTest {
     }
 
     private class FakeForumSettingsReader(
-        val sensitiveContent: MutableStateFlow<Boolean> = MutableStateFlow(false)
+        val sensitiveContent: MutableStateFlow<Boolean> = MutableStateFlow(false),
+        private val defaultTimeRange: ForumThreadTimeRange = ForumThreadTimeRange.ALL
     ) : ForumSettingsReader {
         override val autoLoadGifs: StateFlow<Boolean> = MutableStateFlow(false)
         override val showSensitiveForumContent: StateFlow<Boolean> = sensitiveContent
         override val forumAccountEnabled: StateFlow<Boolean> = MutableStateFlow(false)
         override suspend fun currentForumFloorOrder(): ForumFloorOrder = ForumFloorOrder.REGULAR
         override suspend fun currentThreadSortOrder(): ForumThreadOrder = ForumThreadOrder.LASTPOST
+        override suspend fun currentThreadTimeRange(): ForumThreadTimeRange = defaultTimeRange
     }
 
     private fun threadResult(
@@ -556,6 +567,84 @@ class ForumCacheRefreshViewModelTest {
 
         assertEquals(5, viewModel.uiState.value.threads.size)
         assertNull(viewModel.uiState.value.pendingFreshThreads)
+    }
+
+    @Test
+    fun `thread list reloads with selected time range and restores it from saved state`() =
+        runTest(testDispatcher) {
+            val repository = FakeThreadListRepository(
+                mutableListOf(
+                    flow {
+                        emit(
+                            CachedLoadEvent.Fresh(
+                                CacheEntry(threadResult(1), 1_000L, CacheSource.Network, false)
+                            )
+                        )
+                    },
+                    flow {
+                        emit(
+                            CachedLoadEvent.Fresh(
+                                CacheEntry(threadResult(2), 2_000L, CacheSource.Network, false)
+                            )
+                        )
+                    }
+                )
+            )
+            val savedState = SavedStateHandle()
+            val viewModel = ForumThreadListViewModel(
+                repository,
+                FakeForumSettingsReader(),
+                me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
+                savedState
+            )
+            advanceUntilIdle()
+            assertEquals(ForumThreadTimeRange.ALL, viewModel.uiState.value.currentTimeRange)
+            assertEquals(1, viewModel.uiState.value.threads.size)
+
+            viewModel.setTimeRange(ForumThreadTimeRange.ONE_WEEK)
+            advanceUntilIdle()
+
+            assertEquals(ForumThreadTimeRange.ONE_WEEK, viewModel.uiState.value.currentTimeRange)
+            assertEquals(2, viewModel.uiState.value.threads.size)
+            assertEquals(
+                listOf(ForumThreadTimeRange.ALL, ForumThreadTimeRange.ONE_WEEK),
+                repository.observedTimeRanges
+            )
+
+            // 旋转/返回重建：同一 SavedStateHandle 恢复所选时间范围
+            val restored = ForumThreadListViewModel(
+                repository,
+                FakeForumSettingsReader(),
+                me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
+                savedState
+            )
+            advanceUntilIdle()
+            assertEquals(ForumThreadTimeRange.ONE_WEEK, restored.uiState.value.currentTimeRange)
+        }
+
+    @Test
+    fun `thread list uses settings default time range on first load`() = runTest(testDispatcher) {
+        val repository = FakeThreadListRepository(
+            mutableListOf(
+                flow {
+                    emit(
+                        CachedLoadEvent.Fresh(
+                            CacheEntry(threadResult(1), 1_000L, CacheSource.Network, false)
+                        )
+                    )
+                }
+            )
+        )
+        val viewModel = ForumThreadListViewModel(
+            repository,
+            FakeForumSettingsReader(defaultTimeRange = ForumThreadTimeRange.ONE_MONTH),
+            me.jbusdriver.modern.ui.RouteForumThreadList(7, "Board"),
+            SavedStateHandle()
+        )
+        advanceUntilIdle()
+
+        assertEquals(ForumThreadTimeRange.ONE_MONTH, viewModel.uiState.value.currentTimeRange)
+        assertEquals(listOf(ForumThreadTimeRange.ONE_MONTH), repository.observedTimeRanges)
     }
 
     @Test

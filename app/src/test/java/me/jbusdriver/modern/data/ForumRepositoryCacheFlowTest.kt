@@ -12,6 +12,7 @@ import me.jbusdriver.modern.data.repository.DefaultForumRepository
 import me.jbusdriver.modern.data.repository.ForumRepository
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
+import me.jbusdriver.modern.data.settings.ForumThreadTimeRange
 import me.jbusdriver.modern.domain.model.PageInfo
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -251,6 +252,61 @@ class ForumRepositoryCacheFlowTest {
 
         assertTrue(sessionClient.urls.single().contains("orderby=dateline"))
         assertFalse(sessionClient.urls.single().contains("filter=author"))
+    }
+
+    @Test
+    fun `observeThreads appends dateline filter when time range selected`() = runBlocking {
+        val sessionClient = FakeSessionClient(threadListHtml())
+        val repository = repository(FakeCacheStore(), sessionClient)
+
+        repository.observeThreads(
+            fid = 5,
+            page = 1,
+            typeId = null,
+            threadOrder = ForumThreadOrder.HEATS,
+            timeRange = ForumThreadTimeRange.ONE_DAY
+        ).toList()
+
+        // 没有 filter 参数时服务端不解析 dateline，因此时间范围要自带 filter=dateline
+        assertEquals(
+            "https://example.test/forum/forum.php?mod=forumdisplay&fid=5&page=1&filter=dateline&dateline=86400&orderby=heats",
+            sessionClient.urls.single()
+        )
+    }
+
+    @Test
+    fun `observeThreads keeps type filter and appends dateline for time range`() = runBlocking {
+        val sessionClient = FakeSessionClient(threadListHtml())
+        val repository = repository(FakeCacheStore(), sessionClient)
+
+        repository.observeThreads(
+            fid = 5,
+            page = 1,
+            typeId = 7,
+            timeRange = ForumThreadTimeRange.TWO_DAYS
+        ).toList()
+
+        val url = sessionClient.urls.single()
+        assertTrue(url.contains("filter=typeid&typeid=7"))
+        assertTrue(url.contains("dateline=172800"))
+    }
+
+    @Test
+    fun `time range changes the thread list cache entry`() = runBlocking {
+        val cacheStore = FakeCacheStore()
+        val sessionClient = FakeSessionClient(threadListHtml())
+        val repository = repository(cacheStore, sessionClient)
+
+        repository.loadThreads(fid = 5, page = 1)
+        repository.loadThreads(fid = 5, page = 1, timeRange = ForumThreadTimeRange.ONE_DAY)
+
+        assertEquals(2, sessionClient.fetchCount)
+        assertTrue(
+            cacheStore.memory.keys.any { it.endsWith(":threads:5:1:all:lastpost:all") }
+        )
+        assertTrue(
+            cacheStore.memory.keys.any { it.endsWith(":threads:5:1:all:lastpost:1d") }
+        )
     }
 
     @Test

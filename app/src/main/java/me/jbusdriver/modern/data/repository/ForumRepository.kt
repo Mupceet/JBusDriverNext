@@ -34,6 +34,7 @@ import me.jbusdriver.modern.data.parser.parseUserThreadList
 import me.jbusdriver.modern.data.settings.ForumAccountCache
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
+import me.jbusdriver.modern.data.settings.ForumThreadTimeRange
 import me.jbusdriver.modern.data.settings.buildForumFindPostUrl
 import me.jbusdriver.modern.data.settings.buildForumThreadDetailUrl
 import me.jbusdriver.modern.data.settings.buildForumThreadListUrl
@@ -137,6 +138,7 @@ interface ForumRepository {
         page: Int,
         typeId: Int? = null,
         threadOrder: ForumThreadOrder = ForumThreadOrder.LASTPOST,
+        timeRange: ForumThreadTimeRange = ForumThreadTimeRange.ALL,
         forceRefresh: Boolean = false
     ): ForumThreadPageResult
 
@@ -176,6 +178,7 @@ interface ForumRepository {
         page: Int,
         typeId: Int? = null,
         threadOrder: ForumThreadOrder = ForumThreadOrder.LASTPOST,
+        timeRange: ForumThreadTimeRange = ForumThreadTimeRange.ALL,
         forceRefresh: Boolean = false,
         revalidate: Boolean = true,
         nowMillis: () -> Long = { System.currentTimeMillis() }
@@ -549,17 +552,18 @@ class DefaultForumRepository @Inject constructor(
         page: Int,
         typeId: Int?,
         threadOrder: ForumThreadOrder,
+        timeRange: ForumThreadTimeRange,
         forceRefresh: Boolean,
         revalidate: Boolean,
         nowMillis: () -> Long
     ): Flow<CachedLoadEvent<ForumThreadPageResult>> = flow {
         siteConfig.awaitReady()
         val baseUrl = siteConfig.baseUrl
-        val url = buildForumThreadListUrl(baseUrl, fid, page, typeId, threadOrder)
+        val url = buildForumThreadListUrl(baseUrl, fid, page, typeId, threadOrder, timeRange)
         forumLogD("[Forum] loadThreads: url=$url")
         emitAll(
             cacheStore.observeCached(
-                key = forumThreadsCacheKey(baseUrl, fid, page, typeId, threadOrder),
+                key = forumThreadsCacheKey(baseUrl, fid, page, typeId, threadOrder, timeRange),
                 ttlMillis = threadListTtl(page),
                 disk = true,
                 forceRefresh = forceRefresh,
@@ -608,6 +612,7 @@ class DefaultForumRepository @Inject constructor(
         page: Int,
         typeId: Int?,
         threadOrder: ForumThreadOrder,
+        timeRange: ForumThreadTimeRange,
         forceRefresh: Boolean
     ): ForumThreadPageResult =
         observeThreads(
@@ -615,6 +620,7 @@ class DefaultForumRepository @Inject constructor(
             page,
             typeId,
             threadOrder,
+            timeRange,
             forceRefresh = forceRefresh,
             revalidate = false
         ).firstCachedOrFresh()
@@ -682,9 +688,10 @@ class DefaultForumRepository @Inject constructor(
         fid: Int,
         page: Int,
         typeId: Int?,
-        threadOrder: ForumThreadOrder
+        threadOrder: ForumThreadOrder,
+        timeRange: ForumThreadTimeRange
     ): String =
-        "${forumCachePrefix(baseUrl)}:threads:$fid:$page:${typeId ?: "all"}:${threadOrder.cacheValue}"
+        "${forumCachePrefix(baseUrl)}:threads:$fid:$page:${typeId ?: "all"}:${threadOrder.cacheValue}:${timeRange.cacheValue}"
 
     private fun forumDetailCacheKey(
         baseUrl: String,

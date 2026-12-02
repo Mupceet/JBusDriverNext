@@ -27,6 +27,7 @@ import me.jbusdriver.modern.data.session.LoadedGifTracker
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumSettingsReader
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
+import me.jbusdriver.modern.data.settings.ForumThreadTimeRange
 import me.jbusdriver.modern.domain.model.Comment
 import me.jbusdriver.modern.domain.model.ContentBlock
 import me.jbusdriver.modern.domain.model.ForumCommentPageResult
@@ -934,6 +935,7 @@ class ForumThreadDetailViewModelTest {
             page: Int,
             typeId: Int?,
             threadOrder: ForumThreadOrder,
+            timeRange: ForumThreadTimeRange,
             forceRefresh: Boolean,
             revalidate: Boolean,
             nowMillis: () -> Long
@@ -947,6 +949,7 @@ class ForumThreadDetailViewModelTest {
             page: Int,
             typeId: Int?,
             threadOrder: ForumThreadOrder,
+            timeRange: ForumThreadTimeRange,
             forceRefresh: Boolean
         ): ForumThreadPageResult = error("not used")
     }
@@ -957,6 +960,8 @@ class ForumThreadDetailViewModelTest {
         override val forumAccountEnabled: StateFlow<Boolean> = MutableStateFlow(false)
         override suspend fun currentForumFloorOrder(): ForumFloorOrder = ForumFloorOrder.REGULAR
         override suspend fun currentThreadSortOrder(): ForumThreadOrder = ForumThreadOrder.LASTPOST
+        override suspend fun currentThreadTimeRange(): ForumThreadTimeRange =
+            ForumThreadTimeRange.ALL
     }
 
     private class FakeLoadedGifTracker : LoadedGifTracker {

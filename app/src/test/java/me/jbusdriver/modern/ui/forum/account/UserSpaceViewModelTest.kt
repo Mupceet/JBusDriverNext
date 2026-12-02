@@ -20,6 +20,7 @@ import me.jbusdriver.modern.core.cache.CachedLoadEvent
 import me.jbusdriver.modern.data.repository.ForumRepository
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
+import me.jbusdriver.modern.data.settings.ForumThreadTimeRange
 import me.jbusdriver.modern.domain.model.ForumCommentPageResult
 import me.jbusdriver.modern.domain.model.ForumFavoritePageResult
 import me.jbusdriver.modern.domain.model.ForumFavoriteThread
@@ -505,6 +506,7 @@ class UserSpaceViewModelTest {
             page: Int,
             typeId: Int?,
             threadOrder: ForumThreadOrder,
+            timeRange: ForumThreadTimeRange,
             forceRefresh: Boolean,
             revalidate: Boolean,
             nowMillis: () -> Long
@@ -528,6 +530,7 @@ class UserSpaceViewModelTest {
             page: Int,
             typeId: Int?,
             threadOrder: ForumThreadOrder,
+            timeRange: ForumThreadTimeRange,
             forceRefresh: Boolean
         ): ForumThreadPageResult = error("not used")
 

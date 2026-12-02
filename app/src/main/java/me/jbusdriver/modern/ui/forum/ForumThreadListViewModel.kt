@@ -27,6 +27,7 @@ import me.jbusdriver.modern.core.cache.simulateCacheRefreshChange
 import me.jbusdriver.modern.data.repository.ForumRepository
 import me.jbusdriver.modern.data.settings.ForumSettingsReader
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
+import me.jbusdriver.modern.data.settings.ForumThreadTimeRange
 import me.jbusdriver.modern.domain.model.ForumThread
 import me.jbusdriver.modern.domain.model.ForumThreadPageResult
 import me.jbusdriver.modern.domain.model.ForumTypeFilter
@@ -68,6 +69,7 @@ data class ForumThreadListUiState(
     val pageInfo: PageInfo = PageInfo(),
     val currentTypeId: Int? = null,
     val currentThreadOrder: ForumThreadOrder = ForumThreadOrder.LASTPOST,
+    val currentTimeRange: ForumThreadTimeRange = ForumThreadTimeRange.ALL,
     val typeFilters: List<ForumTypeFilter> = emptyList(),
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
@@ -119,7 +121,8 @@ class ForumThreadListViewModel @AssistedInject constructor(
     private data class ThreadListIdentity(
         val fid: Int,
         val typeId: Int?,
-        val threadOrder: ForumThreadOrder
+        val threadOrder: ForumThreadOrder,
+        val timeRange: ForumThreadTimeRange
     )
 
     fun setAtTopForFreshUpdates(isAtTop: Boolean) {
@@ -154,12 +157,16 @@ class ForumThreadListViewModel @AssistedInject constructor(
         }
         viewModelScope.launch {
             val defaultOrder = forumSettingsReader.currentThreadSortOrder()
+            val defaultTimeRange = forumSettingsReader.currentThreadTimeRange()
             val restoredOrder = savedStateHandle.get<String>(KEY_THREAD_ORDER)
                 ?.let { name -> runCatching { ForumThreadOrder.valueOf(name) }.getOrNull() }
+            val restoredTimeRange = savedStateHandle.get<String>(KEY_TIME_RANGE)
+                ?.let { name -> runCatching { ForumThreadTimeRange.valueOf(name) }.getOrNull() }
             val restoredTypeId = savedStateHandle.get<String>(KEY_TYPE_ID)?.toIntOrNull()
             _uiState.update {
                 it.copy(
                     currentThreadOrder = restoredOrder ?: defaultOrder,
+                    currentTimeRange = restoredTimeRange ?: defaultTimeRange,
                     currentTypeId = restoredTypeId ?: it.currentTypeId
                 )
             }
@@ -200,6 +207,7 @@ class ForumThreadListViewModel @AssistedInject constructor(
                 1,
                 identity.typeId,
                 identity.threadOrder,
+                identity.timeRange,
                 revalidate = false
             )
                 .collect { event ->
@@ -245,6 +253,7 @@ class ForumThreadListViewModel @AssistedInject constructor(
                 1,
                 state.currentTypeId,
                 state.currentThreadOrder,
+                state.currentTimeRange,
                 revalidate = false
             )
                 .collect { event ->
@@ -298,7 +307,8 @@ class ForumThreadListViewModel @AssistedInject constructor(
                         fid,
                         nextPage,
                         state.currentTypeId,
-                        state.currentThreadOrder
+                        state.currentThreadOrder,
+                        state.currentTimeRange
                     )
                 )
                 _uiState.update {
@@ -327,6 +337,7 @@ class ForumThreadListViewModel @AssistedInject constructor(
                 1,
                 identity.typeId,
                 identity.threadOrder,
+                identity.timeRange,
                 forceRefresh = true,
                 revalidate = false
             )
@@ -392,12 +403,33 @@ class ForumThreadListViewModel @AssistedInject constructor(
         loadFirstPage()
     }
 
+    fun setTimeRange(range: ForumThreadTimeRange) {
+        if (_uiState.value.currentTimeRange == range) return
+        savedStateHandle[KEY_TIME_RANGE] = range.name
+        swr.resetForNewSource()
+        swr.atTop.isAtTop = true
+        _uiState.update {
+            it.copy(
+                currentTimeRange = range,
+                threads = emptyList(),
+                pageInfo = PageInfo()
+            )
+        }
+        loadFirstPage()
+    }
+
     private fun currentListIdentity(): ThreadListIdentity =
-        ThreadListIdentity(fid, _uiState.value.currentTypeId, _uiState.value.currentThreadOrder)
+        ThreadListIdentity(
+            fid,
+            _uiState.value.currentTypeId,
+            _uiState.value.currentThreadOrder,
+            _uiState.value.currentTimeRange
+        )
 
     private companion object {
         const val KEY_TYPE_ID = "forum_thread_list_type_id"
         const val KEY_THREAD_ORDER = "forum_thread_list_thread_order"
+        const val KEY_TIME_RANGE = "forum_thread_list_time_range"
     }
 
     @AssistedFactory

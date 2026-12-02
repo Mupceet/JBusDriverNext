@@ -71,6 +71,7 @@ import me.jbusdriver.R
 import me.jbusdriver.modern.core.copy
 import me.jbusdriver.modern.data.settings.ForumFloorOrder
 import me.jbusdriver.modern.data.settings.ForumThreadOrder
+import me.jbusdriver.modern.data.settings.ForumThreadTimeRange
 import me.jbusdriver.modern.data.settings.MovieListStyle
 import me.jbusdriver.modern.data.settings.MovieLoadMode
 import me.jbusdriver.modern.data.settings.ThemeMode
@@ -105,6 +106,7 @@ fun SettingsScreen(
     val forumAccountEnabled by store.forumAccountEnabled.collectAsStateWithLifecycle()
     val forumFloorOrder by store.forumFloorOrder.collectAsStateWithLifecycle()
     val threadSortOrder by store.threadSortOrder.collectAsStateWithLifecycle()
+    val threadTimeRange by store.threadTimeRange.collectAsStateWithLifecycle()
     val movieListStyle by store.movieListStyle.collectAsStateWithLifecycle()
     val movieLoadMode by store.movieLoadMode.collectAsStateWithLifecycle()
 
@@ -214,6 +216,7 @@ fun SettingsScreen(
                 forumAccountEnabled = forumAccountEnabled,
                 forumFloorOrder = forumFloorOrder,
                 threadSortOrder = threadSortOrder,
+                threadTimeRange = threadTimeRange,
                 movieListStyle = movieListStyle,
                 movieLoadMode = movieLoadMode,
                 onThemeModeChange = { scope.launch { store.setThemeMode(it) } },
@@ -226,6 +229,7 @@ fun SettingsScreen(
                 onForumAccountEnabledChange = viewModel::setForumAccountEnabled,
                 onForumFloorOrderChange = { scope.launch { store.setForumFloorOrder(it) } },
                 onThreadSortOrderChange = { scope.launch { store.setThreadSortOrder(it) } },
+                onThreadTimeRangeChange = { scope.launch { store.setThreadTimeRange(it) } },
                 onMovieListStyleChange = { scope.launch { store.setMovieListStyle(it) } },
                 onMovieLoadModeChange = { scope.launch { store.setMovieLoadMode(it) } }
             )
@@ -304,6 +308,7 @@ private fun AppearanceCard(
     forumAccountEnabled: Boolean,
     forumFloorOrder: ForumFloorOrder,
     threadSortOrder: ForumThreadOrder,
+    threadTimeRange: ForumThreadTimeRange,
     movieListStyle: MovieListStyle,
     movieLoadMode: MovieLoadMode,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -316,6 +321,7 @@ private fun AppearanceCard(
     onForumAccountEnabledChange: (Boolean) -> Unit,
     onForumFloorOrderChange: (ForumFloorOrder) -> Unit,
     onThreadSortOrderChange: (ForumThreadOrder) -> Unit,
+    onThreadTimeRangeChange: (ForumThreadTimeRange) -> Unit,
     onMovieListStyleChange: (MovieListStyle) -> Unit,
     onMovieLoadModeChange: (MovieLoadMode) -> Unit
 ) {
@@ -412,6 +418,7 @@ private fun AppearanceCard(
                     SwitchRow("論壇賬號", forumAccountEnabled, onForumAccountEnabledChange)
                     FloorOrderRow(forumFloorOrder, onForumFloorOrderChange)
                     ThreadSortOrderRow(threadSortOrder, onThreadSortOrderChange)
+                    ThreadTimeRangeRow(threadTimeRange, onThreadTimeRangeChange)
                 }
             }
         }
@@ -671,6 +678,57 @@ private fun ThreadSortOrderRow(
             }
         }
     }
+}
+
+@Composable
+private fun ThreadTimeRangeRow(
+    threadTimeRange: ForumThreadTimeRange,
+    onThreadTimeRangeChange: (ForumThreadTimeRange) -> Unit
+) {
+    var rangeExpanded by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { rangeExpanded = true }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(stringResource(R.string.time_range), style = MaterialTheme.typography.bodyLarge)
+        Box {
+            Text(
+                threadTimeRangeLabel(threadTimeRange),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            DropdownMenu(
+                expanded = rangeExpanded,
+                onDismissRequest = { rangeExpanded = false }
+            ) {
+                // 与其他设置项一致的竖向列表（设置页不使用列表页的 3×2 网格）
+                ForumThreadTimeRange.entries.forEach { range ->
+                    SelectableDropdownItem(
+                        label = threadTimeRangeLabel(range),
+                        selected = range == threadTimeRange,
+                        onClick = {
+                            onThreadTimeRangeChange(range)
+                            rangeExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun threadTimeRangeLabel(range: ForumThreadTimeRange): String = when (range) {
+    ForumThreadTimeRange.ALL -> stringResource(R.string.time_range_all)
+    ForumThreadTimeRange.ONE_DAY -> stringResource(R.string.time_range_one_day)
+    ForumThreadTimeRange.TWO_DAYS -> stringResource(R.string.time_range_two_days)
+    ForumThreadTimeRange.ONE_WEEK -> stringResource(R.string.time_range_one_week)
+    ForumThreadTimeRange.ONE_MONTH -> stringResource(R.string.time_range_one_month)
+    ForumThreadTimeRange.THREE_MONTHS -> stringResource(R.string.time_range_three_months)
 }
 
 @Composable
