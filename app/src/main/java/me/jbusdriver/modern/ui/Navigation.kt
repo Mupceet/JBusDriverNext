@@ -332,8 +332,12 @@ fun JBusNavigation(
                     )
                 }
                 entry<RouteForumThreadDetail> { key ->
+                    // Nav3 被覆盖的 entry 仍保持组合：读 backStack 订阅栈顶变化，
+                    // 供详情屏在非栈顶时撤下点评弹窗（弹窗 ModalWindow 会盖住上层界面并吞返回键）
+                    val isThreadDetailTop = backStack.lastOrNull() is RouteForumThreadDetail
                     ForumThreadDetailScreen(
                         tid = key.tid,
+                        isTop = isThreadDetailTop,
                         onImageClick = { images, startIndex ->
                             backStack.add(RouteImageViewer(images, startIndex))
                         },

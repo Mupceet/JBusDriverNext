@@ -110,7 +110,9 @@ data class Comment(
     val author: String,
     val authorAvatar: String,
     val content: String,
-    val time: String
+    val time: String,
+    /** 作者 uid；默认 0 以兼容升级前磁盘缓存（Gson 缺字段置 0，0 = 不可点进用户空间）。 */
+    val authorUid: Int = 0
 )
 
 @Immutable

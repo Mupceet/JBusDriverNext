@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -387,32 +386,11 @@ private fun ActionCountPill(
     }
 }
 
-@Composable
-internal fun CommentsSection(comments: List<Comment>) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = CardDefaults.outlinedCardBorder(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Text(
-                stringResource(R.string.comment),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.height(8.dp))
-            comments.forEach { comment ->
-                ForumCommentRow(comment = comment)
-            }
-        }
-    }
-}
-
+/** 点评行；[onAuthorClick] 非空且点评作者 uid 有效时头像可点进用户空间（与楼层头像一致）。 */
 @Composable
 private fun ForumCommentRow(
     comment: Comment,
+    onAuthorClick: ((Int) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier.padding(bottom = 8.dp)) {
@@ -422,7 +400,12 @@ private fun ForumCommentRow(
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .let { m ->
+                    if (onAuthorClick != null && comment.authorUid > 0) {
+                        m.clickable { onAuthorClick(comment.authorUid) }
+                    } else m
+                },
             contentScale = ContentScale.Crop
         )
         Spacer(Modifier.width(8.dp))
@@ -453,7 +436,8 @@ internal fun PostCommentsPreview(
     comments: List<Comment>,
     pageInfo: PageInfo,
     onViewMore: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAuthorClick: ((Int) -> Unit)? = null
 ) {
     if (comments.isEmpty() && !pageInfo.hasNext) return
     Column(
@@ -468,7 +452,7 @@ internal fun PostCommentsPreview(
         )
         Spacer(Modifier.height(6.dp))
         comments.take(3).forEach { comment ->
-            ForumCommentRow(comment = comment)
+            ForumCommentRow(comment = comment, onAuthorClick = onAuthorClick)
         }
         if (comments.size > 3 || pageInfo.hasNext) {
             TextButton(onClick = onViewMore) {
@@ -554,7 +538,8 @@ internal fun ReplyItem(
             PostCommentsPreview(
                 comments = reply.comments,
                 pageInfo = reply.commentPageInfo,
-                onViewMore = { onViewComments(reply) }
+                onViewMore = { onViewComments(reply) },
+                onAuthorClick = onAuthorClick
             )
         }
     }
@@ -564,15 +549,16 @@ internal fun ReplyItem(
 @Composable
 internal fun FloorCommentsBottomSheet(
     sheet: FloorCommentSheetState,
+    listState: LazyListState,
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onAuthorClick: ((Int) -> Unit)? = null
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
-    val listState = rememberLazyListState()
     var lastAutoLoadAnchor by remember(sheet.pid) { mutableStateOf<String?>(null) }
     val nearEnd by remember {
         derivedStateOf {
@@ -608,7 +594,8 @@ internal fun FloorCommentsBottomSheet(
         FloorCommentsSheetContent(
             sheet = sheet,
             listState = listState,
-            onRetry = onRetry
+            onRetry = onRetry,
+            onAuthorClick = onAuthorClick
         )
     }
 }
@@ -617,7 +604,8 @@ internal fun FloorCommentsBottomSheet(
 private fun FloorCommentsSheetContent(
     sheet: FloorCommentSheetState,
     listState: LazyListState,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onAuthorClick: ((Int) -> Unit)? = null
 ) {
     val windowHeight = LocalWindowInfo.current.containerSize.height
     val maxSheetHeight = with(LocalDensity.current) { (windowHeight * 0.7f).toDp() }
@@ -640,7 +628,7 @@ private fun FloorCommentsSheetContent(
         itemsIndexed(sheet.comments, key = { index, comment ->
             "comment_${index}_${comment.author}_${comment.time}_${comment.content.hashCode()}"
         }) { _, comment ->
-            ForumCommentRow(comment = comment)
+            ForumCommentRow(comment = comment, onAuthorClick = onAuthorClick)
         }
         item(key = "footer") {
             when {

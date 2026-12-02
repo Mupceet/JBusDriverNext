@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +39,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,8 +100,11 @@ fun ForumThreadDetailScreen(
     onOpenBoard: (Int) -> Unit = {},
     /** 点击站内列表页链接（演员/导演/制作/发行/系列/分类）后打开关联影片列表。 */
     onOpenLinkMovies: (RouteLinkMovies) -> Unit = {},
-    /** 点击作者（楼主栏/楼层）后打开用户空间（uid）；账号功能关闭时传 null（头像不可点）。 */
+    /** 点击作者（楼主栏/楼层/点评头像）后打开用户空间（uid）；账号功能关闭时传 null（头像不可点）。 */
     onOpenUserSpace: ((Int) -> Unit)? = null,
+    /** 本屏是否处于返回栈顶：非栈顶时不组合点评弹窗（否则弹窗 ModalWindow 会盖住上层界面并吞返回键），
+     *  回栈顶后弹窗原数据原滚动位置重现（commentSheet 状态与列表滚动均不经过关闭流程）。 */
+    isTop: Boolean = true,
     /** 匿名态点击收藏/点赞 → 全局登录弹窗（ForumLoginDialogHost，Navigation 根层）。 */
     onLoginClick: () -> Unit = {},
     onBack: () -> Unit
@@ -363,12 +368,22 @@ fun ForumThreadDetailScreen(
                             }
                         }
 
-                        state.commentSheet?.let { sheet ->
+                        // 弹窗列表滚动状态提到屏幕级并按 pid 记忆：点头像进用户空间期间弹窗不组合
+                        // （非栈顶撤下 ModalWindow），返回栈顶后带原滚动位置重现；
+                        // 换 pid 开新弹窗则从顶部开始，与原关闭重开行为一致
+                        val openCommentSheet = state.commentSheet
+                        val commentSheetListState = openCommentSheet?.let { sheet ->
+                            rememberSaveable(sheet.pid, saver = LazyListState.Saver) { LazyListState() }
+                        }
+
+                        if (isTop && openCommentSheet != null && commentSheetListState != null) {
                             FloorCommentsBottomSheet(
-                                sheet = sheet,
+                                sheet = openCommentSheet,
+                                listState = commentSheetListState,
                                 onLoadMore = { viewModel.loadMoreFloorComments() },
                                 onRetry = { viewModel.loadMoreFloorComments() },
-                                onDismiss = { viewModel.dismissCommentsSheet() }
+                                onDismiss = { viewModel.dismissCommentsSheet() },
+                                onAuthorClick = onOpenUserSpace
                             )
                         }
 
@@ -459,7 +474,8 @@ fun ForumThreadDetailScreen(
                                     comments = detail.comments,
                                     pageInfo = detail.commentPageInfo,
                                     onViewMore = viewModel::openFirstPostCommentsSheet,
-                                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+                                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                                    onAuthorClick = onOpenUserSpace
                                 )
                             }
 

@@ -321,6 +321,8 @@ private fun parseForumComments(root: Element?, baseUrl: String): List<Comment> =
         val authorElement = row.select(".psta a.xw1, .psti a.xi2, .psta a[href*=uid]")
             .firstOrNull { it.text().isNotBlank() }
         val author = authorElement?.text()?.trim().orEmpty()
+        val authorUid = authorElement?.attr("href")
+            ?.let { Regex("uid=(\\d+)").find(it)?.groupValues?.get(1)?.toIntOrNull() } ?: 0
         val avatar =
             row.selectFirst(".psta img[src]")?.attr("src").orEmpty().wrapForumImage(baseUrl)
         val timeElement = body.selectFirst(".xg1")
@@ -340,7 +342,8 @@ private fun parseForumComments(root: Element?, baseUrl: String): List<Comment> =
             author = author,
             authorAvatar = avatar,
             content = content,
-            time = time
+            time = time,
+            authorUid = authorUid
         )
     } ?: emptyList()
 

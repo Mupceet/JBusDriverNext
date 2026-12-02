@@ -25,6 +25,7 @@ class ForumThreadParserTest {
         assertEquals(4773811, detail.pid)
         assertEquals(4, detail.comments.size)
         assertEquals("Alice", detail.comments[0].author)
+        assertEquals(1, detail.comments[0].authorUid)
         assertEquals("https://www.javbus.com/avatars/a.jpg", detail.comments[0].authorAvatar)
         assertEquals("first comment", detail.comments[0].content)
         assertTrue(detail.comments[0].time.contains("2026-6-9 08:59"))
@@ -118,6 +119,7 @@ class ForumThreadParserTest {
         assertEquals(4773820, reply.pid)
         assertEquals(1, reply.comments.size)
         assertEquals("Eve", reply.comments.single().author)
+        assertEquals(5, reply.comments.single().authorUid)
         assertEquals("reply floor comment", reply.comments.single().content)
         assertEquals(PageInfo(activePage = 1, nextPage = 1), reply.commentPageInfo)
     }
@@ -144,6 +146,7 @@ class ForumThreadParserTest {
 
         assertEquals(4773811, result.pid)
         assertEquals("Frank", result.comments.single().author)
+        assertEquals(6, result.comments.single().authorUid)
         assertEquals("page two comment", result.comments.single().content)
         assertEquals(PageInfo(activePage = 2, nextPage = 2), result.pageInfo)
     }
@@ -168,6 +171,7 @@ class ForumThreadParserTest {
 
         assertEquals("女警类的，很顶啊", result.comments.single().content)
         assertEquals("發表於 昨天 22:47", result.comments.single().time)
+        assertEquals(220773, result.comments.single().authorUid)
     }
 
     @Test
@@ -199,6 +203,7 @@ class ForumThreadParserTest {
 
         assertEquals(4773811, result.pid)
         assertEquals("孤狼", result.comments.single().author)
+        assertEquals(579211, result.comments.single().authorUid)
         assertEquals("ajax cdata comment", result.comments.single().content)
         assertEquals("發表於 2026-6-9 08:59", result.comments.single().time)
         assertEquals(PageInfo(activePage = 2, nextPage = 3), result.pageInfo)
