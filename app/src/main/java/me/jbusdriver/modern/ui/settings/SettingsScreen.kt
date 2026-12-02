@@ -78,6 +78,7 @@ import me.jbusdriver.modern.data.settings.MovieLoadMode
 import me.jbusdriver.modern.data.settings.ThemeMode
 import me.jbusdriver.modern.domain.model.LocalVideo
 import me.jbusdriver.modern.domain.model.LocalVideoSummary
+import me.jbusdriver.modern.ui.browser.rememberWebOpener
 import me.jbusdriver.modern.ui.components.SelectableDropdownItem
 import me.jbusdriver.modern.ui.components.hazeSourceContent
 import me.jbusdriver.modern.ui.components.hazeTopBar
@@ -845,6 +846,7 @@ private fun NetworkCard(
     onOpenSiteManager: () -> Unit
 ) {
     var showLtxUrlDialog by remember { mutableStateOf(false) }
+    val openWeb = rememberWebOpener()
     SettingsGroupContainer {
         // 水平边距由各行自行设置，保证可点击行的涟漪铺满整行
         Column(modifier = Modifier.padding(vertical = 6.dp)) {
@@ -892,11 +894,8 @@ private fun NetworkCard(
                         .fillMaxWidth()
                         .combinedClickable(
                             onClick = { showLtxUrlDialog = true },
-                            // 长按复制 LTX 网址（与网址行一致）
-                            onLongClick = {
-                                context.copy(ltxBaseUrl)
-                                Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
-                            }
+                            // 长按经内置浏览器打开 LTX 站点（当前生效源）
+                            onLongClick = { openWeb(ltxBaseUrl) }
                         )
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
