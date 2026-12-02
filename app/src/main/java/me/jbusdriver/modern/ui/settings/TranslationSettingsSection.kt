@@ -71,12 +71,13 @@ internal fun TranslationSettingsCard(
     onTest: (TranslatorConfig) -> Unit,
 ) {
     SettingsGroupContainer {
-        Column(modifier = Modifier.padding(top = 6.dp, bottom = 14.dp)) {
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
             SwitchRow(
                 label = stringResource(R.string.settings_translation_default),
                 checked = translateByDefault,
                 onCheckedChange = onTranslateByDefaultChange
             )
+            TargetLangRow(targetLang = targetLang, onTargetLangChange = onTargetLangChange)
             ProviderRow(provider = provider, onProviderChange = onProviderChange)
             when (provider) {
                 TranslationProvider.GOOGLE -> GoogleForm(
@@ -125,7 +126,6 @@ internal fun TranslationSettingsCard(
                     provider
                 )
             }
-            TargetLangRow(targetLang = targetLang, onTargetLangChange = onTargetLangChange)
         }
     }
 }

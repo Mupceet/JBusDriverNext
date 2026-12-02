@@ -485,12 +485,12 @@ private fun ForumSettingsCard(
 ) {
     SettingsGroupContainer {
         Column(modifier = Modifier.padding(vertical = 6.dp)) {
-            SwitchRow(stringResource(R.string.auto_load_gif), autoLoadGifs, onAutoLoadGifsChange)
             SwitchRow(
                 stringResource(R.string.forum_account_switch),
                 forumAccountEnabled,
                 onForumAccountEnabledChange
             )
+            SwitchRow(stringResource(R.string.auto_load_gif), autoLoadGifs, onAutoLoadGifsChange)
             FloorOrderRow(forumFloorOrder, onForumFloorOrderChange)
             ThreadSortOrderRow(threadSortOrder, onThreadSortOrderChange)
             ThreadTimeRangeRow(threadTimeRange, onThreadTimeRangeChange)
