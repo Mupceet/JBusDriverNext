@@ -152,6 +152,11 @@ fun ForumThreadListScreen(
         viewModel.setAtTopForFreshUpdates(isAtTop)
     }
 
+    // 切换分类/排序/回帖时间范围后回到顶部：新列表从头浏览；否则会沿用旧滚动位置
+    // 直接落在中部/末尾，nearEnd 不变也不再触发自动加载。
+    LaunchedEffect(state.currentTypeId, state.currentThreadOrder, state.currentTimeRange) {
+        listState.requestScrollToItem(0)
+    }
 
     val hazeState = rememberAppHazeState()
 
