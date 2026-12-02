@@ -154,8 +154,19 @@ fun ForumThreadListScreen(
 
     // 切换分类/排序/回帖时间范围后回到顶部：新列表从头浏览；否则会沿用旧滚动位置
     // 直接落在中部/末尾，nearEnd 不变也不再触发自动加载。
-    LaunchedEffect(state.currentTypeId, state.currentThreadOrder, state.currentTimeRange) {
-        listState.requestScrollToItem(0)
+    // 只在身份真正变化时回顶：从帖子详情返回时组合重建、LaunchedEffect 会重新启动，
+    // 无条件回顶会清掉 Nav3 恢复的滚动位置。
+    val listIdentity = Triple(
+        state.currentTypeId,
+        state.currentThreadOrder,
+        state.currentTimeRange
+    )
+    var previousListIdentity by remember { mutableStateOf(listIdentity) }
+    LaunchedEffect(listIdentity) {
+        if (listIdentity != previousListIdentity) {
+            previousListIdentity = listIdentity
+            listState.requestScrollToItem(0)
+        }
     }
 
     val hazeState = rememberAppHazeState()
