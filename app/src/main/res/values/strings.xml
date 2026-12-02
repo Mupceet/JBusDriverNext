@@ -88,7 +88,8 @@
     <string name="thread_order_heats">熱門主题</string>
     <string name="thread_order_replies">最多回覆</string>
     <string name="thread_order_views">最多浏览</string>
-    <string name="time_range">時間範圍</string>
+    <string name="time_range_title">回帖時間範圍</string>
+    <string name="time_range_filter">回帖時間範圍篩選</string>
     <string name="time_range_all">全部時間</string>
     <string name="time_range_one_day">一天</string>
     <string name="time_range_two_days">兩天</string>
@@ -194,7 +195,7 @@
     <string name="auto_load_gif_desc">論壇帖中的 GIF 圖片無需點擊直接播放</string>
     <string name="floor_order">樓層瀏覽順序</string>
     <string name="thread_order">主題排序</string>
-    <string name="thread_order_with_time_range">主題排序（時間範圍：%1$s）</string>
+    <string name="thread_order_with_time_range">主題排序（回帖時間範圍：%1$s）</string>
     <string name="settings_title">設置</string>
     <string name="theme_mode">主題模式</string>
     <string name="movie_list_style">影片列表樣式</string>

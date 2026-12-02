@@ -694,7 +694,7 @@ private fun ThreadTimeRangeRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(stringResource(R.string.time_range), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.time_range_filter), style = MaterialTheme.typography.bodyLarge)
         Box {
             Text(
                 threadTimeRangeLabel(threadTimeRange),

@@ -378,11 +378,18 @@ private fun ThreadSortMenu(
                 )
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            // 明确限定维度是「回帖时间」：时间窗口由服务端按 lastpost 过滤，与发帖时间排序无关
+            Text(
+                text = stringResource(R.string.time_range_title),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 6.dp)
+            )
             // 时间范围左右并列成 3×2 网格：六个选项一眼可选，不必再展开二级列表
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 8.dp),
+                    .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 ForumThreadTimeRange.entries.chunked(3).forEach { rowRanges ->
