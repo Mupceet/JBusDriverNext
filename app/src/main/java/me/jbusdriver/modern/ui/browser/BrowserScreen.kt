@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -69,8 +70,6 @@ import me.jbusdriver.R
 import me.jbusdriver.modern.core.http.LtxWebSession
 import me.jbusdriver.modern.core.http.WebViewHelper.currentWebSession
 import me.jbusdriver.modern.core.http.WebViewHelper.probeStatusAwait
-import me.jbusdriver.modern.ui.components.hazeTopBar
-import me.jbusdriver.modern.ui.components.rememberAppHazeState
 
 /** 长按命中的目标（hitTestResult 分类）。 */
 private sealed interface LongPressTarget {
@@ -123,7 +122,6 @@ fun BrowserScreen(
 ) {
     val context = LocalContext.current
     val webView = viewModel.webView
-    val hazeState = rememberAppHazeState()
     val haptics = LocalHapticFeedback.current
     val clipboard = LocalClipboard.current
     val copyScope = rememberCoroutineScope()
@@ -320,14 +318,16 @@ fun BrowserScreen(
     BackHandler(onBack = goBack)
 
     Scaffold(
+        // 内容（WebView）整体置于顶栏下方、不穿到栏底，顶栏用固定主题色实体背景，
+        // 不做毛玻璃/透明：避免加载期瞬时层（WebView 首帧、页面暗底）透出到标题栏
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent
+                        containerColor = MaterialTheme.colorScheme.background,
+                        scrolledContainerColor = MaterialTheme.colorScheme.background
                     ),
-                    modifier = Modifier.hazeTopBar(hazeState),
                     title = {
                         Text(pageTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
@@ -403,15 +403,17 @@ fun BrowserScreen(
         }
     ) { innerPadding ->
         // WebView 是完整文档、没有列表那样的 contentPadding 可把首屏垫到玻璃栏下，
-        // 穿透模式会遮住页面顶部：浏览器页整体置于顶栏下方（顶栏为半透明栏）
+        // 穿透模式会遮住页面顶部：浏览器页整体置于顶栏下方（顶栏为固定主题色栏）
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .imePadding()
         ) {
+            // 首绘前的 WebView 底色同主题背景：夜间下不再闪白，页面加载后由网页自绘覆盖
+            val webBackgroundColor = MaterialTheme.colorScheme.background.toArgb()
             AndroidView(
-                factory = { webView },
+                factory = { webView.apply { setBackgroundColor(webBackgroundColor) } },
                 modifier = Modifier.fillMaxSize(),
             )
 
