@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -368,6 +369,27 @@ fun ForumThreadDetailScreen(
                             }
                         }
 
+                        // 帖内链接/番号点击经轻量总线转发：LinkAnnotation 的
+                        // linkInteractionListener 会被 Compose 无障碍 URLSpanCache
+                        // 长期持有（单 Activity 下与 App 同寿命），直接捕获屏幕闭包
+                        // （viewModel/listState/detail）会把整个帖子屏钉在缓存里
+                        // （LeakCanary 实测 35MB+）。listener 只捕获总线，重路由逻辑
+                        // 在下方 collect 里执行；稳定的转发 lambda 同时避免段落
+                        // AnnotatedString 因闭包实例变化反复重建。详见 [ForumPostLinkBus]。
+                        val postLinkBus = remember { ForumPostLinkBus() }
+                        val emitMovieCodeTap: (String) -> Unit =
+                            remember(postLinkBus) { { postLinkBus.tapMovieCode(it) } }
+                        val emitPostLinkTap: (String) -> Unit =
+                            remember(postLinkBus) { { postLinkBus.tapLink(it) } }
+                        val currentOnPostLinkClick by rememberUpdatedState(onPostLinkClick)
+                        val currentOpenMovieByCode by rememberUpdatedState(openMovieByCode)
+                        LaunchedEffect(postLinkBus) {
+                            postLinkBus.movieCodeTaps.collect { currentOpenMovieByCode(it) }
+                        }
+                        LaunchedEffect(postLinkBus) {
+                            postLinkBus.linkTaps.collect { currentOnPostLinkClick(it) }
+                        }
+
                         // 弹窗列表滚动状态提到屏幕级并按 pid 记忆：点头像进用户空间期间弹窗不组合
                         // （非栈顶撤下 ModalWindow），返回栈顶后带原滚动位置重现；
                         // 换 pid 开新弹窗则从顶部开始，与原关闭重开行为一致
@@ -403,7 +425,7 @@ fun ForumThreadDetailScreen(
                                 Box(modifier = Modifier.padding(bottom = 8.dp)) {
                                     ThreadHeader(
                                         detail = detail,
-                                        onMovieCodeClick = openMovieByCode,
+                                        onMovieCodeClick = emitMovieCodeTap,
                                         onTitleLongClick = {
                                             context.copy(detail.title)
                                             Toast.makeText(
@@ -432,8 +454,8 @@ fun ForumThreadDetailScreen(
                                             onQuoteClick = { pid ->
                                                 onFloorJumpClick(pid, viewModel.findPostUrl(pid))
                                             },
-                                            onMovieCodeClick = openMovieByCode,
-                                            onLinkClick = onPostLinkClick
+                                            onMovieCodeClick = emitMovieCodeTap,
+                                            onLinkClick = emitPostLinkTap
                                         )
                                     }
 
@@ -550,8 +572,8 @@ fun ForumThreadDetailScreen(
                                                             viewModel.findPostUrl(pid)
                                                         )
                                                     },
-                                                    onMovieCodeClick = openMovieByCode,
-                                                    onLinkClick = onPostLinkClick,
+                                                    onMovieCodeClick = emitMovieCodeTap,
+                                                    onLinkClick = emitPostLinkTap,
                                                     onAuthorClick = onOpenUserSpace,
                                                     onViewComments = { r ->
                                                         viewModel.openReplyCommentsSheet(r.floor)
