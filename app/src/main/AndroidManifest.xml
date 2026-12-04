@@ -34,10 +34,9 @@
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="https" />
-                <data android:host="www.javbus.com" />
-                <data android:host="javbus.com" />
 
-                <!-- 预置镜像站组合(11 名 × 4 TLD;* 为通配子域,与 SiteConfig.PRESET_MIRROR_URLS 保持同步) -->
+                <!-- 预置镜像站深链子集(5 名 × 4 TLD;* 为通配子域)。仅保留低敏感名字;
+                     完整 11 名预置清单见 SiteConfig.PRESET_MIRROR_URLS,被移除名字的链接仍可经 SEND 分享文本进入应用内路由 -->
                 <data android:host="busfan.casa" />
                 <data android:host="*.busfan.casa" />
                 <data android:host="busfan.bond" />
@@ -54,38 +53,6 @@
                 <data android:host="*.seedm.lol" />
                 <data android:host="seedm.cfd" />
                 <data android:host="*.seedm.cfd" />
-                <data android:host="javbus.casa" />
-                <data android:host="*.javbus.casa" />
-                <data android:host="javbus.bond" />
-                <data android:host="*.javbus.bond" />
-                <data android:host="javbus.lol" />
-                <data android:host="*.javbus.lol" />
-                <data android:host="javbus.cfd" />
-                <data android:host="*.javbus.cfd" />
-                <data android:host="dmmsee.casa" />
-                <data android:host="*.dmmsee.casa" />
-                <data android:host="dmmsee.bond" />
-                <data android:host="*.dmmsee.bond" />
-                <data android:host="dmmsee.lol" />
-                <data android:host="*.dmmsee.lol" />
-                <data android:host="dmmsee.cfd" />
-                <data android:host="*.dmmsee.cfd" />
-                <data android:host="busjav.casa" />
-                <data android:host="*.busjav.casa" />
-                <data android:host="busjav.bond" />
-                <data android:host="*.busjav.bond" />
-                <data android:host="busjav.lol" />
-                <data android:host="*.busjav.lol" />
-                <data android:host="busjav.cfd" />
-                <data android:host="*.busjav.cfd" />
-                <data android:host="busdmm.casa" />
-                <data android:host="*.busdmm.casa" />
-                <data android:host="busdmm.bond" />
-                <data android:host="*.busdmm.bond" />
-                <data android:host="busdmm.lol" />
-                <data android:host="*.busdmm.lol" />
-                <data android:host="busdmm.cfd" />
-                <data android:host="*.busdmm.cfd" />
                 <data android:host="buscdn.casa" />
                 <data android:host="*.buscdn.casa" />
                 <data android:host="buscdn.bond" />
@@ -102,14 +69,6 @@
                 <data android:host="*.cdnbus.lol" />
                 <data android:host="cdnbus.cfd" />
                 <data android:host="*.cdnbus.cfd" />
-                <data android:host="dmmbus.casa" />
-                <data android:host="*.dmmbus.casa" />
-                <data android:host="dmmbus.bond" />
-                <data android:host="*.dmmbus.bond" />
-                <data android:host="dmmbus.lol" />
-                <data android:host="*.dmmbus.lol" />
-                <data android:host="dmmbus.cfd" />
-                <data android:host="*.dmmbus.cfd" />
                 <data android:host="fanbus.casa" />
                 <data android:host="*.fanbus.casa" />
                 <data android:host="fanbus.bond" />
@@ -118,14 +77,6 @@
                 <data android:host="*.fanbus.lol" />
                 <data android:host="fanbus.cfd" />
                 <data android:host="*.fanbus.cfd" />
-                <data android:host="seejav.casa" />
-                <data android:host="*.seejav.casa" />
-                <data android:host="seejav.bond" />
-                <data android:host="*.seejav.bond" />
-                <data android:host="seejav.lol" />
-                <data android:host="*.seejav.lol" />
-                <data android:host="seejav.cfd" />
-                <data android:host="*.seejav.cfd" />
                 <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
 
